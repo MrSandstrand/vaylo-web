@@ -21,7 +21,7 @@ All data is demo data. Nothing is connected to real hardware yet.
 | Guest pass (no account) | https://getvaylo.io/app/?persona=guest |
 | Vaylo Portal (property manager) | https://getvaylo.io/app/?persona=manager |
 
-Inside the app, the **Demo** button on the home screen plays any scenario.
+Inside the app, tap the place label (HOME) at the top right of the home screen to play any scenario or switch person.
 
 ## Develop
 

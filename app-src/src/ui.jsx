@@ -1,11 +1,23 @@
 import { useEffect, useRef } from "react";
-import { Icon } from "./icons.jsx";
+import { Icon, Wordmark } from "./icons.jsx";
 
-export function TopBar({ title, sub, onBack, right }) {
+export const RC = { ok: "#2A73C9", ask: "#E2A11B", alarm: "#D24A33", closed: "#D24A33", restored: "#2F9A6A", info: "#2A73C9" };
+
+// Header from the sketch: wordmark left, place label right. The label opens the demo menu.
+export function Top({ place, onPlace }) {
   return (
-    <header className="topbar">
-      {onBack && <button className="iconbtn" onClick={onBack} aria-label="Back"><Icon name="back" /></button>}
-      {sub ? <div className="place"><b>{title}</b><span>{sub}</span></div> : <div className="title">{title}</div>}
+    <header className="top">
+      <span className="wm"><Wordmark height={22} /></span>
+      <button className="place" onClick={onPlace} aria-label={`${place}. Open menu`}>{place}<Icon name="chev" style={{ transform: "rotate(90deg)" }} /></button>
+    </header>
+  );
+}
+
+export function SubTop({ title, onBack, right }) {
+  return (
+    <header className="top-sub">
+      {onBack && <button className="back" onClick={onBack} aria-label="Back"><Icon name="back" /></button>}
+      <h1 style={{ flex: 1, marginLeft: onBack ? 0 : 10 }}>{title}</h1>
       {right}
     </header>
   );
@@ -16,7 +28,7 @@ export function TabBar({ tabs, current, onChange }) {
     <nav className="tabbar" aria-label="Main">
       {tabs.map(t => (
         <button key={t.id} className="tab" aria-current={current === t.id ? "page" : undefined} onClick={() => onChange(t.id)}>
-          <Icon name={t.icon} size={24} />{t.label}
+          <Icon name={t.icon} size={23} stroke={1.7} />{t.label}
         </button>
       ))}
     </nav>
@@ -27,16 +39,21 @@ export function Switch({ on, onChange, label }) {
   return <button className="switch" role="switch" aria-checked={!!on} aria-label={label} onClick={() => onChange(!on)} />;
 }
 
-export function Row({ icon, tone, title, sub, end, onClick, children, as }) {
-  const Tag = as || (onClick ? "button" : "div");
+// A clean hairline row: optional coloured dot, text, value on the right.
+export function Row({ dot, title, sub, end, onClick, lead }) {
+  const Tag = onClick ? "button" : "div";
   return (
     <Tag className="row" onClick={onClick}>
-      {icon && <span className={"badge-ic " + (tone || "")}><Icon name={icon} /></span>}
-      {children}
+      {dot && <i className={"dot " + dot} aria-hidden="true" />}
+      {lead}
       <span className="grow"><span className="t">{title}</span>{sub && <span className="s">{sub}</span>}</span>
-      {end !== undefined ? <span className="end">{end}</span> : onClick ? <span className="end"><Icon name="chev" size={18} /></span> : null}
+      {end !== undefined ? <span className="end">{end}</span> : onClick ? <span className="end"><Icon name="chev" /></span> : null}
     </Tag>
   );
+}
+
+export function Sec({ title, action, children }) {
+  return <section className="sec"><div className="sec-h"><span className="label">{title}</span>{action}</div>{children}</section>;
 }
 
 export function Sheet({ title, onClose, children, label }) {
@@ -52,54 +69,37 @@ export function Sheet({ title, onClose, children, label }) {
     <div className="scrim" onClick={e => e.target === e.currentTarget && onClose()}>
       <section className="sheet" role="dialog" aria-modal="true" aria-label={label || title} tabIndex={-1} ref={ref}>
         <div className="grab" />
-        <div className="sheet-h"><h2>{title}</h2><button className="iconbtn" onClick={onClose} aria-label="Close"><Icon name="x" /></button></div>
+        <div className="sheet-h"><h2>{title}</h2><button className="xbtn" onClick={onClose} aria-label="Close"><Icon name="x" size={18} /></button></div>
         {children}
       </section>
     </div>
   );
 }
 
-// The Control Unit light ring, in the app.
-export function Ring({ tone = "ok", size = 120, icon }) {
-  const col = { ok: "#5FA3F0", ask: "#F2B84B", alarm: "#FF6B5E", closed: "#FF6B5E", restored: "#5BD08E", info: "#9FB2C5" }[tone] || "#5FA3F0";
+// The big status ring from the sketch. Word inside, color = state.
+export function StatusRing({ tone = "ok", word, small, size = 184, pulse }) {
   return (
-    <div className="ring" data-tone={tone} style={{ width: size, height: size }} aria-hidden="true">
-      <svg viewBox="0 0 120 120">
-        <circle className="r-glow" cx="60" cy="60" r="50" fill="none" stroke={col} strokeWidth="12" opacity=".5" style={{ filter: "blur(6px)" }} />
-        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="8" />
-        <circle cx="60" cy="60" r="50" fill="none" stroke={col} strokeWidth="5" strokeLinecap="round" strokeDasharray={tone === "ask" ? "60 18" : "0"} />
-        <circle cx="60" cy="60" r="36" fill="rgba(255,255,255,.06)" />
-      </svg>
-      <div className="r-center" style={{ color: col }}><Icon name={icon || { ok: "check", ask: "drop", alarm: "drop", closed: "valve", restored: "check", info: "shield" }[tone] || "check"} size={size * .3} stroke={2.2} /></div>
+    <div className={"ring" + (pulse ? " pulse" : "")} style={{ "--rc": RC[tone] || RC.ok, width: size, height: size }} role="img" aria-label={`Status: ${word}${small ? ", " + small : ""}`}>
+      <span>{word}{small && <small>{small}</small>}</span>
     </div>
   );
 }
 
-export function Spark({ data, color = "#2A73C9", min, max, height = 64, band }) {
-  const lo = min ?? Math.min(...data) - 2, hi = max ?? Math.max(...data) + 2;
-  const W = 300, H = height;
+export function Spark({ data, color = "#2A73C9", min, max, band }) {
+  const lo = min ?? Math.min(...data) - 2, hi = max ?? Math.max(...data) + 2, W = 300, H = 56;
   const x = i => (i / (data.length - 1)) * W, y = v => H - ((v - lo) / (hi - lo)) * (H - 8) - 4;
   const d = data.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
   return (
-    <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Trend from ${data[0]} to ${data[data.length - 1]}`} style={{ height }}>
-      {band && <rect x="0" y={y(band[1])} width={W} height={Math.max(0, y(band[0]) - y(band[1]))} fill="#E6F4EC" />}
-      <path d={d + ` L${W} ${H} L0 ${H} Z`} fill={color} opacity=".08" />
+    <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Trend from ${data[0]} to ${data[data.length - 1]}`}>
+      {band && <rect x="0" y={y(band[1])} width={W} height={Math.max(0, y(band[0]) - y(band[1]))} fill="rgba(47,154,106,.08)" />}
       <path d={d} fill="none" stroke={color} strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={x(data.length - 1)} cy={y(data[data.length - 1])} r="4" fill={color} />
+      <circle cx={x(data.length - 1)} cy={y(data[data.length - 1])} r="3.5" fill={color} />
     </svg>
   );
 }
 
 export function Levels({ level, tone }) {
-  return (
-    <div className={"levels " + (tone || "")} role="img" aria-label={["Dry", "Damp", "Wet", "Standing water"][level]}>
-      {[0, 1, 2, 3].map(i => <div key={i} className={i <= level ? "on" : ""} />)}
-    </div>
-  );
-}
-
-export function SectionH({ title, action }) {
-  return <div className="section-h"><h3>{title}</h3>{action}</div>;
+  return <span className={"levels " + (tone || "")} role="img" aria-label={levelText(level)}>{[0, 1, 2, 3].map(i => <i key={i} className={i <= level ? "on" : ""} />)}</span>;
 }
 
 export const levelText = l => ["Dry", "Damp", "Wet", "Standing water"][l] || "Dry";
