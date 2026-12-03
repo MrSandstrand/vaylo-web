@@ -1,5 +1,5 @@
 // Vaylo lead intake: validates, stores in Supabase, optionally emails a notification.
-const ROLES = ["Homeowner","Plumber","Property / HOA","Student housing","Insurer","Distributor","Investor","Other"];
+const ROLES = ["Homeowner","Plumber","Property / HOA","Student housing","Insurer","Distributor","Investor","Store / retail","Facility / commercial","Other"];
 const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const crypto = require("crypto");
 const { welcomeEmail } = require("./_welcome");

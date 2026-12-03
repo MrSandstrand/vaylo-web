@@ -20,6 +20,8 @@ All data is demo data. Nothing is connected to real hardware yet.
 | Student, water from above (Home SOS) | https://getvaylo.io/app/?persona=student&scenario=sos |
 | Guest pass (no account) | https://getvaylo.io/app/?persona=guest |
 | Vaylo Portal (property manager) | https://getvaylo.io/app/?persona=manager |
+| Vaylo Scout (store manager, morning report) | https://getvaylo.io/app/?persona=store |
+| Vaylo Scout website | https://getvaylo.io/scout |
 
 Inside the app, tap the place label (HOME) at the top right of the home screen to play any scenario or switch person.
 

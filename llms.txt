@@ -73,3 +73,12 @@ The Control Unit has battery backup, so it can still close the valve during a po
 ### When can I buy Vaylo?
 
 Vaylo launches in the United States in 2027, starting in Florida. Join the early-access list to be first in line. Plumbers, builders, property managers and distribution partners can contact us at hello@getvaylo.io.
+
+
+## Vaylo Scout (concept, in development)
+
+Page: https://getvaylo.io/scout
+
+Vaylo Scout is a small, quiet night patrol robot for stores, commercial kitchens, warehouses, apartment buildings, schools and care homes. It patrols when the building is closed, with a camera, a thermal camera, microphones for machine sounds and sensors for water, smoke, temperature and humidity. It maps the building every night and compares each round with earlier nights to notice change: a blocked fire exit, a freezer door left open, a warm cable junction, a slow drip, boxes in an aisle.
+
+In the morning it delivers a short to-do list with photos, ordered by care: people first, then food, then the building, then the store floor. It books the right trade (electrician, refrigeration, plumber, ventilation) with the evidence attached. Scout cannot open doors, close valves or switch off power: it sees and tells, people decide. It blurs faces and never records conversations. Vaylo is looking for pilot partners for 2027, starting in Florida.

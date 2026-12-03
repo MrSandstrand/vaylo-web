@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vaylo Scout – the night patrol robot for stores and buildings</title>
+<meta name="description" content="Vaylo Scout is a small robot that patrols stores and buildings at night. It looks, listens and senses heat, then hands you a calm morning list in the right order: people first, then food, then the building.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://getvaylo.io/scout">
+<meta property="og:title" content="Vaylo Scout – it walks the building while everyone sleeps">
+<meta property="og:description" content="A night patrol robot that looks, listens and feels for heat, and hands you a calm list in the morning. People first. Then food. Then the building.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getvaylo.io/scout">
+<meta property="og:image" content="https://getvaylo.io/img/scout/aisle.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getvaylo.io/img/scout/aisle.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://getvaylo.io/scout#page","url":"https://getvaylo.io/scout","name":"Vaylo Scout – night patrol robot for stores and buildings","inLanguage":"en-US","isPartOf":{"@id":"https://getvaylo.io/#site"},"primaryImageOfPage":"https://getvaylo.io/img/scout/aisle.jpg","about":{"@type":"Thing","name":"Vaylo Scout","description":"A mobile inspection robot for commercial buildings. It patrols at night with a camera, a thermal camera, microphones for machine sounds and sensors for water, smoke, temperature and humidity, maps the building every night, spots changes, and delivers a prioritized morning list with photos. It cannot open doors, close valves or switch off power: it sees and tells, people decide. Concept in development; pilot partners wanted for 2027."}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does Vaylo Scout do?","acceptedAnswer":{"@type":"Answer","text":"Scout patrols a store or building when it is closed. It checks fire exits, doors, fridges and freezers, cable trays, floors and technical rooms, and compares every round with the nights before. In the morning it hands the manager a short list in priority order with photos: people first, then food, then the building, then the store floor."}},{"@type":"Question","name":"Does Scout record people?","acceptedAnswer":{"@type":"Answer","text":"Scout is built to look at the building, not at people. By default it only patrols when the building is closed, blurs faces automatically and never records conversations. It listens to machines such as compressors, fans and pumps."}},{"@type":"Question","name":"Is Vaylo Scout available?","acceptedAnswer":{"@type":"Answer","text":"Vaylo Scout is a concept in development. Vaylo is looking for pilot partners in grocery, commercial buildings and multifamily housing for 2027."}}]}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="52b2f6cf-5688-4a8e-89a9-74ab1da60484" data-domains="getvaylo.io,www.getvaylo.io"></script>
+<script>(function(){try{if(sessionStorage.getItem("vl_src"))return;var q=new URLSearchParams(location.search),r="";try{r=document.referrer?new URL(document.referrer).hostname:""}catch(e){}if(r===location.hostname||r==="www."+location.hostname)r="";var u=["utm_source","utm_medium","utm_campaign"].map(function(k){return q.get(k)||""});var v=(u[0]?"utm:"+u.filter(Boolean).join("/"):"")+(r?(u[0]?" ":"")+"ref:"+r:"");sessionStorage.setItem("vl_src",v||"direct")}catch(e){}})();</script>
+<style>
+:root{
+  --ground:#FFFFFF; --ground-2:#F5F7FA; --surface:#FFFFFF;
+  --ink:#13263A; --ink-2:#4E6070; --ink-3:#6B7784; --line:rgba(19,38,58,.1);
+  --blue:#2263AE; --blue-soft:#EAF2FC; --red:#D24A33; --amber:#E2A11B; --green:#2F9A6A;
+  --night:#0C1722; --night-2:#132433; --night-ink:#EAF0F6; --night-2ink:#9FB0C2;
+  --f-display:"Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --r:28px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ground:#0C141B;--ground-2:#131E28;--surface:#16232E;--ink:#EEF2F6;--ink-2:#AEBBC7;--ink-3:#8796A4;--line:rgba(238,242,246,.12);--blue:#7FB0F0;--blue-soft:#162A42;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#0C141B;--ground-2:#131E28;--surface:#16232E;--ink:#EEF2F6;--ink-2:#AEBBC7;--ink-3:#8796A4;--line:rgba(238,242,246,.12);--blue:#7FB0F0;--blue-soft:#162A42;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:-.03em;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,6vw,5rem);font-weight:800}
+h2{font-size:clamp(2rem,4.2vw,3.3rem);font-weight:800}
+h3{font-size:1.2rem;letter-spacing:-.015em;font-weight:700;line-height:1.25}
+p{margin:0}
+.kicker{font:600 .74rem var(--f-body);letter-spacing:.22em;text-transform:uppercase;color:var(--blue)}
+.lead{font-size:clamp(1.1rem,1.6vw,1.28rem);color:var(--ink-2);max-width:44ch;line-height:1.6}
+section{padding-block:clamp(80px,11vw,150px)}
+.head{display:grid;gap:22px;max-width:760px}
+.head.c{margin-inline:auto;text-align:center;justify-items:center}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--ground) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid transparent;transition:border-color .3s}
+header.top.s{border-color:var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:28px;padding-block:16px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.brand svg{height:26px;width:auto;color:var(--ink)}
+.brand span{font:600 .68rem var(--f-body);letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3)}
+nav.links{display:flex;gap:28px;margin-left:auto;font-size:.94rem;font-weight:500}
+nav.links a{text-decoration:none;color:var(--ink-2)}
+nav.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--ink);color:var(--ground);font:600 .98rem var(--f-body);text-decoration:none;border:0;cursor:pointer;transition:transform .2s}
+.btn:active{transform:scale(.97)}
+.btn.sm{min-height:42px;padding:0 18px;font-size:.9rem}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.light{background:#fff;color:#13263A}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:900px){nav.links{display:none}header.top .btn{margin-left:auto}}
+
+/* hero */
+.hero{padding-top:clamp(48px,7vw,90px);padding-bottom:0}
+.hero .head{max-width:900px}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.heroimg{margin-top:clamp(48px,6vw,80px);border-radius:clamp(22px,3vw,40px);overflow:hidden;position:relative;aspect-ratio:16/8.4;background:var(--night)}
+.heroimg img{width:100%;height:100%;object-fit:cover}
+.heroimg .cap{position:absolute;left:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,32px);display:flex;gap:10px;flex-wrap:wrap}
+.glass{padding:10px 16px;border-radius:999px;font:600 .8rem var(--f-body);color:#13263A;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:inline-flex;gap:8px;align-items:center}
+.glass i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+@media (max-width:640px){.heroimg{aspect-ratio:4/5}.heroimg img{object-position:45% 50%}}
+
+/* order of care */
+.order{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:clamp(48px,6vw,72px);border-top:1px solid var(--line)}
+.order div{padding:34px 28px 0 0;display:grid;gap:12px;align-content:start}
+.order b{font:800 3rem/1 var(--f-display);color:var(--blue);letter-spacing:-.04em}
+.order p{color:var(--ink-2);font-size:.98rem}
+@media (max-width:860px){.order{grid-template-columns:1fr 1fr;gap:0 28px}.order div{padding:30px 0}}
+@media (max-width:520px){.order{grid-template-columns:1fr}.order div{border-bottom:1px solid var(--line);padding:26px 0}}
+
+/* night timeline */
+.night{background:var(--night);color:var(--night-ink)}
+.night .kicker{color:#8EC0F5}
+.night .lead{color:var(--night-2ink)}
+.tl{margin-top:clamp(56px,7vw,90px);display:grid;gap:clamp(56px,7vw,96px)}
+.ev{display:grid;grid-template-columns:120px 1fr 1fr;gap:clamp(20px,4vw,56px);align-items:center}
+.ev time{font:800 1.5rem var(--f-display);letter-spacing:-.02em;color:#fff}
+.ev .tx{display:grid;gap:12px}
+.ev .tx p{color:var(--night-2ink)}
+.ev .tag{font:600 .7rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;display:inline-flex;gap:8px;align-items:center}
+.ev .tag i{width:9px;height:9px;border-radius:50%}
+.ev figure{margin:0;border-radius:24px;overflow:hidden;aspect-ratio:4/3;background:var(--night-2)}
+.ev figure img{width:100%;height:100%;object-fit:cover}
+.ev.quiet{grid-template-columns:120px 1fr}
+@media (max-width:820px){.ev,.ev.quiet{grid-template-columns:1fr;gap:16px}.ev time{padding:0}}
+
+/* morning */
+.morning-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,90px);align-items:center;margin-top:clamp(48px,6vw,80px)}
+.photo{border-radius:var(--r);overflow:hidden;aspect-ratio:4/3.2}
+.photo img{width:100%;height:100%;object-fit:cover}
+.phones{display:flex;gap:18px;justify-content:center}
+.phone{width:min(260px,44vw);aspect-ratio:402/874;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 0 0 8px #F1F4F7,0 0 0 9px #D9DFE6,0 40px 80px -30px rgba(19,38,58,.45);flex:none}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top}
+.phone.b{transform:translateY(48px)}
+.points{display:grid;gap:26px;margin-top:36px}
+.points div{display:grid;grid-template-columns:28px 1fr;gap:14px}
+.points svg{width:24px;height:24px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.points p{color:var(--ink-2)}
+.points b{color:var(--ink);font-weight:600}
+@media (max-width:900px){.morning-grid{grid-template-columns:1fr}}
+
+/* meet */
+.meet{background:var(--ground-2)}
+.meet-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,90px);align-items:center}
+.meet-img{border-radius:var(--r);overflow:hidden;background:#fff}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:34px 32px;margin-top:40px}
+.feat div{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:18px}
+.feat p{color:var(--ink-2);font-size:.96rem}
+@media (max-width:900px){.meet-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.feat{grid-template-columns:1fr}}
+
+/* trades */
+.trades{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin-top:clamp(48px,6vw,72px);border-top:1px solid var(--line)}
+.trade{padding:30px 0;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.trade small{font:600 .7rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
+.trade p{color:var(--ink-2);font-size:.96rem}
+.wide-photo{margin-top:clamp(56px,7vw,90px);border-radius:var(--r);overflow:hidden;position:relative;aspect-ratio:16/7}
+.wide-photo img{width:100%;height:100%;object-fit:cover}
+.wide-photo .cap{position:absolute;left:24px;bottom:24px;right:24px}
+@media (max-width:860px){.trades{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.trades{grid-template-columns:1fr}.wide-photo{aspect-ratio:4/3}}
+
+/* where */
+.where{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:clamp(40px,5vw,64px)}
+.where div{padding:28px 22px;border-radius:24px;background:var(--ground-2);display:grid;gap:10px;align-content:start}
+.where p{color:var(--ink-2);font-size:.92rem}
+@media (max-width:1000px){.where{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.where{grid-template-columns:1fr}}
+
+/* respect */
+.respect{display:grid;grid-template-columns:repeat(4,1fr);gap:0 36px;margin-top:clamp(48px,6vw,72px)}
+.respect div{border-top:2px solid var(--ink);padding-top:22px;display:grid;gap:10px;align-content:start}
+.respect p{color:var(--ink-2);font-size:.96rem}
+@media (max-width:900px){.respect{grid-template-columns:1fr 1fr;gap:40px 28px}}
+@media (max-width:520px){.respect{grid-template-columns:1fr}}
+
+/* quote */
+.quote{text-align:center}
+.quote blockquote{margin:0 auto;max-width:900px;font:700 clamp(1.6rem,3.4vw,2.6rem)/1.25 var(--f-display);letter-spacing:-.025em}
+.quote p{margin-top:24px;color:var(--ink-3)}
+
+/* form */
+.cta{background:var(--ink);color:#fff;border-radius:clamp(24px,3vw,44px);padding:clamp(36px,6vw,80px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px)}
+.cta .kicker{color:#8EC0F5}
+.cta .lead{color:#B9C6D3}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:.84rem;font-weight:600;color:#DCE4EC}
+input,select,textarea{font:inherit;font-size:1rem;color:#13263A;background:#fff;border:0;border-radius:16px;padding:14px 16px;min-height:52px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ok{display:none;padding:22px;border-radius:20px;background:rgba(255,255,255,.08)}
+.hp{position:absolute;left:-9999px}
+.fine{font-size:.8rem;color:#93A4B5}
+@media (max-width:860px){.cta{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+
+footer{padding:56px 0 72px;color:var(--ink-3);font-size:.86rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:32px}
+footer svg{height:18px;width:auto;color:var(--ink)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="vlogo" viewBox="23 26 1428 415"><path fill="currentColor" fill-rule="evenodd" d="M774 437C773 436 774 434 779 427C782 422 786 417 788 415C797 404 813 381 813 378C813 377 803 357 797 345C795 343 793 339 792 337C783 320 779 311 778 310C778 310 775 306 773 302C769 295 767 290 758 274C756 270 754 266 753 264C751 261 748 255 745 248C741 242 738 237 738 236C737 235 734 229 725 212C721 205 718 200 718 200C718 199 714 193 711 187C708 180 702 170 698 163C695 157 692 152 692 151C692 151 691 150 690 148C687 144 687 142 692 138C699 131 708 129 720 129C728 129 733 129 737 130C742 132 747 135 747 137C747 138 748 141 750 145C755 153 766 176 770 184C772 187 776 194 780 200C783 207 786 213 788 216C789 218 791 222 792 224C794 226 796 232 799 236C801 240 805 248 808 252C810 257 814 265 816 268C818 272 820 275 820 275C820 276 831 296 833 299C834 301 839 311 842 316C845 321 847 321 850 315C851 313 854 308 855 305C857 302 858 299 859 298C862 293 870 279 880 260C888 244 893 235 898 226C902 220 904 216 904 215C904 215 906 211 909 207C911 202 914 196 916 194C917 192 918 189 919 188C922 183 933 163 940 149C951 129 951 128 974 129C990 129 998 130 1005 135C1009 138 1009 140 1004 147C1002 151 999 155 999 156C998 158 997 161 995 163C994 165 991 170 989 174C987 178 985 182 983 184C982 187 981 189 980 190C980 191 977 196 973 202C970 209 965 217 963 222C953 240 951 243 944 256C939 264 935 271 935 272C934 274 933 277 931 279C930 281 927 286 925 290C923 294 922 297 921 298C920 300 907 323 904 328C903 330 901 334 899 336C898 339 897 341 896 342C896 343 894 347 891 351C889 355 885 362 883 366C860 410 846 428 834 435L828 438L802 438C787 438 775 437 774 437ZM1280 391C1219 386 1167 346 1154 294C1149 276 1149 271 1149 254C1150 246 1150 236 1151 232C1152 226 1157 211 1158 208C1159 207 1160 203 1162 200C1173 175 1197 152 1226 139C1233 136 1254 129 1264 127C1283 122 1322 122 1340 127C1374 135 1396 146 1417 167C1424 173 1436 188 1436 190C1436 191 1437 192 1438 194C1439 195 1441 200 1442 204C1444 207 1446 211 1447 211C1449 212 1449 299 1447 301C1446 302 1444 306 1442 310C1432 337 1404 365 1374 378C1362 383 1358 384 1356 384C1355 384 1353 384 1352 385C1346 388 1325 391 1305 391C1294 392 1282 392 1280 391ZM508 386C507 386 501 386 494 385C453 381 422 364 409 337C406 332 404 327 404 326C404 325 403 321 402 318C399 307 402 287 409 275C420 255 440 242 473 235C492 231 544 230 554 234C555 235 558 236 561 236C566 237 572 241 573 245C576 252 567 264 555 270C544 276 542 276 521 277C485 279 475 281 464 291C455 300 457 317 468 325C481 334 499 338 532 338C580 338 609 327 617 305C619 300 619 297 619 267C619 237 619 235 617 228C609 200 588 187 546 184C521 182 494 187 473 196C466 200 464 200 457 196C441 189 430 179 431 174C433 169 450 152 453 152C454 152 455 151 456 151C459 148 474 143 486 140C513 133 559 132 582 139C638 153 667 181 672 228C675 246 675 302 672 314C670 328 662 342 652 352C646 357 637 364 636 364C635 364 634 365 633 365C632 366 629 368 625 369C621 371 617 373 616 373C607 378 585 383 562 385C546 387 516 388 508 386ZM222 384C209 382 207 380 196 358C188 342 181 329 176 322C175 319 172 314 170 310C169 307 166 301 164 298C162 295 159 288 156 283C153 278 149 270 146 266C144 261 140 254 138 250C135 243 129 233 122 218C119 214 115 206 113 202C111 198 107 191 104 187C102 183 100 179 100 179C100 178 97 173 94 168C91 162 88 157 88 157C88 156 85 152 82 146C79 140 76 135 76 134C75 133 73 129 71 124C68 120 64 112 62 108C55 96 48 83 47 81C46 80 45 78 44 76C44 75 42 72 40 70C39 67 37 62 35 59C33 55 30 51 30 50C29 49 28 47 28 46L28 44L56 44C71 44 85 44 86 44C92 46 98 53 103 64C106 70 110 77 111 79C115 85 117 89 125 106C134 122 138 129 143 138C146 145 153 158 165 181C169 188 173 195 173 196C174 197 181 210 189 226C193 232 198 244 202 251C213 272 221 287 227 299C233 311 235 312 238 306C239 303 243 297 246 292C251 283 259 268 264 258C265 256 266 254 267 253C269 250 280 230 280 229C280 229 285 221 290 211C296 201 301 193 301 192C302 190 303 188 304 186C306 183 307 181 308 180C308 178 313 170 318 161C324 151 328 144 328 143C328 143 340 121 342 118C343 117 344 115 344 114C345 112 347 109 348 106C350 104 352 101 352 100C353 98 354 96 355 95C356 93 364 78 368 72C378 53 380 49 388 45C393 43 394 43 422 43C440 43 450 43 451 44C451 45 450 47 448 50C445 55 367 191 357 208C353 215 339 240 338 242C337 243 336 245 336 246C335 248 333 251 332 254C330 256 328 259 328 260C327 262 325 265 324 268C322 270 320 273 320 274C319 276 317 279 316 282C314 284 312 287 312 288C311 290 309 293 308 296C306 298 304 302 302 306C300 309 298 313 297 313C297 314 296 315 296 315C296 316 294 320 291 324C289 329 286 335 284 337C283 339 282 342 281 343C278 348 268 366 268 367C268 367 266 370 265 373C260 380 255 382 244 385C234 386 232 386 222 384ZM1044 384C1042 383 1042 374 1042 213C1042 24 1041 40 1050 36C1062 29 1081 28 1090 34C1091 35 1093 36 1094 36C1099 36 1099 27 1099 211C1099 382 1099 382 1097 384C1094 385 1047 386 1044 384ZM1329 338C1363 329 1385 310 1394 278C1397 267 1397 248 1394 236C1387 212 1371 193 1347 183C1335 177 1314 173 1302 173C1285 173 1260 179 1250 185C1249 186 1247 187 1246 188C1234 194 1222 207 1214 221C1211 226 1208 239 1207 250C1202 296 1232 332 1284 340C1293 342 1320 340 1329 338Z"/></symbol></svg>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Vaylo home"><svg viewBox="23 26 1428 415" role="img" aria-label="Vaylo"><use href="#vlogo"/></svg><span>Scout</span></a>
+    <nav class="links" aria-label="Sections"><a href="#order">Life first</a><a href="#night">A night</a><a href="#morning">The morning</a><a href="#meet">Meet Scout</a><a href="#trades">Trades</a><a href="#respect">Respect</a></nav>
+    <a class="btn sm" href="#pilot" data-umami-event="scout-cta" data-umami-event-place="header">Become a pilot</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">Vaylo Scout · Physical AI for buildings</p>
+      <h1>It walks the building <em>while everyone sleeps.</em></h1>
+      <p class="lead">Scout is a small, quiet robot that patrols your store or building at night. It looks, listens and feels for heat, and in the morning it hands you a calm list in the right order. People first. Then food. Then the building.</p>
+      <div class="ctas"><a class="btn" href="#pilot" data-umami-event="scout-cta" data-umami-event-place="hero">Become a pilot partner <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn ghost" href="/app/?persona=store" data-umami-event="scout-demo">Try the morning report</a></div>
+    </div>
+    <div class="heroimg rv">
+      <img src="/img/scout/aisle.jpg" alt="Vaylo Scout, a small white robot with a navy base, patrolling a frozen food aisle at night" width="1400" height="933" fetchpriority="high">
+      <div class="cap"><span class="glass"><i></i>Round 2 of 3 · 02:21</span><span class="glass">Aisle 9 · 47 freezers in range</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="order">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">Life first. Always.</p>
+      <h2>Not a gadget. A way of caring for a place.</h2>
+      <p class="lead">A building is walls, wires and pipes. What makes it matter is the people in it, the food on its shelves and the business that keeps the lights on. Scout looks at everything, and puts it in that order.</p>
+    </div>
+    <div class="order rv">
+      <div><b>1</b><h3>People</h3><p>Blocked fire exits, smoke, a slippery floor where the first staff will walk. Anything that can hurt someone comes first, every time.</p></div>
+      <div><b>2</b><h3>Food</h3><p>Freezer doors left open, a cooler creeping up, a compressor that sounds tired. Food that stays safe, and stays out of the bin.</p></div>
+      <div><b>3</b><h3>Building</h3><p>A warm cable, a slow drip, a fan bearing going bad. Fire, water and power problems found while they are still small.</p></div>
+      <div><b>4</b><h3>The floor</h3><p>Boxes in an aisle, a shelf that looks empty. The store your customers walk into at seven.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="night" id="night">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">One night with Scout</p>
+      <h2>The store is closed. Scout is not.</h2>
+      <p class="lead">Three rounds a night. Every round is compared with the nights before, so Scout notices what changed: a pallet that moved, a cable a few degrees warmer, a door that was locked yesterday.</p>
+    </div>
+    <div class="tl">
+      <div class="ev quiet rv"><time>23:00</time><div class="tx"><span class="tag"><i style="background:var(--green)"></i>Closing check</span><h3>Every door, every lock, every freezer.</h3><p>Scout leaves its dock when the last person leaves, and maps the whole store in 38 minutes.</p></div></div>
+      <div class="ev rv"><time>01:12</time><div class="tx"><span class="tag"><i style="background:var(--amber)"></i>Food</span><h3>A freezer door was left open.</h3><p>Scout can't close the door, so it called the on-call phone. Tom came by and closed it at 01:55. Scout tracked the temperature the whole time and marked the six products worth a check.</p></div><figure><img src="/img/scout/freezer.jpg" alt="A freezer door left slightly open with frost on the glass" loading="lazy"></figure></div>
+      <div class="ev rv"><time>02:14</time><div class="tx"><span class="tag"><i style="background:var(--red)"></i>People first</span><h3>An emergency exit is blocked.</h3><p>Two pallets in front of exit B. Not urgent at night, but the first thing that must be fixed before anyone works in the back room. It goes to the top of the morning list.</p></div><figure><img src="/img/scout/exit.jpg" alt="Boxes on a pallet blocking an emergency exit door" loading="lazy"></figure></div>
+      <div class="ev rv"><time>02:31</time><div class="tx"><span class="tag"><i style="background:var(--amber)"></i>Building</span><h3>A cable junction is running warm.</h3><p>58 °C in one spot of the ceiling cable tray, and a little warmer every night this week. No alarm, no panic. Scout books the electrician for eight and sends the heat images from five nights.</p></div><figure><img src="/img/scout/thermal.jpg" alt="Thermal image of a ceiling cable tray with one hot junction" loading="lazy"></figure></div>
+      <div class="ev rv"><time>04:48</time><div class="tx"><span class="tag"><i style="background:var(--amber)"></i>Building</span><h3>A slow drip in the back room.</h3><p>The drain trap under the prep sink leaks about 0.4 litres an hour. Scout drafts the plumber request with photos and the leak rate, and waits for your OK.</p></div><figure><img src="/img/scout/puddle.jpg" alt="A small puddle under a stainless steel sink" loading="lazy"></figure></div>
+      <div class="ev quiet rv"><time>06:30</time><div class="tx"><span class="tag"><i style="background:#8EC0F5"></i>Morning</span><h3>Scout docks. The list is ready.</h3><p>Five things to do, in the right order, with photos. Four things that are fine, so nobody has to check them again.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="morning">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">The morning</p>
+      <h2>Not a dashboard. A good start to the day.</h2>
+      <p class="lead">The store manager opens her phone and sees what matters, in the order it matters. The first person in knows exactly what to do before the doors open.</p>
+    </div>
+    <div class="morning-grid">
+      <div class="rv">
+        <div class="photo"><img src="/img/scout/morning.jpg" alt="A store manager with a tablet talking to a young colleague before opening, Scout docked beside them" loading="lazy"></div>
+        <div class="points">
+          <div><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg><p><b>A list, not a log.</b> Five things to do instead of 412 photos to scroll.</p></div>
+          <div><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><p><b>Ordered by care.</b> Safety of people always on top, then food, then the building.</p></div>
+          <div><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><p><b>Done means logged.</b> Every fix gets a time and a photo. The food safety log writes itself.</p></div>
+        </div>
+      </div>
+      <div class="phones rv">
+        <div class="phone"><img src="/img/scout/app-morning.jpg" alt="Vaylo Scout app: 5 to do before 7:00, people first" loading="lazy"></div>
+        <div class="phone b"><img src="/img/scout/app-finding.jpg" alt="Vaylo Scout app: emergency exit B is blocked, with photo and next step" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="meet" id="meet">
+  <div class="wrap meet-grid">
+    <div class="meet-img rv"><img src="/img/scout/hero.jpg" alt="Vaylo Scout: a rounded white robot with a deep navy base, a soft blue light line and a slim camera mast" loading="lazy"></div>
+    <div class="rv">
+      <p class="kicker">Meet Scout</p>
+      <h2 style="margin-top:18px">Made to belong in the room.</h2>
+      <p class="lead" style="margin-top:22px">Rounded, quiet and low, in the same calm white and deep navy as every Vaylo product. No face, no flashing lights, nothing that makes a room feel watched. It looks like it was chosen for the place, not installed in it.</p>
+      <div class="feat">
+        <div><h3>Eyes and a heat camera</h3><p>Sees what moved, and what is warmer than it should be.</p></div>
+        <div><h3>Ears for machines</h3><p>Compressors, fans and pumps that start to sound wrong.</p></div>
+        <div><h3>Water, smoke and air</h3><p>Leaks on the floor, smoke, temperature and humidity on every round.</p></div>
+        <div><h3>A map every night</h3><p>Docks and charges itself. Learns the building and notices change.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="trades">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">One report. The right trade.</p>
+      <h2>From emergency call-outs to work you planned.</h2>
+      <p class="lead">Scout doesn't replace electricians, plumbers or service techs. It sends them in at the right time, with the evidence they need to fix it the first time.</p>
+    </div>
+    <div class="trades rv">
+      <div class="trade"><small>Electrician</small><h3>Warm connections</h3><p>Heat images from cable trays, panels and junctions, night after night.</p></div>
+      <div class="trade"><small>Refrigeration</small><h3>Tired compressors</h3><p>Sound and temperature trends from every fridge, freezer and cold room.</p></div>
+      <div class="trade"><small>Plumbing</small><h3>Slow drips</h3><p>Water on the floor with a photo and a leak rate, long before the damage shows.</p></div>
+      <div class="trade"><small>Ventilation</small><h3>Bearings and belts</h3><p>Fans and air handlers that start to squeal, rattle or run warm.</p></div>
+      <div class="trade"><small>Fire safety</small><h3>Clear exits</h3><p>Exits, extinguishers and fire doors checked on every round.</p></div>
+      <div class="trade"><small>Facility</small><h3>Doors and locks</h3><p>Every door it can see, checked and logged, every night.</p></div>
+    </div>
+    <div class="wide-photo rv"><img src="/img/scout/techroom.jpg" alt="Scout pausing in front of a circulation pump in an apartment building's technical room" loading="lazy"><div class="cap"><span class="glass">Also for apartment buildings · technical rooms, garages and basements</span></div></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv"><p class="kicker">Where Scout works</p><h2>Wherever something matters at night.</h2></div>
+    <div class="where rv">
+      <div><h3>Grocery &amp; convenience</h3><p>Cold chain, exits and a ready store at seven.</p></div>
+      <div><h3>Restaurants &amp; kitchens</h3><p>Cold rooms, grease, gas and wet floors.</p></div>
+      <div><h3>Warehouses &amp; cold storage</h3><p>Long aisles, docks, doors and heat.</p></div>
+      <div><h3>Apartment buildings</h3><p>Technical rooms, garages and common areas.</p></div>
+      <div><h3>Schools &amp; care homes</h3><p>Where people first means the most.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="respect" style="background:var(--ground-2)">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">Respect, by design</p>
+      <h2>It sees and tells. People decide.</h2>
+      <p class="lead">Technology that walks around a building has to earn its place. These are not settings. They are how Scout is built.</p>
+    </div>
+    <div class="respect rv">
+      <div><h3>Looks at the building, not at people</h3><p>Patrols when the building is closed. Faces are blurred automatically.</p></div>
+      <div><h3>Listens to machines, not conversations</h3><p>Sound is used for compressors, fans and pumps. No voice recording.</p></div>
+      <div><h3>Can't open, close or switch off</h3><p>Scout has no keys, no valves and no switches. Nobody can use it to lock a door or cut the power.</p></div>
+      <div><h3>Works when the network doesn't</h3><p>Decisions are made on board. The morning list is ready even if the internet was down all night.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <div class="wrap rv">
+    <blockquote>“A house is built. A home, a store, a workplace is cared for. Scout is the care that keeps going after everyone has gone home.”</blockquote>
+    <p>Vaylo · Physical AI, designed for life</p>
+  </div>
+</section>
+
+<section id="pilot" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta rv">
+      <div class="head">
+        <p class="kicker">Pilot partners 2027</p>
+        <h2>Walk the first nights with us.</h2>
+        <p class="lead">Vaylo Scout is in development. We are looking for a small group of stores, kitchens, warehouses and buildings to shape it with us, starting in Florida.</p>
+        <p class="fine">Concept visuals. Features and specifications are targets until launch.</p>
+      </div>
+      <div>
+        <form id="f" novalidate>
+          <div class="row2"><label>Name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label></div>
+          <div class="row2"><label>Company<input name="org" autocomplete="organization"></label>
+          <label>I'm with<select name="role"><option>Store / retail</option><option>Facility / commercial</option><option>Property / HOA</option><option>Investor</option><option>Distributor</option><option>Other</option></select></label></div>
+          <label>What would you want Scout to watch?<textarea name="message" placeholder="e.g. 3 stores, 140 freezers, a loading dock"></textarea></label>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn light" type="submit" data-umami-event="scout-submit">Become a pilot partner</button>
+          <p class="fine">We'll reply from hello@getvaylo.io. <a href="/privacy">Privacy</a></p>
+        </form>
+        <div class="ok" id="ok" role="status"><h3>Thank you. We'll be in touch.</h3><p class="fine" style="margin-top:8px;color:#B9C6D3">Check your inbox for a short note from us.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <a href="/" aria-label="Vaylo home"><svg viewBox="23 26 1428 415" role="img" aria-label="Vaylo"><use href="#vlogo"/></svg></a>
+  <span>Vaylo Scout · © 2026 · <a href="/">Vaylo for homes</a> · <a href="/privacy">Privacy</a> · <a href="mailto:hello@getvaylo.io">hello@getvaylo.io</a></span>
+</div></footer>
+
+<script>
+(function(){
+  var h=document.querySelector("header.top");addEventListener("scroll",function(){h.classList.toggle("s",scrollY>8)},{passive:true});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
+  var f=document.getElementById("f");
+  f.addEventListener("submit",async function(e){
+    e.preventDefault();var d=Object.fromEntries(new FormData(f));
+    if(!d.name||!/^\S+@\S+\.\S+$/.test(d.email)){f.querySelector(d.name?"[name=email]":"[name=name]").focus();return}
+    var b=f.querySelector("button");b.disabled=true;b.textContent="Sending…";
+    var src="direct";try{src=sessionStorage.getItem("vl_src")||"direct"}catch(x){}
+    try{var r=await fetch("/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign(d,{message:("[Scout] "+(d.message||"")).trim(),consent:true,source:src,page:"/scout"}))});if(!r.ok)throw 0;
+      f.style.display="none";document.getElementById("ok").style.display="block";try{umami.track("scout-lead",{role:d.role})}catch(x){}
+    }catch(x){b.disabled=false;b.textContent="Try again";}
+  });
+})();
+</script>
+</body>
+</html>

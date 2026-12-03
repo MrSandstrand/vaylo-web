@@ -11,6 +11,7 @@ import { Appliances, Appliance } from "./screens/Appliances.jsx";
 import { Household } from "./screens/Household.jsx";
 import { More, Notifications, Accessibility } from "./screens/More.jsx";
 import Portal from "./screens/Portal.jsx";
+import ScoutPortal from "./screens/ScoutPortal.jsx";
 
 const TABS = [
   { id: "home", label: "Home", icon: "home" },
@@ -133,11 +134,11 @@ function Shell() {
   const { state } = useApp();
   const wide = useWide();
   const p = state.persona;
-  const portal = p?.role === "manager";
+  const portal = p?.role === "manager" || p?.role === "store";
   return (
     <div className="stage">
       <div className={"device" + (portal && wide ? " wide" : "") + (p && p.role !== "guest" ? " has-tabs" : "")}>
-        {!p ? <Welcome /> : portal ? <Portal /> : p.role === "guest" ? <GuestShell /> : <Resident />}
+        {!p ? <Welcome /> : p.role === "store" ? <ScoutPortal /> : portal ? <Portal /> : p.role === "guest" ? <GuestShell /> : <Resident />}
         {state.toast && <div className="toast" role="status"><Icon name="check" size={18} /> {state.toast}</div>}
       </div>
     </div>

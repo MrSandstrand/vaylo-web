@@ -21,7 +21,7 @@ export default function Portal() {
   const [list, setList] = useState(INCIDENTS);
   const open = list.filter(i => i.status !== "Resolved");
   const update = (id, patch) => setList(l => l.map(i => i.id === id ? { ...i, ...patch } : i));
-  const title = { overview: "Portal", incidents: "Incidents", units: "Units", tech: "Machines", access: "Access" }[tab];
+  const title = { overview: "Today", incidents: "Incidents", units: "Units", tech: "Machines", access: "Access" }[tab];
   return (
     <div className="portal">
       <aside className="side" aria-label="Portal navigation">
@@ -50,9 +50,24 @@ function Overview({ open, onInc, go }) {
   const leaks = open.filter(i => i.sev === "alarm").length;
   return (
     <div>
-      <p className="muted">Derek Lewis · Property manager · 3 buildings</p>
-      <div className="kpis" style={{ marginTop: 16 }}>
-        <div className="kpi"><b>216</b><span>units protected</span></div>
+      <StatusRing tone={leaks ? "alarm" : open.length ? "ask" : "ok"} word={leaks ? `${leaks} need you` : open.length ? "Check?" : "All good"} small={leaks ? "now" : undefined} />
+      <div className="msg">
+        <h1>{leaks ? "Water came through a ceiling in Bayview A." : "All 216 homes are dry."}</h1>
+        <p>{leaks ? "Maya in 4B is safe and has been told. Vaylo found the source in 5B above and closed its water four minutes ago." : "Nothing needs you right now."}</p>
+      </div>
+      <div className="acts">
+        <button className="pill pri" onClick={() => onInc("i1")}>Open 4B</button>
+        <button className="pill ghost" onClick={() => onInc("i2")}>Source in 5B</button>
+      </div>
+      <Sec title="People first" action={<span className="tiny muted">Who this touches</span>}>
+        <div className="list">
+          <Row dot="blue" title="Maya Torres · 4B" sub="Reported it with a photo. Got a message that help is coming." end="Told" />
+          <Row dot="blue" title="Resident in 5B" sub="Away. Valve closed, message and call sent." end="Told" />
+          <Row dot="amber" title="Ruth Hall · 3B, below" sub="Lives alone, prefers a phone call. Tom will knock on her door." end="Call" />
+        </div>
+      </Sec>
+      <div className="kpis" style={{ marginTop: 48 }}>
+        <div className="kpi"><b>216</b><span>homes protected</span></div>
         <div className="kpi"><b style={{ color: leaks ? "var(--red-text)" : undefined }}>{leaks}</b><span>active leaks</span></div>
         <div className="kpi"><b>1</b><span>unit valve closed</span></div>
         <div className="kpi"><b>3</b><span>sensors offline</span></div>
@@ -65,7 +80,7 @@ function Overview({ open, onInc, go }) {
           <div className="list">{BUILDINGS.map(b => <Row key={b.id} dot={b.alerts ? "red" : b.offline ? "amber" : ""} title={b.name} sub={`${b.type} · ${b.units} units`} end={b.alerts ? "1 leak" : b.offline ? `${b.offline} offline` : "All dry"} />)}</div>
         </Sec>
       </div>
-      <p className="small muted" style={{ marginTop: 20 }}>This year: 4 leaks stopped before they reached a neighbor. Estimated damage avoided: $186,000.</p>
+      <p className="small muted center" style={{ marginTop: 44, lineHeight: 1.6 }}>This year, 4 leaks were stopped before they reached a neighbor.<br />Four families stayed in their homes. About $186,000 in damage avoided.</p>
     </div>
   );
 }
@@ -136,7 +151,8 @@ function Tech() {
   const tone = h => h >= 90 ? "" : h >= 75 ? "amber" : "red";
   return (
     <div>
-      <p className="muted">A virtual janitor in every technical room. Vaylo listens for changes in pumps, boilers and fans, and books service before they fail.</p>
+      <figure className="photo wide-photo"><img src={import.meta.env.BASE_URL + "scout/techroom.jpg"} alt="Vaylo Scout listening to a circulation pump in a basement technical room" /><figcaption>Scout · pump room · 03:10</figcaption></figure>
+      <p className="muted" style={{ marginTop: 22, lineHeight: 1.6 }}>A virtual janitor in every technical room. Vaylo listens for changes in pumps, boilers and fans, and Scout walks the rooms at night to look closer. Service gets booked before anything fails.</p>
       <Sec title="Technical rooms">
         <div className="list">{TECH.map(t => <Row key={t.id} dot={tone(t.health)} title={t.name} sub={`${t.where}${t.flag ? " · " + t.flag : ""}`} end={t.health} />)}</div>
       </Sec>

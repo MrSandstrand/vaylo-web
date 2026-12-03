@@ -6,6 +6,7 @@ export const PERSONAS = [
   { id: "student", name: "Jonas", full: "Jonas Berg", role: "resident", place: "dorm", title: "Student · Campus West 212", blurb: "Lives in student housing. Own room, Home SOS, alerts. Nothing to configure." },
   { id: "guest", name: "Sofia", full: "Sofia (guest)", role: "guest", place: "home", title: "Guest pass · until Sunday", blurb: "Visiting. No account needed: status, close water, call the owners." },
   { id: "manager", name: "Derek", full: "Derek Lewis", role: "manager", place: "portal", title: "Property manager · Vaylo Portal", blurb: "Manages buildings, janitors and access levels across many units." },
+  { id: "store", name: "Lena", full: "Lena Ortiz", role: "store", place: "portal", title: "Store manager · Vaylo Scout", blurb: "Runs a grocery store. Scout patrols at night and hands her a calm morning list." },
 ];
 
 export const PLACES = {
