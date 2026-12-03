@@ -1,0 +1,36 @@
+workflows:
+  ios-testflight:
+    name: Vaylo iOS TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    working_directory: app-src
+    integrations:
+      app_store_connect: Vaylo ASC key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: io.getvaylo.app
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install dependencies
+        script: npm install
+      - name: Build web app for native
+        script: npm run build:native
+      - name: Sync iOS project
+        script: npx cap sync ios
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Set build number
+        script: |
+          cd ios/App
+          agvtool new-version -all $(($BUILD_NUMBER + 1))
+      - name: Build ipa
+        script: xcode-project build-ipa --workspace "ios/App/App.xcworkspace" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

@@ -1,0 +1,25 @@
+{
+  "name": "vaylo-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:native": "BASE=./ OUT=dist-native vite build",
+    "ios": "npm run build:native && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@capacitor/core": "6.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "5.4.11",
+    "@capacitor/cli": "6.2.0",
+    "@capacitor/ios": "6.2.0",
+    "@capacitor/android": "6.2.0"
+  }
+}
