@@ -5,7 +5,7 @@
   --card: #FFFFFF;
   --ink: #13263A;
   --ink-2: #4E6273;
-  --ink-3: #8592A0;
+  --ink-3: #66727F;
   --line: #E7E2D9;
   --sand: #B08D57;
   --sand-soft: #F7F2EA;
@@ -54,7 +54,7 @@ p { margin: 0; }
 .muted { color: var(--ink-2); }
 .small { font-size: .875rem; }
 .tiny { font-size: .78rem; }
-.kicker { font: 700 .72rem/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--sand); }
+.kicker { font: 700 .72rem/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: #86683A; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--blue-2); outline-offset: 2px; border-radius: 10px; }
 
