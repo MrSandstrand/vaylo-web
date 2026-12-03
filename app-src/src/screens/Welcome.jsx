@@ -19,7 +19,7 @@ export default function Welcome() {
         <Vaylo size={34} /><b style={{ font: "800 1.3rem/1 var(--f-display)" }}>Vaylo</b>
       </div>
       <div className="art">
-        <img src="welcome.jpg" alt="A mother laughing with her toddler at bath time" />
+        <img src={import.meta.env.BASE_URL + "welcome.jpg"} alt="A mother laughing with her toddler at bath time" />
         <div className="shade" />
         <p className="cap">Splashing is allowed.<br />Floods are not.</p>
       </div>
