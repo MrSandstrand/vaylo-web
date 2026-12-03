@@ -49,7 +49,7 @@ export function Appliance({ id }) {
     <div>
       <StatusRing tone={tone(a.health)} word={String(a.health)} small="health" size={170} />
       <div className="msg"><h1>{a.state}</h1><p>{a.note}</p></div>
-      {a.advice && <p className="note" style={{ color: "var(--sand-deep)" }}>{a.advice}</p>}
+      {a.advice && <p className="note" style={{ color: "#9A6B0E" }}>{a.advice}</p>}
       <div className="acts"><button className="pill pri wide" onClick={() => setBook(true)}>Book service</button></div>
 
       <Sec title="Sound fingerprint">

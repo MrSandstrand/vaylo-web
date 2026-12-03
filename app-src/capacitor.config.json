@@ -2,6 +2,6 @@
   "appId": "io.getvaylo.app",
   "appName": "Vaylo",
   "webDir": "dist-native",
-  "ios": { "contentInset": "never", "backgroundColor": "#FDFCFA" },
-  "android": { "backgroundColor": "#FDFCFA" }
+  "ios": { "contentInset": "never", "backgroundColor": "#FFFFFF" },
+  "android": { "backgroundColor": "#FFFFFF" }
 }
