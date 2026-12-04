@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vaylo Scout – the night patrol robot for stores and buildings</title>
 <meta name="description" content="Vaylo Scout is a small robot that patrols stores and buildings at night. It looks, listens and senses heat, then hands you a calm morning list in the right order: people first, then food, then the building.">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://getvaylo.io/scout">
 <meta property="og:title" content="Vaylo Scout – it walks the building while everyone sleeps">
@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="52b2f6cf-5688-4a8e-89a9-74ab1da60484" data-domains="getvaylo.io,www.getvaylo.io"></script>
+<script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 <script>(function(){try{if(sessionStorage.getItem("vl_src"))return;var q=new URLSearchParams(location.search),r="";try{r=document.referrer?new URL(document.referrer).hostname:""}catch(e){}if(r===location.hostname||r==="www."+location.hostname)r="";var u=["utm_source","utm_medium","utm_campaign"].map(function(k){return q.get(k)||""});var v=(u[0]?"utm:"+u.filter(Boolean).join("/"):"")+(r?(u[0]?" ":"")+"ref:"+r:"");sessionStorage.setItem("vl_src",v||"direct")}catch(e){}})();</script>
 <style>
 :root{
@@ -370,7 +371,8 @@ footer svg{height:18px;width:auto;color:var(--ink)}
 
 <footer><div class="wrap">
   <a href="/" aria-label="Vaylo home"><svg viewBox="23 26 1428 415" role="img" aria-label="Vaylo"><use href="#vlogo"/></svg></a>
-  <span>Vaylo Scout · © 2026 · <a href="/">Vaylo for homes</a> · <a href="/privacy">Privacy</a> · <a href="mailto:hello@getvaylo.io">hello@getvaylo.io</a></span>
+  <span>Vaylo Scout · © 2026 · <a href="/">Vaylo for homes</a> · <a href="/privacy">Privacy</a> · <a href="mailto:hello@getvaylo.io" data-umami-event="scout-email">hello@getvaylo.io</a> · <a href="mailto:hello@getvaylo.io?subject=Vaylo%20Scout%20investor%20deck" data-umami-event="scout-investor">Investors</a></span>
+  <button class="btn ghost" type="button" id="shareScout" data-umami-event="scout-share-click">Share Vaylo Scout</button>
 </div></footer>
 
 <script>
@@ -387,6 +389,33 @@ footer svg{height:18px;width:auto;color:var(--ink)}
     try{var r=await fetch("/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign(d,{message:("[Scout] "+(d.message||"")).trim(),consent:true,source:src,page:"/scout"}))});if(!r.ok)throw 0;
       f.style.display="none";document.getElementById("ok").style.display="block";try{umami.track("scout-lead",{role:d.role})}catch(x){}
     }catch(x){b.disabled=false;b.textContent="Try again";}
+  });
+})();
+</script>
+<script>
+(function(){
+  function t(n,d){try{window.umami&&umami.track(n,d)}catch(e){}}
+  function once(k){try{if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,"1")}catch(e){}return true}
+  var q=new URLSearchParams(location.search);
+  function ready(fn){if(window.umami)fn();else{var n=0,i=setInterval(function(){if(window.umami||++n>40){clearInterval(i);fn()}},250)}}
+  ready(function(){
+    if(once("sc_visit")){var src="direct";try{src=sessionStorage.getItem("vl_src")||"direct"}catch(e){}t("scout-visit",{source:src,ref:q.get("r")||q.get("ref")||""})}
+  });
+  var seen={};
+  if("IntersectionObserver" in window){
+    var so=new IntersectionObserver(function(es){es.forEach(function(e){var id=e.target.id;if(e.isIntersecting&&id&&!seen[id]){seen[id]=1;t("scout-section",{section:id})}})},{threshold:.4});
+    document.querySelectorAll("section[id]").forEach(function(el){so.observe(el)});
+  }
+  var marks=[25,50,75,100],hit={};
+  addEventListener("scroll",function(){var h=document.documentElement,p=Math.round((h.scrollTop+innerHeight)/h.scrollHeight*100);marks.forEach(function(m){if(p>=m&&!hit[m]){hit[m]=1;t("scout-read",{depth:m})}})},{passive:true});
+  var secs=0,steps=[30,60,120,300];
+  setInterval(function(){if(document.visibilityState!=="visible")return;secs+=5;if(steps.indexOf(secs)>-1)t("scout-time",{seconds:secs})},5000);
+  document.addEventListener("copy",function(){t("scout-copy")});
+  var b=document.getElementById("shareScout");
+  if(b)b.addEventListener("click",async function(){
+    var url="https://getvaylo.io/scout?r=share";
+    try{if(navigator.share){await navigator.share({title:"Vaylo Scout",text:"Vaylo Scout: the whole store, mapped every night.",url:url});t("scout-share",{method:"native"});return}}catch(e){return}
+    try{await navigator.clipboard.writeText(url);b.textContent="Link copied";t("scout-share",{method:"copy"})}catch(e){}
   });
 })();
 </script>
