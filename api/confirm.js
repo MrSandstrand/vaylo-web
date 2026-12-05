@@ -16,6 +16,7 @@ module.exports = async (req, res) => {
     } catch (e) { console.error("confirm", e); }
   }
   res.setHeader("Cache-Control", "no-store");
-  res.writeHead(303, { Location: confirmed ? "/confirmed" : "/confirmed?e=1" });
+  const scout = String((req.query && req.query.p) || "") === "scout";
+  res.writeHead(303, { Location: (confirmed ? "/confirmed" : "/confirmed?e=1") + (scout ? (confirmed ? "?s=1" : "&s=1") : "") });
   res.end();
 };

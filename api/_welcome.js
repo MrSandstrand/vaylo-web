@@ -39,7 +39,7 @@ function welcomeEmail({ name, role, confirmUrl }) {
   <tr><td class="px" style="padding:32px 40px 8px">
     <p style="margin:0 0 10px;font:700 12px/1 Arial,Helvetica,sans-serif;letter-spacing:2px;color:#B08D57;text-transform:uppercase">You're on the list</p>
     <h1 class="h1" style="margin:0 0 14px;font:800 34px/1.12 Arial,Helvetica,sans-serif;letter-spacing:-0.5px;color:#13263A">Welcome, ${first}.<br>Splashing is allowed. Floods are not.</h1>
-    <p style="margin:0 0 8px;font:400 16px/1.6 Arial,Helvetica,sans-serif;color:#4E6273">Thanks for joining Vaylo early access. You're in line for the first units when we launch in 2027, starting in Florida. You'll hear from us before anyone else.</p>
+    <p style="margin:0 0 8px;font:400 16px/1.6 Arial,Helvetica,sans-serif;color:#4E6273">Thanks for joining Vaylo early access. You're in line for the first units when we launch in 2027. You'll hear from us before anyone else.</p>
   </td></tr>
   ${proLine}
 
@@ -86,7 +86,7 @@ function welcomeEmail({ name, role, confirmUrl }) {
 
   const text = `Welcome, ${(name || "").trim().split(/\s+/)[0] || "there"}. You're on the Vaylo list.
 
-Thanks for joining Vaylo early access. You're in line for the first units when we launch in 2027, starting in Florida.
+Thanks for joining Vaylo early access. You're in line for the first units when we launch in 2027.
 ${pro ? `\nAs a ${pro}, you'll also hear from us personally.\n` : ""}
 ONE MORE TAP: want sneak peeks while you wait? Product news, behind-the-scenes and early-bird offers. No spam.
 Yes, keep me posted: ${confirmUrl}
