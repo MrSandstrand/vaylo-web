@@ -184,6 +184,29 @@ nav.links a:hover{color:var(--ink)}
 @media (max-width:900px){.sp{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.plan .sc,.plan .pg{animation:none}}
 
+/* preparedness */
+.prep{background:var(--night);color:var(--night-ink)}
+.prep .kicker{color:#8EC0F5}.prep .lead{color:var(--night-2ink)}
+.prep-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,5vw,72px);align-items:center;margin-top:clamp(40px,5vw,64px)}
+.prep svg.dia{width:100%;height:auto;display:block}
+.dia .cut{opacity:0;animation:cut .5s ease-out 2s forwards}
+.dia .link{animation:fadeL .6s ease-out 2s forwards}
+.dia .okb{opacity:0;animation:cut .6s ease-out 2.6s forwards}
+.dia .pulse{transform-origin:center;transform-box:fill-box;animation:pl 2s ease-out infinite}
+@keyframes cut{to{opacity:1}}
+@keyframes fadeL{to{opacity:.25}}
+@keyframes pl{from{opacity:.8;transform:scale(.6)}to{opacity:0;transform:scale(1.8)}}
+.pp{display:grid;gap:22px}
+.pp>div{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start}
+.pp svg{width:44px;height:44px;padding:10px;border-radius:14px;background:var(--night-2);fill:none;stroke:#8EC0F5;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pp h3{color:#fff;margin-bottom:4px}
+.pp p{color:var(--night-2ink);font-size:.95rem}
+.prep-band{margin-top:clamp(40px,5vw,64px);border-radius:22px;background:var(--night-2);padding:22px 26px;display:flex;gap:18px;align-items:center;color:var(--night-2ink);font-size:.95rem}
+.prep-band b{color:#fff}
+.prep-band a{color:#8EC0F5}
+@media (max-width:900px){.prep-grid{grid-template-columns:1fr}.prep-band{flex-direction:column;align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){.dia .cut,.dia .okb{animation:none;opacity:1}.dia .link{animation:none;opacity:.25}.dia .pulse{animation:none}}
+
 /* respect */
 .respect{display:grid;grid-template-columns:repeat(4,1fr);gap:0 36px;margin-top:clamp(48px,6vw,72px)}
 .respect div{border-top:2px solid var(--ink);padding-top:22px;display:grid;gap:10px;align-content:start}
@@ -223,7 +246,7 @@ footer svg{height:18px;width:auto;color:var(--ink)}
 <header class="top" id="top">
   <div class="wrap">
     <a class="brand" href="/" aria-label="Vaylo home"><svg viewBox="23 26 1428 415" role="img" aria-label="Vaylo"><use href="#vlogo"/></svg><span>Scout</span></a>
-    <nav class="links" aria-label="Sections"><a href="#order">Life first</a><a href="#night">A night</a><a href="#morning">The morning</a><a href="#meet">Meet Scout</a><a href="#trades">Trades</a><a href="#setups">Setups</a><a href="#respect">Respect</a></nav>
+    <nav class="links" aria-label="Sections"><a href="#order">Life first</a><a href="#night">A night</a><a href="#morning">The morning</a><a href="#meet">Meet Scout</a><a href="#trades">Trades</a><a href="#setups">Setups</a><a href="#preparedness">Preparedness</a><a href="#respect">Respect</a></nav>
     <a class="btn sm" href="#pilot" data-umami-event="scout-cta" data-umami-event-place="header">Become a pilot</a>
   </div>
 </header>
@@ -626,6 +649,32 @@ footer svg{height:18px;width:auto;color:var(--ink)}
     <p class="setups-note">Indicative, not a quote. 36-month service with robot, sensors, installation, service and platform included.</p>
   </div>
   <script>(function(){var t=document.querySelectorAll('#setups [role=tab]');t.forEach(function(b){b.addEventListener('click',function(){t.forEach(function(x){x.setAttribute('aria-selected',x===b);document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',x===b)})})})})();</script>
+</section>
+
+<section class="prep" id="preparedness">
+  <div class="wrap">
+    <div class="head rv"><p class="kicker">Preparedness, built in</p><h2>When the internet goes down, Scout keeps watch.</h2>
+      <p class="lead">Food is critical infrastructure. Scout and our sensors protect it through outages, cyberattacks and sabotage.</p></div>
+    <div class="prep-grid">
+      <div class="rv"><svg class="dia" viewBox="0 0 640 520" role="img" aria-label="The cloud connection is cut, but the store keeps working: Scout, the Control Unit and the sensors talk on a closed local network with AI on board">
+<g><path d="M250 92a42 42 0 0 1 80-14a34 34 0 0 1 58 26a30 30 0 0 1-6 59H262a38 38 0 0 1-12-71z" fill="#132433" stroke="#3A5068" stroke-width="2"/><text x="322" y="135" text-anchor="middle" font-size="16" font-weight="600" fill="#9FB0C2" font-family="Inter,sans-serif">Cloud</text></g>
+<line class="link" x1="320" y1="166" x2="320" y2="236" stroke="#8EC0F5" stroke-width="4" stroke-dasharray="8 8"/>
+<g class="cut"><circle cx="320" cy="200" r="20" fill="#D24A33"/><path d="M311 191l18 18M329 191l-18 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="350" y="206" font-size="15" font-weight="600" fill="#F2A99B" font-family="Inter,sans-serif">Internet down</text></g>
+<rect x="40" y="236" width="560" height="260" rx="28" fill="#132433" stroke="#2F9A6A" stroke-width="3"/>
+<text x="68" y="274" font-size="15" font-weight="700" letter-spacing="2" fill="#7FD3AA" font-family="Inter,sans-serif">THE STORE · LOCAL NETWORK</text>
+<g stroke="#2F9A6A" stroke-width="3" opacity=".8"><line x1="320" y1="372" x2="150" y2="340"/><line x1="320" y1="372" x2="150" y2="440"/><line x1="320" y1="372" x2="490" y2="340"/><line x1="320" y1="372" x2="490" y2="440"/></g>
+<circle class="pulse" cx="320" cy="372" r="40" fill="none" stroke="#7FD3AA" stroke-width="3"/>
+<rect x="282" y="342" width="76" height="60" rx="14" fill="#EAF0F6"/><circle cx="320" cy="372" r="9" fill="#2263AE"/>
+<text x="320" y="425" text-anchor="middle" font-size="13" fill="#9FB0C2" font-family="Inter,sans-serif">Local AI</text>
+<circle cx="150" cy="340" r="14" fill="#2263AE"/><circle cx="150" cy="440" r="14" fill="#2263AE"/><circle cx="490" cy="340" r="14" fill="#B08D57"/>
+<g transform="translate(490 440)"><circle r="22" fill="#fff"/><circle r="22" fill="none" stroke="#2263AE" stroke-width="5"/><circle r="6" fill="#2263AE"/></g>
+<text x="120" y="312" font-size="13" fill="#9FB0C2" font-family="Inter,sans-serif">Leak</text><text x="470" y="312" font-size="13" fill="#9FB0C2" font-family="Inter,sans-serif">Pulse</text><text x="470" y="484" font-size="13" fill="#9FB0C2" font-family="Inter,sans-serif">Scout</text>
+<g class="okb"><rect x="404" y="252" width="176" height="36" rx="18" fill="#2F9A6A"/><text x="492" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Inter,sans-serif">Still protecting</text></g>
+</svg></div>
+      <div class="pp rv"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/><path d="M3 3l18 18"/></svg><div><h3>Offline first</h3><p>AI on board in Scout and the Control Unit. It finds, decides and acts without the cloud.</p></div></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h3>Closed by design</h3><p>Can run on the site’s own network alone. No way to shut things off from the internet.</p></div></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0"/></svg><div><h3>Hands always win</h3><p>Water can always be opened and closed by hand. No hacker can lock you out.</p></div></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/></svg><div><h3>Through a power cut</h3><p>Battery backup keeps watching and logging, and syncs when the world comes back.</p></div></div></div>
+    </div>
+    <div class="prep-band rv"><b>Made for preparedness stores.</b><span>NorgesGruppen is preparing <a href="https://www.norges-bank.no/contentassets/aa36711d53e642c5814a8a81ac5618cd/norgesbank_10juni_final.pdf">150–200 stores that stay open without power or internet</a>, and the EU counts <a href="https://home-affairs.ec.europa.eu/policies/internal-security/counter-terrorism-and-radicalisation/protection/critical-infrastructure-resilience-eu-level_en">food distribution as a critical sector</a>.</span></div>
+  </div>
 </section>
 
 <section id="respect" style="background:var(--ground-2)">
