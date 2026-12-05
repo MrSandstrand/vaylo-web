@@ -240,6 +240,38 @@ footer svg{height:18px;width:auto;color:var(--ink)}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* full-bleed, no boxes */
+html,body{overflow-x:clip}
+.bleed,.heroimg,.wide-photo,.cta{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);border-radius:0}
+.heroimg{aspect-ratio:21/9;max-height:82vh;width:100vw}
+.heroimg .cap{left:max(20px,calc(50vw - 570px));bottom:clamp(20px,3vw,40px)}
+.wide-photo{aspect-ratio:21/8;width:100vw}
+.wide-photo .cap{left:max(20px,calc(50vw - 570px))}
+.ev figure{border-radius:0;background:none}
+.bleed{width:100vw;height:clamp(320px,62vw,760px);margin-top:clamp(40px,5vw,72px);overflow:hidden}
+.bleed img{width:100%;height:100%;object-fit:cover}
+.meet,.meet.meet{background:#fff;color:#13263A}
+.meet .lead,.meet .feat p{color:#4E6070}.meet .kicker{color:#2263AE}.meet .feat div{border-color:rgba(19,38,58,.1)}
+.meet-img{border-radius:0;background:none;margin-left:calc(-1 * max(20px,calc(50vw - 570px)))}
+.meet-img img{width:100%;height:auto;transform:scale(1.08)}
+.where div{background:none;border-radius:0;padding:22px 0 0;border-top:2px solid var(--ink)}
+.tile{background:none;box-shadow:none;border-radius:0;padding:0;border-left:2px solid var(--line);padding-left:14px}
+.pay{background:none;padding:0;color:#2F9A6A}
+.cta{padding:clamp(48px,8vw,110px) max(20px,calc(50vw - 570px));background:#0C1722;color:#fff}
+.cta h2{color:#fff}
+@media (max-width:640px){.heroimg{aspect-ratio:4/5;max-height:none}.wide-photo{aspect-ratio:4/3}.meet-img{margin-left:-20px;margin-right:-20px}}
+
+.feat{grid-template-columns:repeat(4,1fr)!important;gap:28px 20px!important}
+.feat div{border-top:0!important;padding-top:0!important;gap:6px!important}
+.feat svg{width:44px;height:44px;fill:none;stroke:#2263AE;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.feat h3{font-size:1.02rem}.feat p{font-size:.86rem!important}
+.a-pulse{transform-origin:12px 12px;animation:ap 2.4s ease-in-out infinite}@keyframes ap{50%{transform:scale(.55)}}
+.a-wave{animation:aw 1.8s ease-in-out infinite}.a-wave.d2{animation-delay:.3s}@keyframes aw{0%,100%{opacity:.15}50%{opacity:1}}
+.a-drop{animation:ad 2.2s ease-in-out infinite}@keyframes ad{50%{transform:translateY(2px)}}
+.a-route{stroke-dasharray:30;animation:ar 3s linear infinite}@keyframes ar{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+@media (max-width:900px){.feat{grid-template-columns:1fr 1fr!important}}
+@media (prefers-reduced-motion:reduce){.a-pulse,.a-wave,.a-drop,.a-route{animation:none}}
 </style>
 </head>
 <body>
@@ -309,9 +341,9 @@ footer svg{height:18px;width:auto;color:var(--ink)}
       <h2>Not a dashboard. A good start to the day.</h2>
       <p class="lead">The store manager opens her phone and sees what matters, in the order it matters. The first person in knows exactly what to do before the doors open.</p>
     </div>
+    <div class="bleed rv"><img src="/img/scout/morning.jpg" alt="A store manager with a tablet talking to a young colleague before opening, Scout docked beside them" loading="lazy"></div>
     <div class="morning-grid">
       <div class="rv">
-        <div class="photo"><img src="/img/scout/morning.jpg" alt="A store manager with a tablet talking to a young colleague before opening, Scout docked beside them" loading="lazy"></div>
         <div class="points">
           <div><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg><p><b>A list, not a log.</b> Five things to do instead of 412 photos to scroll.</p></div>
           <div><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><p><b>Ordered by care.</b> Safety of people always on top, then food, then the building.</p></div>
@@ -332,12 +364,8 @@ footer svg{height:18px;width:auto;color:var(--ink)}
     <div class="rv">
       <p class="kicker">Meet Scout</p>
       <h2 style="margin-top:18px">Made to belong in the room.</h2>
-      <p class="lead" style="margin-top:22px">Rounded, quiet and low, in the same calm white and deep navy as every Vaylo product. No face, no flashing lights, nothing that makes a room feel watched. It looks like it was chosen for the place, not installed in it.</p>
-      <div class="feat">
-        <div><h3>Eyes and a heat camera</h3><p>Sees what moved, and what is warmer than it should be.</p></div>
-        <div><h3>Ears for machines</h3><p>Compressors, fans and pumps that start to sound wrong.</p></div>
-        <div><h3>Water, smoke and air</h3><p>Leaks on the floor, smoke, temperature and humidity on every round.</p></div>
-        <div><h3>A map every night</h3><p>Docks and charges itself. Learns the building and notices change.</p></div>
+      <p class="lead" style="margin-top:22px">Quiet, low and calm. No face, no flashing lights, nothing that makes a room feel watched.</p>
+      <div class="feat"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="a-pulse" cx="12" cy="12" r="3"/></svg><h3>Sees heat</h3><p>Camera and thermal</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3l4 4V5L7 9z"/><path class="a-wave" d="M15 9a4 4 0 0 1 0 6"/><path class="a-wave d2" d="M18 6a8 8 0 0 1 0 12"/></svg><h3>Hears machines</h3><p>Fans, pumps, compressors</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a-drop" d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg><h3>Feels water and air</h3><p>Leaks, smoke, humidity</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a-route" d="M4 19c3 0 3-6 7-6s4-7 9-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="6" r="1.6"/></svg><h3>Learns the building</h3><p>Spots what changed</p></div></div>
       </div>
     </div>
   </div>
@@ -706,7 +734,7 @@ footer svg{height:18px;width:auto;color:var(--ink)}
       <div class="head">
         <p class="kicker">Pilot partners 2027</p>
         <h2>Walk the first nights with us.</h2>
-        <p class="lead">Vaylo Scout is in development. We are looking for a small group of stores, kitchens, warehouses and buildings to shape it with us, starting in Florida.</p>
+        <p class="lead">Vaylo Scout is in development. We are looking for a small group of stores, kitchens, warehouses and buildings to shape it with us.</p>
         <p class="fine">Concept visuals. Features and specifications are targets until launch.</p>
       </div>
       <div>
