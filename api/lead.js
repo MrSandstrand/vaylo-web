@@ -3,6 +3,7 @@ const ROLES = ["Homeowner","Plumber","Property / HOA","Student housing","Insurer
 const clip = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const crypto = require("crypto");
 const { welcomeEmail } = require("./_welcome");
+const { scoutEmail } = require("./_scout");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 module.exports = async (req, res) => {
@@ -58,7 +59,10 @@ module.exports = async (req, res) => {
       }));
     }
     const base = process.env.SITE_URL || "https://getvaylo.io";
-    const w = welcomeEmail({ name: lead.name, role: lead.role, confirmUrl: `${base}/api/confirm?t=${lead.confirm_token}` });
+    const isScout = (lead.page || "").startsWith("/scout");
+    const w = isScout
+      ? scoutEmail({ name: lead.name, org: lead.org, confirmUrl: `${base}/api/confirm?t=${lead.confirm_token}&p=scout` })
+      : welcomeEmail({ name: lead.name, role: lead.role, confirmUrl: `${base}/api/confirm?t=${lead.confirm_token}` });
     jobs.push(send({ from, to: [lead.email], reply_to: process.env.REPLY_TO || "hello@getvaylo.io", subject: w.subject, html: w.html, text: w.text }));
     await Promise.all(jobs);
   }
