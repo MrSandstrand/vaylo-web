@@ -153,6 +153,29 @@ nav.links a:hover{color:var(--ink)}
 @media (max-width:1000px){.where{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){.where{grid-template-columns:1fr}}
 
+/* setups */
+.kit{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:28px;color:var(--ink-2);font-size:.95rem}
+.kit span{display:inline-flex;gap:10px;align-items:center}
+.kit i{width:12px;height:12px;border-radius:50%;flex:none}
+.i-leak{background:#2263AE}.i-pulse{background:#B08D57}.i-scout{background:#fff;box-shadow:inset 0 0 0 3.5px var(--ink)}
+.setups{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:clamp(40px,5vw,64px)}
+.setup{border-radius:var(--r);background:var(--surface);box-shadow:0 0 0 1px var(--line);overflow:hidden;display:flex;flex-direction:column}
+.setup figure{margin:0;aspect-ratio:3/2;background:var(--night);flex:none}
+.setup figure img{width:100%;height:100%;object-fit:cover}
+.setup .bd{padding:26px 26px 28px;display:flex;flex-direction:column;gap:14px;flex:1}
+.setup small{font:600 .7rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
+.setup .ds{color:var(--ink-2);font-size:.96rem}
+.setup ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.setup li{display:grid;grid-template-columns:12px 52px 1fr;gap:10px;align-items:baseline;font-size:.94rem;color:var(--ink-2)}
+.setup li i{width:12px;height:12px;border-radius:50%;align-self:center}
+.setup li b{font:800 1.05rem var(--f-display);color:var(--ink);letter-spacing:-.01em}
+.setup .price{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:4px}
+.setup .price strong{font:800 1.7rem/1.1 var(--f-display);letter-spacing:-.03em}
+.setup .price span{font-size:.84rem;color:var(--ink-3)}
+.setup .why{font-size:.88rem;color:var(--ink-2);background:var(--ground-2);border-radius:16px;padding:12px 14px}
+.setups-note{margin-top:22px;font-size:.84rem;color:var(--ink-3);max-width:90ch}
+@media (max-width:980px){.setups{grid-template-columns:1fr;max-width:620px}}
+
 /* respect */
 .respect{display:grid;grid-template-columns:repeat(4,1fr);gap:0 36px;margin-top:clamp(48px,6vw,72px)}
 .respect div{border-top:2px solid var(--ink);padding-top:22px;display:grid;gap:10px;align-content:start}
@@ -192,7 +215,7 @@ footer svg{height:18px;width:auto;color:var(--ink)}
 <header class="top" id="top">
   <div class="wrap">
     <a class="brand" href="/" aria-label="Vaylo home"><svg viewBox="23 26 1428 415" role="img" aria-label="Vaylo"><use href="#vlogo"/></svg><span>Scout</span></a>
-    <nav class="links" aria-label="Sections"><a href="#order">Life first</a><a href="#night">A night</a><a href="#morning">The morning</a><a href="#meet">Meet Scout</a><a href="#trades">Trades</a><a href="#respect">Respect</a></nav>
+    <nav class="links" aria-label="Sections"><a href="#order">Life first</a><a href="#night">A night</a><a href="#morning">The morning</a><a href="#meet">Meet Scout</a><a href="#trades">Trades</a><a href="#setups">Setups</a><a href="#respect">Respect</a></nav>
     <a class="btn sm" href="#pilot" data-umami-event="scout-cta" data-umami-event-place="header">Become a pilot</a>
   </div>
 </header>
@@ -317,6 +340,53 @@ footer svg{height:18px;width:auto;color:var(--ink)}
       <div><h3>Apartment buildings</h3><p>Technical rooms, garages and common areas.</p></div>
       <div><h3>Schools &amp; care homes</h3><p>Where people first means the most.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="setups" style="background:var(--ground-2)">
+  <div class="wrap">
+    <div class="head rv"><p class="kicker">Three sites, three setups</p><h2>What it takes, and roughly what it costs.</h2>
+      <p class="lead">Every site is built from the same three parts. Here is how they come together in a grocery store, a mall and a data center.</p></div>
+    <div class="kit rv"><span><i class="i-leak"></i><b>Vaylo Leak</b>&nbsp;water sensors</span><span><i class="i-pulse"></i><b>Vaylo Pulse</b>&nbsp;listens to machines</span><span><i class="i-scout"></i><b>Vaylo Scout</b>&nbsp;the night patrol</span></div>
+    <div class="setups rv">
+      <article class="setup">
+        <figure><img src="/img/scout/aisle.jpg" alt="Freezer aisle at night with Vaylo Scout on patrol" loading="lazy" width="1400" height="933"></figure>
+        <div class="bd">
+          <small>Grocery store · Norway &amp; US</small>
+          <h3>A neighborhood grocery store</h3>
+          <p class="ds">About 15 cooler and freezer cases. Every case gets water sensors underneath and an ear on its compressor. One Scout covers the whole store.</p>
+          <ul><li><i class="i-leak"></i><b>23</b><span>Vaylo Leak, one or two under every case</span></li><li><i class="i-pulse"></i><b>15</b><span>Vaylo Pulse, one on every compressor</span></li><li><i class="i-scout"></i><b>1</b><span>Vaylo Scout on a nightly round</span></li></ul>
+          <p class="ds">A larger US supermarket with about 40 cases needs around 60 Leak, 40 Pulse and one or two Scouts, from about $1,500 a month.</p>
+          <p class="why">One walk-in freezer failure can cost <a href="https://www.vixxo.com/facilities-management-news/the-800-billion-industry-under-pressure">$5,000–20,000 in product</a>.</p>
+          <div class="price"><strong>From about $800</strong><span>a month · NOK 8,500 in Norway</span></div>
+        </div>
+      </article>
+      <article class="setup">
+        <figure><img src="/img/scout/exit.jpg" alt="Service corridor behind the stores in a shopping mall" loading="lazy" width="1400" height="933"></figure>
+        <div class="bd">
+          <small>Shopping mall · 40 stores</small>
+          <h3>A mall after closing time</h3>
+          <p class="ds">Scout patrols the common areas and the service corridors. Stores get sensors inside the grille, so nothing is missed when the shutters are down.</p>
+          <ul><li><i class="i-leak"></i><b>120</b><span>Vaylo Leak in stores, plant rooms and toilets</span></li><li><i class="i-pulse"></i><b>80</b><span>Vaylo Pulse on cooling, pumps and ventilation</span></li><li><i class="i-scout"></i><b>2</b><span>Vaylo Scout Multi, riding lifts and opening doors</span></li></ul>
+          <p class="ds">The mall can bill it on as part of the service charge: about $80 per store a month.</p>
+          <p class="why">When a sensor inside a closed store raises a flag, Scout checks through the grille or the back door, and the guard takes it from there.</p>
+          <div class="price"><strong>From about $3,200</strong><span>a month · NOK 35,000 in Norway</span></div>
+        </div>
+      </article>
+      <article class="setup">
+        <figure><img src="/img/scout/thermal.jpg" alt="Thermal image showing a hot spot on a cable tray" loading="lazy" width="1400" height="933"></figure>
+        <div class="bd">
+          <small>Data center · one hall</small>
+          <h3>A data hall and its plant room</h3>
+          <p class="ds">Water sensors under the cooling units and along the liquid-cooling lines. An ear on everything with a motor. Scout drives the aisles with a thermal camera.</p>
+          <ul><li><i class="i-leak"></i><b>19</b><span>Vaylo Leak under cooling and along pipes</span></li><li><i class="i-pulse"></i><b>18</b><span>Vaylo Pulse on CRAHs, chillers, pumps and the generator</span></li><li><i class="i-scout"></i><b>1</b><span>Vaylo Scout Multi with thermal camera</span></li></ul>
+          <p class="ds">Finds a rack running hotter than its neighbors, or a cooling unit that sounds tired, before it turns into downtime.</p>
+          <p class="why">More than half of serious outages <a href="https://intelligence.uptimeinstitute.com/resource/annual-outage-analysis-2026">cost over $100,000</a> (Uptime Institute, 2026).</p>
+          <div class="price"><strong>From about $1,800</strong><span>a month · NOK 20,000 in Norway</span></div>
+        </div>
+      </article>
+    </div>
+    <p class="setups-note rv">Indicative estimates, not a quote. A 36-month service agreement including robot, sensors, installation, service and the Vaylo platform. Every building is different, so we size yours together during the pilot.</p>
   </div>
 </section>
 
