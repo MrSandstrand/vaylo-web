@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vaylo Scout – 门店与楼宇的夜间巡检机器人</title>
+<meta name="description" content="Vaylo Scout 是一台在夜间巡检门店和楼宇的小型机器人。它会看、会听、能感知热量，第二天早上按正确顺序交给您一份清晰的清单：先是人，再是食品，然后是建筑。">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://getvaylo.io/scout-zh">
+<link rel="alternate" hreflang="en" href="https://getvaylo.io/scout">
+<link rel="alternate" hreflang="zh-CN" href="https://getvaylo.io/scout-zh">
+<link rel="alternate" hreflang="x-default" href="https://getvaylo.io/scout">
+<meta property="og:title" content="Vaylo Scout – 在所有人入睡时守护整栋建筑">
+<meta property="og:description" content="一台会看、会听、能感知热量的夜间巡检机器人，早上交给您一份清晰的清单。人优先，然后是食品，然后是建筑。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getvaylo.io/scout-zh">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://getvaylo.io/img/scout/aisle.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getvaylo.io/img/scout/aisle.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://getvaylo.io/scout-zh#page","url":"https://getvaylo.io/scout-zh","name":"Vaylo Scout – night patrol robot for stores and buildings","inLanguage":"zh-CN","isPartOf":{"@id":"https://getvaylo.io/#site"},"primaryImageOfPage":"https://getvaylo.io/img/scout/aisle.jpg","about":{"@type":"Thing","name":"Vaylo Scout","description":"A mobile inspection robot for commercial buildings. It patrols at night with a camera, a thermal camera, microphones for machine sounds and sensors for water, smoke, temperature and humidity, maps the building every night, spots changes, and delivers a prioritized morning list with photos. It cannot open doors, close valves or switch off power: it sees and tells, people decide. Concept in development; pilot partners wanted for 2027."}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does Vaylo Scout do?","acceptedAnswer":{"@type":"Answer","text":"Scout patrols a store or building when it is closed. It checks fire exits, doors, fridges and freezers, cable trays, floors and technical rooms, and compares every round with the nights before. In the morning it hands the manager a short list in priority order with photos: people first, then food, then the building, then the store floor."}},{"@type":"Question","name":"Does Scout record people?","acceptedAnswer":{"@type":"Answer","text":"Scout is built to look at the building, not at people. By default it only patrols when the building is closed, blurs faces automatically and never records conversations. It listens to machines such as compressors, fans and pumps."}},{"@type":"Question","name":"Is Vaylo Scout available?","acceptedAnswer":{"@type":"Answer","text":"Vaylo Scout is a concept in development. Vaylo is looking for pilot partners in grocery, commercial buildings and multifamily housing for 2027."}}]}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="52b2f6cf-5688-4a8e-89a9-74ab1da60484" data-domains="getvaylo.io,www.getvaylo.io"></script>
+<script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+<script>(function(){try{if(sessionStorage.getItem("vl_src"))return;var q=new URLSearchParams(location.search),r="";try{r=document.referrer?new URL(document.referrer).hostname:""}catch(e){}if(r===location.hostname||r==="www."+location.hostname)r="";var u=["utm_source","utm_medium","utm_campaign"].map(function(k){return q.get(k)||""});var v=(u[0]?"utm:"+u.filter(Boolean).join("/"):"")+(r?(u[0]?" ":"")+"ref:"+r:"");sessionStorage.setItem("vl_src",v||"direct")}catch(e){}})();</script>
+<style>
+:root{
+  --ground:#FFFFFF; --ground-2:#F5F7FA; --surface:#FFFFFF;
+  --ink:#13263A; --ink-2:#4E6070; --ink-3:#6B7784; --line:rgba(19,38,58,.1);
+  --blue:#2263AE; --blue-soft:#EAF2FC; --red:#D24A33; --amber:#E2A11B; --green:#2F9A6A;
+  --night:#0C1722; --night-2:#132433; --night-ink:#EAF0F6; --night-2ink:#9FB0C2;
+  --f-display:"Plus Jakarta Sans","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --f-body:"Inter","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --r:28px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ground:#0C141B;--ground-2:#131E28;--surface:#16232E;--ink:#EEF2F6;--ink-2:#AEBBC7;--ink-3:#8796A4;--line:rgba(238,242,246,.12);--blue:#7FB0F0;--blue-soft:#162A42;color-scheme:dark}}
+:root[data-theme="dark"]{--ground:#0C141B;--ground-2:#131E28;--surface:#16232E;--ink:#EEF2F6;--ink-2:#AEBBC7;--ink-3:#8796A4;--line:rgba(238,242,246,.12);--blue:#7FB0F0;--blue-soft:#162A42;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left))}
+h1,h2,h3{font-family:var(--f-display);letter-spacing:0;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,6vw,5rem);font-weight:800}
+h2{font-size:clamp(2rem,4.2vw,3.3rem);font-weight:800}
+h3{font-size:1.2rem;letter-spacing:-.015em;font-weight:700;line-height:1.25}
+p{margin:0}
+.kicker{font:600 .74rem var(--f-body);letter-spacing:.22em;text-transform:uppercase;color:var(--blue)}
+.lead{font-size:clamp(1.1rem,1.6vw,1.28rem);color:var(--ink-2);max-width:44ch;line-height:1.6}
+section{padding-block:clamp(80px,11vw,150px)}
+.head{display:grid;gap:22px;max-width:760px}
+.head.c{margin-inline:auto;text-align:center;justify-items:center}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--ground) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid transparent;transition:border-color .3s}
+header.top.s{border-color:var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:28px;padding-block:16px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.brand svg{height:26px;width:auto;color:var(--ink)}
+.brand span{font:600 .68rem var(--f-body);letter-spacing:.24em;text-transform:uppercase;color:var(--ink-3)}
+nav.links{display:flex;gap:28px;margin-left:auto;font-size:.94rem;font-weight:500}
+nav.links a{text-decoration:none;color:var(--ink-2)}
+nav.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--ink);color:var(--ground);font:600 .98rem var(--f-body);text-decoration:none;border:0;cursor:pointer;transition:transform .2s}
+.btn:active{transform:scale(.97)}
+.btn.sm{min-height:42px;padding:0 18px;font-size:.9rem;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.light{background:#fff;color:#13263A}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:900px){nav.links{display:none}header.top .btn{margin-left:auto}}
+
+/* hero */
+.hero{padding-top:clamp(48px,7vw,90px);padding-bottom:0}
+.hero .head{max-width:900px}
+.hero h1 em{font-style:normal;color:var(--blue);display:block}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.heroimg{margin-top:clamp(48px,6vw,80px);border-radius:clamp(22px,3vw,40px);overflow:hidden;position:relative;aspect-ratio:16/8.4;background:var(--night)}
+.heroimg img{width:100%;height:100%;object-fit:cover}
+.heroimg .cap{position:absolute;left:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,32px);display:flex;gap:10px;flex-wrap:wrap}
+.glass{padding:10px 16px;border-radius:999px;font:600 .8rem var(--f-body);color:#13263A;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:inline-flex;gap:8px;align-items:center}
+.glass i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+@media (max-width:640px){.heroimg{aspect-ratio:4/5}.heroimg img{object-position:45% 50%}}
+
+/* order of care */
+.order{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:clamp(48px,6vw,72px);border-top:1px solid var(--line)}
+.order div{padding:34px 28px 0 0;display:grid;gap:12px;align-content:start}
+.order b{font:800 3rem/1 var(--f-display);color:var(--blue);letter-spacing:-.04em}
+.order p{color:var(--ink-2);font-size:.98rem}
+@media (max-width:860px){.order{grid-template-columns:1fr 1fr;gap:0 28px}.order div{padding:30px 0}}
+@media (max-width:520px){.order{grid-template-columns:1fr}.order div{border-bottom:1px solid var(--line);padding:26px 0}}
+
+/* night timeline */
+.night{background:var(--night);color:var(--night-ink)}
+.night .kicker{color:#8EC0F5}
+.night .lead{color:var(--night-2ink)}
+.tl{margin-top:clamp(56px,7vw,90px);display:grid;gap:clamp(56px,7vw,96px)}
+.ev{display:grid;grid-template-columns:120px 1fr 1fr;gap:clamp(20px,4vw,56px);align-items:center}
+.ev time{font:800 1.5rem var(--f-display);letter-spacing:-.02em;color:#fff}
+.ev .tx{display:grid;gap:12px}
+.ev .tx p{color:var(--night-2ink)}
+.ev .tag{font:600 .7rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;display:inline-flex;gap:8px;align-items:center}
+.ev .tag i{width:9px;height:9px;border-radius:50%}
+.ev figure{margin:0;border-radius:24px;overflow:hidden;aspect-ratio:4/3;background:var(--night-2)}
+.ev figure img{width:100%;height:100%;object-fit:cover}
+.ev.quiet{grid-template-columns:120px 1fr}
+@media (max-width:820px){.ev,.ev.quiet{grid-template-columns:1fr;gap:16px}.ev time{padding:0}}
+
+/* morning */
+.morning-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,90px);align-items:center;margin-top:clamp(48px,6vw,80px)}
+.photo{border-radius:var(--r);overflow:hidden;aspect-ratio:4/3.2}
+.photo img{width:100%;height:100%;object-fit:cover}
+.phones{display:flex;gap:18px;justify-content:center}
+.phone{width:min(260px,44vw);aspect-ratio:402/874;border-radius:min(32px,5.4vw);overflow:hidden;background:#fff;box-shadow:0 0 0 min(6px,1.4vw) #F1F4F7,0 0 0 calc(min(6px,1.4vw) + 1px) #D9DFE6,0 40px 80px -30px rgba(19,38,58,.45);flex:none}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pop{width:min(250px,42vw);flex:none;align-self:flex-start;margin-top:60px;margin-left:-40px;border-radius:min(20px,3.6vw);overflow:hidden;background:#F4F5F7;box-shadow:0 0 0 1px rgba(19,38,58,.08),0 40px 80px -30px rgba(19,38,58,.5);position:relative;z-index:1}
+.pop img{width:100%;height:auto}
+.points{display:grid;gap:26px;margin-top:36px}
+.points div{display:grid;grid-template-columns:28px 1fr;gap:14px}
+.points svg{width:24px;height:24px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.points p{color:var(--ink-2)}
+.points b{color:var(--ink);font-weight:600}
+@media (max-width:900px){.morning-grid{grid-template-columns:1fr}}
+
+/* meet */
+.meet{background:var(--ground-2)}
+.meet-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,90px);align-items:center}
+.meet-img{border-radius:var(--r);overflow:hidden;background:#fff}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:34px 32px;margin-top:40px}
+.feat div{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:18px}
+.feat p{color:var(--ink-2);font-size:.96rem}
+@media (max-width:900px){.meet-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.feat{grid-template-columns:1fr}}
+
+/* trades */
+.trades{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin-top:clamp(48px,6vw,72px);border-top:1px solid var(--line)}
+.trade{padding:30px 0;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.trade small{font:600 .7rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
+.trade p{color:var(--ink-2);font-size:.96rem}
+.wide-photo{margin-top:clamp(56px,7vw,90px);border-radius:var(--r);overflow:hidden;position:relative;aspect-ratio:16/7}
+.wide-photo img{width:100%;height:100%;object-fit:cover}
+.wide-photo .cap{position:absolute;left:24px;bottom:24px;right:24px}
+@media (max-width:860px){.trades{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.trades{grid-template-columns:1fr}.wide-photo{aspect-ratio:4/3}}
+
+/* where */
+.where{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:clamp(40px,5vw,64px)}
+.where div{padding:28px 22px;border-radius:24px;background:var(--ground-2);display:grid;gap:10px;align-content:start}
+.where p{color:var(--ink-2);font-size:.92rem}
+@media (max-width:1000px){.where{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.where{grid-template-columns:1fr}}
+
+/* setups */
+.tabs{display:inline-flex;gap:6px;padding:6px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--line);margin-top:34px;max-width:100%;overflow-x:auto}
+.tabs button{font:600 .95rem var(--f-body);color:var(--ink-2);background:none;border:0;border-radius:999px;padding:12px 20px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--ground)}
+.sp{display:none;grid-template-columns:1.25fr .75fr;gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(28px,4vw,44px)}
+.sp.on{display:grid}
+.plan{}
+.plan svg{width:100%;height:auto;display:block}
+.plan .sc{offset-rotate:0deg;animation:drive linear infinite}
+@keyframes drive{from{offset-distance:0%}to{offset-distance:100%}}
+.plan .pg{transform-origin:340px 240px;animation:pg 1.8s ease-out infinite}
+@keyframes pg{from{opacity:.9;transform:scale(.5)}to{opacity:0;transform:scale(1.6)}}
+.side{display:grid;gap:26px}
+.side h3{font-size:clamp(1.5rem,2.4vw,2rem);font-weight:800;letter-spacing:-.03em}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{border-radius:20px;background:var(--surface);box-shadow:0 0 0 1px var(--line);padding:16px 14px;display:grid;gap:6px}
+.tile b{font:800 2rem/1 var(--f-display);letter-spacing:-.03em}
+.tile span{display:flex;gap:7px;align-items:center;font-size:.82rem;font-weight:600;color:var(--ink-2)}
+.tile i{width:10px;height:10px;border-radius:50%;flex:none}
+.i-leak{background:#2263AE}.i-pulse{background:#B08D57}.i-scout{background:#fff;box-shadow:inset 0 0 0 3px var(--ink)}
+.price{display:grid;gap:4px}
+.price strong{font:800 clamp(2.6rem,5vw,3.6rem)/1 var(--f-display);letter-spacing:-.04em;color:var(--blue)}
+.price strong small{font-size:.45em;letter-spacing:-.01em;color:var(--ink-2);font-weight:700}
+.price span{font-size:.9rem;color:var(--ink-2)}
+.pay{display:flex;gap:12px;align-items:center;border-radius:18px;background:#E9F6EF;color:#1F6B49;padding:14px 16px;font-size:.92rem;font-weight:600}
+.pay svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pay a{color:inherit}
+.setups-note{margin-top:28px;font-size:.82rem;color:var(--ink-2)}
+@media (max-width:900px){.sp{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.plan .sc,.plan .pg{animation:none}}
+
+/* preparedness */
+.prep{background:var(--night);color:var(--night-ink)}
+.prep .kicker{color:#8EC0F5}.prep .lead{color:var(--night-2ink)}
+.prep-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,5vw,72px);align-items:center;margin-top:clamp(40px,5vw,64px)}
+.prep svg.dia{width:100%;height:auto;display:block}
+.dia .cut{opacity:0;animation:cut .5s ease-out 2s forwards}
+.dia .link{animation:fadeL .6s ease-out 2s forwards}
+.dia .okb{opacity:0;animation:cut .6s ease-out 2.6s forwards}
+.dia .pulse{transform-origin:center;transform-box:fill-box;animation:pl 2s ease-out infinite}
+@keyframes cut{to{opacity:1}}
+@keyframes fadeL{to{opacity:.25}}
+@keyframes pl{from{opacity:.8;transform:scale(.6)}to{opacity:0;transform:scale(1.8)}}
+.pp{display:grid;gap:22px}
+.pp>div{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:start}
+.pp svg{width:44px;height:44px;padding:10px;border-radius:14px;background:var(--night-2);fill:none;stroke:#8EC0F5;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pp h3{color:#fff;margin-bottom:4px}
+.pp p{color:var(--night-2ink);font-size:.95rem}
+.prep-band{margin-top:clamp(40px,5vw,64px);border-radius:22px;background:var(--night-2);padding:22px 26px;display:flex;gap:18px;align-items:center;color:var(--night-2ink);font-size:.95rem}
+.prep-band b{color:#fff}
+.prep-band a{color:#8EC0F5}
+@media (max-width:900px){.prep-grid{grid-template-columns:1fr}.prep-band{flex-direction:column;align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){.dia .cut,.dia .okb{animation:none;opacity:1}.dia .link{animation:none;opacity:.25}.dia .pulse{animation:none}}
+
+/* respect */
+.respect{display:grid;grid-template-columns:repeat(4,1fr);gap:0 36px;margin-top:clamp(48px,6vw,72px)}
+.respect div{border-top:2px solid var(--ink);padding-top:22px;display:grid;gap:10px;align-content:start}
+.respect p{color:var(--ink-2);font-size:.96rem}
+@media (max-width:900px){.respect{grid-template-columns:1fr 1fr;gap:40px 28px}}
+@media (max-width:520px){.respect{grid-template-columns:1fr}}
+
+/* quote */
+.quote{text-align:center}
+.quote blockquote{margin:0 auto;max-width:900px;font:700 clamp(1.6rem,3.4vw,2.6rem)/1.25 var(--f-display);letter-spacing:-.025em}
+.quote p{margin-top:24px;color:var(--ink-3)}
+
+/* form */
+.cta{background:var(--ink);color:#fff;border-radius:clamp(24px,3vw,44px);padding:clamp(36px,6vw,80px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px)}
+.cta .kicker{color:#8EC0F5}
+.cta .lead{color:#B9C6D3}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:.84rem;font-weight:600;color:#DCE4EC}
+input,select,textarea{font:inherit;font-size:1rem;color:#13263A;background:#fff;border:0;border-radius:16px;padding:14px 16px;min-height:52px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ok{display:none;padding:22px;border-radius:20px;background:rgba(255,255,255,.08)}
+.hp{position:absolute;left:-9999px}
+.fine{font-size:.8rem;color:#93A4B5}
+@media (max-width:860px){.cta{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+
+footer{padding:56px 0 72px;color:var(--ink-3);font-size:.86rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:32px}
+footer svg{height:18px;width:auto;color:var(--ink)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* full-bleed, no boxes */
+html,body{overflow-x:clip}
+.bleed,.heroimg,.wide-photo,.cta{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);border-radius:0}
+.heroimg{aspect-ratio:21/9;max-height:82vh;width:100vw}
+.heroimg .cap{left:max(20px,calc(50vw - 570px));bottom:clamp(20px,3vw,40px)}
+.wide-photo{aspect-ratio:21/8;width:100vw}
+.wide-photo .cap{left:max(20px,calc(50vw - 570px))}
+.ev figure{border-radius:0;background:none}
+.bleed{width:100vw;height:clamp(320px,62vw,760px);margin-top:clamp(40px,5vw,72px);overflow:hidden}
+.bleed img{width:100%;height:100%;object-fit:cover}
+.meet,.meet.meet{background:#fff;color:#13263A}
+.meet .lead,.meet .feat p{color:#4E6070}.meet .kicker{color:#2263AE}.meet .feat div{border-color:rgba(19,38,58,.1)}
+.meet-img{border-radius:0;background:none;margin-left:calc(-1 * max(20px,calc(50vw - 570px)))}
+.meet-img img{width:100%;height:auto;transform:scale(1.08)}
+.where div{background:none;border-radius:0;padding:22px 0 0;border-top:2px solid var(--ink)}
+.tile{background:none;box-shadow:none;border-radius:0;padding:0;border-left:2px solid var(--line);padding-left:14px}
+.pay{background:none;padding:0;color:#1F6B49}
+.cta{padding:clamp(48px,8vw,110px) max(20px,calc(50vw - 570px));background:#0C1722;color:#fff}
+.cta h2{color:#fff}
+@media (max-width:640px){.heroimg{aspect-ratio:4/5;max-height:none}.wide-photo{aspect-ratio:4/3}.meet-img{margin-left:-20px;margin-right:-20px}}
+
+.feat{grid-template-columns:repeat(4,1fr)!important;gap:28px 20px!important}
+.feat div{border-top:0!important;padding-top:0!important;gap:6px!important}
+.feat svg{width:44px;height:44px;fill:none;stroke:#2263AE;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.feat h3{font-size:1.02rem}.feat p{font-size:.86rem!important}
+.a-pulse{transform-origin:12px 12px;animation:ap 2.4s ease-in-out infinite}@keyframes ap{50%{transform:scale(.55)}}
+.a-wave{animation:aw 1.8s ease-in-out infinite}.a-wave.d2{animation-delay:.3s}@keyframes aw{0%,100%{opacity:.15}50%{opacity:1}}
+.a-drop{animation:ad 2.2s ease-in-out infinite}@keyframes ad{50%{transform:translateY(2px)}}
+.a-route{stroke-dasharray:30;animation:ar 3s linear infinite}@keyframes ar{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+@media (max-width:900px){.feat{grid-template-columns:1fr 1fr!important}}
+@media (prefers-reduced-motion:reduce){.a-pulse,.a-wave,.a-drop,.a-route{animation:none}}
+
+/* system: leak + pulse + scout */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px);margin-top:clamp(48px,6vw,72px)}
+.trio figure{margin:0 0 22px;aspect-ratio:4/3;overflow:hidden;border-radius:4px;background:#0C1722}
+.trio figure img{width:100%;height:100%;object-fit:cover}
+.trio .who{display:flex;gap:10px;align-items:center;font:600 .74rem var(--f-body);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+.trio .who i{width:12px;height:12px;border-radius:50%;flex:none}
+.trio h3{font-size:clamp(1.3rem,2vw,1.6rem);font-weight:800;letter-spacing:-.025em;margin-bottom:10px}
+.trio p{color:var(--ink-2);font-size:.98rem}
+.flow{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:clamp(16px,2.4vw,32px);margin-top:clamp(56px,7vw,88px)}
+.flow:before{content:"";position:absolute;left:24px;right:24px;top:23px;height:2px;background:var(--blue);opacity:.35}
+.flow.in:before{animation:fl 2.4s ease-out .3s both}
+@keyframes fl{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.flow>div{position:relative;display:grid;gap:8px;align-content:start}
+.flow .n{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ground);box-shadow:inset 0 0 0 2px var(--blue);color:var(--blue);margin-bottom:10px}
+.flow .n svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.flow .n.h{background:var(--ink);box-shadow:none;color:var(--ground)}
+.flow small{font:600 .72rem var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
+.flow p{color:var(--ink-2);font-size:.94rem}
+.more{margin-top:clamp(40px,5vw,56px);display:flex;gap:14px 28px;flex-wrap:wrap;align-items:center;color:var(--ink-2)}
+.more a{color:var(--blue);font-weight:600}
+@media (max-width:900px){.trio{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr;row-gap:36px}.flow:before{display:none}}
+@media (max-width:520px){.flow{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.flow.in:before{animation:none}}
+/* two ways */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);margin-top:clamp(48px,6vw,72px)}
+.two figure{margin:0 0 24px;aspect-ratio:3/2;overflow:hidden;background:#fff}
+.two figure img{width:100%;height:100%;object-fit:cover}
+.two figure.c img{object-fit:contain}
+.two h3{font-size:clamp(1.4rem,2.2vw,1.8rem);font-weight:800;letter-spacing:-.025em;margin:8px 0 10px}
+.two p{color:var(--ink-2)}
+.two small{font:600 .72rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--blue)}
+.note2{margin-top:clamp(36px,5vw,52px);font:700 clamp(1.15rem,1.8vw,1.4rem)/1.4 var(--f-display);letter-spacing:-.015em;max-width:40ch}
+.note2 span{display:block;margin-top:10px;font:400 .95rem/1.6 var(--f-body);color:var(--ink-2);letter-spacing:0}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.where{grid-template-columns:repeat(3,1fr)!important;gap:36px 40px!important}
+@media (max-width:760px){.where{grid-template-columns:1fr 1fr!important}}
+@media (max-width:480px){.where{grid-template-columns:1fr!important}}
+.respect{grid-template-columns:repeat(5,1fr)!important}
+@media (max-width:1000px){.respect{grid-template-columns:1fr 1fr!important}}
+@media (max-width:520px){.respect{grid-template-columns:1fr!important}}
+.lang{font:600 .84rem var(--f-body);text-decoration:none;color:var(--ink-2);padding:8px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);white-space:nowrap}
+.lang:hover{color:var(--ink)}
+@media (max-width:900px){.lang{margin-left:auto}header.top .lang+.btn{margin-left:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="vlogo" viewBox="23 26 1428 415"><path fill="currentColor" fill-rule="evenodd" d="M774 437C773 436 774 434 779 427C782 422 786 417 788 415C797 404 813 381 813 378C813 377 803 357 797 345C795 343 793 339 792 337C783 320 779 311 778 310C778 310 775 306 773 302C769 295 767 290 758 274C756 270 754 266 753 264C751 261 748 255 745 248C741 242 738 237 738 236C737 235 734 229 725 212C721 205 718 200 718 200C718 199 714 193 711 187C708 180 702 170 698 163C695 157 692 152 692 151C692 151 691 150 690 148C687 144 687 142 692 138C699 131 708 129 720 129C728 129 733 129 737 130C742 132 747 135 747 137C747 138 748 141 750 145C755 153 766 176 770 184C772 187 776 194 780 200C783 207 786 213 788 216C789 218 791 222 792 224C794 226 796 232 799 236C801 240 805 248 808 252C810 257 814 265 816 268C818 272 820 275 820 275C820 276 831 296 833 299C834 301 839 311 842 316C845 321 847 321 850 315C851 313 854 308 855 305C857 302 858 299 859 298C862 293 870 279 880 260C888 244 893 235 898 226C902 220 904 216 904 215C904 215 906 211 909 207C911 202 914 196 916 194C917 192 918 189 919 188C922 183 933 163 940 149C951 129 951 128 974 129C990 129 998 130 1005 135C1009 138 1009 140 1004 147C1002 151 999 155 999 156C998 158 997 161 995 163C994 165 991 170 989 174C987 178 985 182 983 184C982 187 981 189 980 190C980 191 977 196 973 202C970 209 965 217 963 222C953 240 951 243 944 256C939 264 935 271 935 272C934 274 933 277 931 279C930 281 927 286 925 290C923 294 922 297 921 298C920 300 907 323 904 328C903 330 901 334 899 336C898 339 897 341 896 342C896 343 894 347 891 351C889 355 885 362 883 366C860 410 846 428 834 435L828 438L802 438C787 438 775 437 774 437ZM1280 391C1219 386 1167 346 1154 294C1149 276 1149 271 1149 254C1150 246 1150 236 1151 232C1152 226 1157 211 1158 208C1159 207 1160 203 1162 200C1173 175 1197 152 1226 139C1233 136 1254 129 1264 127C1283 122 1322 122 1340 127C1374 135 1396 146 1417 167C1424 173 1436 188 1436 190C1436 191 1437 192 1438 194C1439 195 1441 200 1442 204C1444 207 1446 211 1447 211C1449 212 1449 299 1447 301C1446 302 1444 306 1442 310C1432 337 1404 365 1374 378C1362 383 1358 384 1356 384C1355 384 1353 384 1352 385C1346 388 1325 391 1305 391C1294 392 1282 392 1280 391ZM508 386C507 386 501 386 494 385C453 381 422 364 409 337C406 332 404 327 404 326C404 325 403 321 402 318C399 307 402 287 409 275C420 255 440 242 473 235C492 231 544 230 554 234C555 235 558 236 561 236C566 237 572 241 573 245C576 252 567 264 555 270C544 276 542 276 521 277C485 279 475 281 464 291C455 300 457 317 468 325C481 334 499 338 532 338C580 338 609 327 617 305C619 300 619 297 619 267C619 237 619 235 617 228C609 200 588 187 546 184C521 182 494 187 473 196C466 200 464 200 457 196C441 189 430 179 431 174C433 169 450 152 453 152C454 152 455 151 456 151C459 148 474 143 486 140C513 133 559 132 582 139C638 153 667 181 672 228C675 246 675 302 672 314C670 328 662 342 652 352C646 357 637 364 636 364C635 364 634 365 633 365C632 366 629 368 625 369C621 371 617 373 616 373C607 378 585 383 562 385C546 387 516 388 508 386ZM222 384C209 382 207 380 196 358C188 342 181 329 176 322C175 319 172 314 170 310C169 307 166 301 164 298C162 295 159 288 156 283C153 278 149 270 146 266C144 261 140 254 138 250C135 243 129 233 122 218C119 214 115 206 113 202C111 198 107 191 104 187C102 183 100 179 100 179C100 178 97 173 94 168C91 162 88 157 88 157C88 156 85 152 82 146C79 140 76 135 76 134C75 133 73 129 71 124C68 120 64 112 62 108C55 96 48 83 47 81C46 80 45 78 44 76C44 75 42 72 40 70C39 67 37 62 35 59C33 55 30 51 30 50C29 49 28 47 28 46L28 44L56 44C71 44 85 44 86 44C92 46 98 53 103 64C106 70 110 77 111 79C115 85 117 89 125 106C134 122 138 129 143 138C146 145 153 158 165 181C169 188 173 195 173 196C174 197 181 210 189 226C193 232 198 244 202 251C213 272 221 287 227 299C233 311 235 312 238 306C239 303 243 297 246 292C251 283 259 268 264 258C265 256 266 254 267 253C269 250 280 230 280 229C280 229 285 221 290 211C296 201 301 193 301 192C302 190 303 188 304 186C306 183 307 181 308 180C308 178 313 170 318 161C324 151 328 144 328 143C328 143 340 121 342 118C343 117 344 115 344 114C345 112 347 109 348 106C350 104 352 101 352 100C353 98 354 96 355 95C356 93 364 78 368 72C378 53 380 49 388 45C393 43 394 43 422 43C440 43 450 43 451 44C451 45 450 47 448 50C445 55 367 191 357 208C353 215 339 240 338 242C337 243 336 245 336 246C335 248 333 251 332 254C330 256 328 259 328 260C327 262 325 265 324 268C322 270 320 273 320 274C319 276 317 279 316 282C314 284 312 287 312 288C311 290 309 293 308 296C306 298 304 302 302 306C300 309 298 313 297 313C297 314 296 315 296 315C296 316 294 320 291 324C289 329 286 335 284 337C283 339 282 342 281 343C278 348 268 366 268 367C268 367 266 370 265 373C260 380 255 382 244 385C234 386 232 386 222 384ZM1044 384C1042 383 1042 374 1042 213C1042 24 1041 40 1050 36C1062 29 1081 28 1090 34C1091 35 1093 36 1094 36C1099 36 1099 27 1099 211C1099 382 1099 382 1097 384C1094 385 1047 386 1044 384ZM1329 338C1363 329 1385 310 1394 278C1397 267 1397 248 1394 236C1387 212 1371 193 1347 183C1335 177 1314 173 1302 173C1285 173 1260 179 1250 185C1249 186 1247 187 1246 188C1234 194 1222 207 1214 221C1211 226 1208 239 1207 250C1202 296 1232 332 1284 340C1293 342 1320 340 1329 338Z"/></symbol></svg>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Vaylo 首页"><svg viewBox="23 26 1428 415" role="img" aria-label="Vaylo"><use href="#vlogo"/></svg><span>Scout</span></a>
+    <nav class="links" aria-label="页面导航"><a href="#order">生命优先</a><a href="#system">系统</a><a href="#night">一个夜晚</a><a href="#morning">早晨</a><a href="#meet">认识 Scout</a><a href="#setups">配置方案</a><a href="#preparedness">应急保障</a></nav>
+    <a class="lang" href="/scout" hreflang="en" lang="en" data-umami-event="scout-lang" data-umami-event-to="en">English</a>
+    <a class="btn sm" href="#pilot" data-umami-event="scout-cta" data-umami-event-place="header">成为试点伙伴</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">Vaylo Scout · 面向建筑的实体智能（Physical AI）</p>
+      <h1>当所有人入睡， <em>它在巡视整栋建筑。</em></h1>
+      <p class="lead">Scout 是一台小巧安静的机器人，在夜间巡检您的门店或楼宇。它会看、会听、能感知热量，早上按正确的顺序交给您一份清晰的清单。人优先，然后是食品，然后是建筑。</p>
+      <div class="ctas"><a class="btn" href="#pilot" data-umami-event="scout-cta" data-umami-event-place="hero">成为试点伙伴 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn ghost" href="/app/?persona=store" data-umami-event="scout-demo">体验早间报告</a></div>
+    </div>
+    <div class="heroimg rv">
+      <img src="/img/scout/aisle.jpg" alt="Vaylo Scout：一台白色机身、深蓝色底座的小型机器人，夜间在冷冻食品通道巡检" width="1400" height="933" fetchpriority="high">
+      <div class="cap"><span class="glass"><i></i>第 2 轮 / 共 3 轮 · 02:21</span><span class="glass">9 号通道 · 47 台冷柜温度正常</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="order">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">生命优先，永远如此。</p>
+      <h2>不是一件电子产品，而是一种照顾场所的方式。</h2>
+      <p class="lead">建筑是墙体、电线和管道。真正重要的是里面的人、货架上的食品，以及维持运营的生意。Scout 关注一切，并按这个顺序排列。</p>
+    </div>
+    <div class="order rv">
+      <div><b>1</b><h3>人</h3><p>被堵塞的消防通道、烟雾、第一批员工将要走过的湿滑地面。任何可能伤人的情况，永远排在第一位。</p></div>
+      <div><b>2</b><h3>食品</h3><p>没关好的冷柜门、温度慢慢升高的冷藏柜、声音发沉的压缩机、虫鼠痕迹。让食品保持安全，不被浪费。</p></div>
+      <div><b>3</b><h3>建筑</h3><p>发热的电缆、缓慢的滴漏、开始损坏的风机轴承。在火灾、漏水和电力问题还小的时候就发现它们。</p></div>
+      <div><b>4</b><h3>卖场</h3><p>通道里的纸箱、看起来空了的货架。顾客早上七点走进来看到的门店。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="system" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">一个系统</p>
+      <h2>Leak 感知，Pulse 聆听，Scout 前往查看。</h2>
+      <p class="lead">Scout 从不单独工作。小巧的 Vaylo 传感器固定安装，全天候值守；Scout 负责移动、查看和确认。一个 AI 把它们连接在一起。</p>
+    </div>
+    <div class="trio">
+      <div class="rv"><figure><img src="/img/scout/leak-store.jpg" alt="夜间放置在冷柜下方地面上的 Vaylo Leak 传感器" loading="lazy"></figure><p class="who"><i style="background:#2263AE"></i>Vaylo Leak</p><h3>最先感知到水。</h3><p>安装在每台冷柜、水槽和管道下方。它隔着塑料外壳测量水、温度和湿度，必要时自动关闭水阀。</p></div>
+      <div class="rv"><figure><img src="/img/scout/pulse-store.jpg" alt="安装在制冷压缩机上的 Vaylo Pulse 传感器" loading="lazy"></figure><p class="who"><i style="background:#B08D57"></i>Vaylo Pulse</p><h3>听出机器的变化。</h3><p>安装在每台压缩机、水泵和风机上。它学习每台机器正常运行时的声音和节奏，在故障停机前几周就能听出问题。</p></div>
+      <div class="rv"><figure><img src="/img/scout/aisle.jpg" alt="夜间在冷冻食品通道巡检的 Vaylo Scout" loading="lazy"></figure><p class="who"><i style="background:#fff;box-shadow:inset 0 0 0 3px var(--ink)"></i>Vaylo Scout</p><h3>前往查看。</h3><p>当传感器发出提示，Scout 会前往现场，用摄像头、热成像和声音进行确认。每一轮巡检，它都会检查传感器无法覆盖的地方。</p></div>
+    </div>
+    <div class="flow rv" style="--n:4" aria-label="传感器发现漏水时会发生什么">
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span><small>02:14 · Leak</small><h3>传感器感知到水。</h3><p>在 3 号冷库旁，那里的地面一向是干的。</p></div>
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span><small>02:14 · 控制主机</small><h3>AI 判断：情况异常。</h3><p>无需联网，当场关闭水阀。</p></div>
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><small>02:16 · Scout</small><h3>Scout 前往现场。</h3><p>用照片和热成像图确认。不是误报。</p></div>
+      <div><span class="n h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><small>02:19 · 人员</small><h3>正确的人收到通知。</h3><p>店长、值班电话或报警中心会收到一条附带照片的已确认事件。</p></div>
+    </div>
+    <div class="more rv"><p><b style="color:var(--ink)">我们不替换您的设备，而是让它“开口说话”。</b> 老式火灾报警器、水泵和冷柜，无需重新安装就能变得智能。</p><a href="/" data-umami-event="scout-to-home">同样的 Leak 传感器也在保护家庭 →</a></div>
+  </div>
+</section>
+
+<section class="night" id="night">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">Scout 的一个夜晚</p>
+      <h2>门店打烊了，Scout 还在工作。</h2>
+      <p class="lead">每晚三轮巡检。每一轮都会与之前的夜晚对比，所以 Scout 能发现变化：被挪动的托盘、温度高了几度的电缆、昨天还锁着的门。</p>
+    </div>
+    <div class="tl">
+      <div class="ev quiet rv"><time>23:00</time><div class="tx"><span class="tag"><i style="background:var(--green)"></i>闭店检查</span><h3>每一扇门、每一把锁、每一台冷柜。</h3><p>最后一个人离开后，Scout 离开充电座，38 分钟完成整店建图。</p></div></div>
+      <div class="ev rv"><time>01:12</time><div class="tx"><span class="tag"><i style="background:var(--amber)"></i>食品</span><h3>一台冷柜的门没关好。</h3><p>Scout 无法自己关门，于是拨打了值班电话。Tom 赶来，在 01:55 关上了门。Scout 全程记录温度，并标出了六件需要检查的商品。</p></div><figure><img src="/img/scout/freezer.jpg" alt="一扇微开的冷柜门，玻璃上结了霜" loading="lazy"></figure></div>
+      <div class="ev rv"><time>02:14</time><div class="tx"><span class="tag"><i style="background:var(--red)"></i>人员优先</span><h3>一个紧急出口被堵住了。</h3><p>B 出口前放着两个托盘。夜里不算紧急，但在任何人进入后仓工作之前必须先处理。它被放在早间清单的第一位。</p></div><figure><img src="/img/scout/exit.jpg" alt="托盘上的纸箱堵住了紧急出口" loading="lazy"></figure></div>
+      <div class="ev rv"><time>02:31</time><div class="tx"><span class="tag"><i style="background:var(--amber)"></i>建筑</span><h3>一个电缆接头在发热。</h3><p>天花板电缆桥架的一个点达到 58 °C，本周每晚都更热一点。不报警，也无需惊慌。Scout 预约了八点的电工，并发送了五个夜晚的热成像图。</p></div><figure><img src="/img/scout/thermal.jpg" alt="天花板电缆桥架的热成像图，其中一个接头过热" loading="lazy"></figure></div>
+      <div class="ev rv"><time>04:48</time><div class="tx"><span class="tag"><i style="background:var(--amber)"></i>建筑 · Leak + Scout</span><h3>后仓的 Leak 传感器感知到了水。</h3><p>两分钟后 Scout 赶到并拍照确认：备餐水槽下方的存水弯在缓慢滴漏，每小时约 0.4 升。附带照片和漏水速率的水管工维修申请已经拟好，等待您确认。</p></div><figure><img src="/img/scout/puddle.jpg" alt="不锈钢水槽下方的一小摊水" loading="lazy"></figure></div>
+      <div class="ev quiet rv"><time>06:30</time><div class="tx"><span class="tag"><i style="background:#8EC0F5"></i>早晨</span><h3>Scout 回到充电座，清单已准备好。</h3><p>五件待办事项，按正确顺序排列并附照片。四件一切正常的事项，无需任何人再去检查。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="morning">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">早晨</p>
+      <h2>不是仪表盘，而是一天的好开始。</h2>
+      <p class="lead">店长打开手机，就能按轻重缓急看到重要的事。第一个到店的员工在开门前就清楚该做什么。</p>
+    </div>
+    <div class="bleed rv"><img src="/img/scout/morning.jpg" alt="开店前，店长拿着平板与年轻同事交流，Scout 停在一旁的充电座上" loading="lazy"></div>
+    <div class="morning-grid">
+      <div class="rv">
+        <div class="points">
+          <div><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg><p><b>是清单，不是日志。</b> 五件待办事项，而不是 412 张需要翻看的照片。</p></div>
+          <div><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><p><b>按关怀排序。</b> 人员安全永远排在最前，然后是食品，然后是建筑。</p></div>
+          <div><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><p><b>完成即记录。</b> 每一次处理都有时间和照片。食品安全记录自动生成。</p></div>
+          <div><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9M12 20V5M18 20v-8"/></svg><p><b>即将推出：货架检查。</b> 在同一轮夜间巡检中，按照供应商的陈列图检查空位和摆错位置的商品。</p></div>
+        </div>
+      </div>
+      <div class="phones rv">
+        <div class="phone"><img src="/img/scout/app-morning.jpg" alt="Vaylo Scout 应用：7:00 前有 5 件待办，人员优先" loading="lazy"></div>
+        <div class="pop"><img src="/img/scout/app-finding-card.jpg" alt="点击任务即可打开：B 紧急出口被堵，附 Scout 的照片、重要原因和负责人" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="meet" id="meet">
+  <div class="wrap meet-grid">
+    <div class="meet-img rv"><img src="/img/scout/hero.jpg" alt="Vaylo Scout：圆润的白色机器人，深蓝色底座，柔和的蓝色灯带和纤细的摄像头支架" loading="lazy"></div>
+    <div class="rv">
+      <p class="kicker">认识 Scout</p>
+      <h2 style="margin-top:18px">为融入空间而设计。</h2>
+      <p class="lead" style="margin-top:22px">安静、低矮、沉稳。没有面孔，没有闪烁的灯光，不会让人觉得被监视。</p>
+      <div class="feat"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="a-pulse" cx="12" cy="12" r="3"/></svg><h3>看见热量</h3><p>摄像头和热成像</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3l4 4V5L7 9z"/><path class="a-wave" d="M15 9a4 4 0 0 1 0 6"/><path class="a-wave d2" d="M18 6a8 8 0 0 1 0 12"/></svg><h3>聆听机器</h3><p>风机、水泵、压缩机</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a-drop" d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg><h3>感知水和空气</h3><p>漏水、烟雾、燃气、湿度</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a-route" d="M4 19c3 0 3-6 7-6s4-7 9-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="6" r="1.6"/></svg><h3>了解建筑</h3><p>发现变化</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="trades">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">一份报告，找对师傅。</p>
+      <h2>从紧急抢修到计划内维护。</h2>
+      <p class="lead">Scout 不取代电工、水管工或维修技师。它在正确的时间派他们前来，并提供一次修好所需的证据。</p>
+    </div>
+    <div class="trades rv">
+      <div class="trade"><small>电工</small><h3>发热的接头</h3><p>每晚提供电缆桥架、配电柜和接线处的热成像图。</p></div>
+      <div class="trade"><small>制冷</small><h3>疲劳的压缩机</h3><p>每台冷藏柜、冷柜和冷库的声音与温度趋势。</p></div>
+      <div class="trade"><small>水管</small><h3>缓慢滴漏</h3><p>在损坏显现之前很久，就提供地面积水的照片和漏水速率。</p></div>
+      <div class="trade"><small>通风</small><h3>轴承和皮带</h3><p>开始尖响、异响或发热的风机和空调机组。</p></div>
+      <div class="trade"><small>消防安全</small><h3>通道畅通</h3><p>每轮巡检都检查出口、灭火器和防火门。</p></div>
+      <div class="trade"><small>设施</small><h3>门和锁</h3><p>每晚检查并记录它能看到的每一扇门。</p></div>
+    </div>
+    <div class="head rv" style="margin-top:clamp(72px,9vw,120px)"><p class="kicker">从发现到解决</p><h2>智能体负责跑腿，由人来拍板。</h2></div>
+    <div class="flow rv" style="--n:5" aria-label="从发现到解决的五个步骤">
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><small>01:15 · Scout</small><h3>发现</h3><p>一处发热的电缆桥架。附热成像图和位置。</p></div>
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg></span><small>01:16 · Vaylo AI</small><h3>评估</h3><p>不紧急，但每周都在恶化。建筑类，优先级 3。</p></div>
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><small>06:00 · 智能体</small><h3>预约</h3><p>根据您的服务合同，建议 08:30 安排电工。</p></div>
+      <div><span class="n h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg></span><small>07:05 · 人</small><h3>批准</h3><p>店长在应用中一键同意。</p></div>
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><small>第二晚 · Scout</small><h3>确认</h3><p>维修后再次检查。事项关闭并记录在案。</p></div>
+    </div>
+    <div class="wide-photo rv"><img src="/img/scout/techroom.jpg" alt="Scout 停在公寓楼设备间的循环泵前" loading="lazy"><div class="cap"><span class="glass">也适用于公寓楼 · 设备间、车库和地下室</span></div></div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv"><p class="kicker">Scout 的工作场所</p><h2>凡是夜间有重要事物的地方。</h2></div>
+    <div class="where rv">
+      <div><h3>超市与便利店</h3><p>冷链、出口，以及早上七点就绪的门店。</p></div>
+      <div><h3>购物中心与机场</h3><p>公共区域、后勤通道和设备间，整夜守护。</p></div>
+      <div><h3>数据中心</h3><p>热点、制冷、水泵以及机柜附近的水。</p></div>
+      <div><h3>仓库与冷库</h3><p>长通道、装卸区、门和热量。</p></div>
+      <div><h3>公寓楼</h3><p>设备间、车库和公共区域。</p></div>
+      <div><h3>厨房、学校与养老院</h3><p>最需要“人员优先”的地方。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ways" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv"><p class="kicker">两种使用 Scout 的方式</p><h2>用我们的机器人，或您的机器人。同一个大脑。</h2></div>
+    <div class="two">
+      <div class="rv"><figure class="c"><img src="/img/scout/hero.jpg" alt="Vaylo Scout 机器人" loading="lazy"></figure><small>Scout Robot</small><h3>一体化方案。</h3><p>机器人、传感器头、AI 和服务全包。机器人归我们所有，如有故障 48 小时内更换。适合目前还没有机器人的门店和楼宇。</p></div>
+      <div class="rv"><figure><img src="/img/scout/rig.jpg" alt="顶部装有 Scout 传感器头的自主洗地机器人" loading="lazy"></figure><small>Scout Rig</small><h3>装在您已有的机器人上。</h3><p>您的洗地机已经在夜间清洁门店？我们把 Scout 传感器头装在它上面，并接入 Vaylo 平台。</p></div>
+    </div>
+    <p class="note2 rv">同样的月费。您为洞察付费，而不是为轮子。<span>两种方式都在同一个 Vaylo 平台上提供早间清单、智能体和 Scout 管理门户。</span></p>
+  </div>
+</section>
+
+<section id="setups" style="background:var(--ground-2)">
+  <div class="wrap">
+    <div class="head rv"><p class="kicker">三种场所，三种配置</p><h2>需要什么，花费多少。</h2></div>
+    <div class="tabs rv" role="tablist" aria-label="选择场所"><button role="tab" id="t-grocery" aria-controls="p-grocery" aria-selected="true" data-umami-event="scout-setup" data-umami-event-tab="grocery">超市</button><button role="tab" id="t-mall" aria-controls="p-mall" aria-selected="false" data-umami-event="scout-setup" data-umami-event-tab="mall">购物中心</button><button role="tab" id="t-dc" aria-controls="p-dc" aria-selected="false" data-umami-event="scout-setup" data-umami-event-tab="dc">数据中心</button></div>
+    <div class="sp on" role="tabpanel" id="p-grocery" aria-labelledby="t-grocery">
+      <div class="plan"><svg viewBox="0 0 760 520" role="img" aria-label="一家约有 15 台冷藏和冷冻柜的超市，柜下装有 Leak 传感器，压缩机上装有 Pulse，配一台 Scout"><rect x="6" y="6" width="748" height="508" rx="28" fill="#FCFDFE" stroke="#D5DEE8" stroke-width="2"/>
+<rect x="110" y="140" width="510" height="22" rx="6" fill="#EEF2F6"/>
+<rect x="110" y="185" width="510" height="22" rx="6" fill="#EEF2F6"/>
+<rect x="110" y="230" width="510" height="22" rx="6" fill="#EEF2F6"/>
+<rect x="420" y="430" width="200" height="34" rx="8" fill="#EEF2F6"/>
+<rect x="60" y="36" width="116" height="46" rx="8" fill="#D6E5F5"/>
+<rect x="188" y="36" width="116" height="46" rx="8" fill="#D6E5F5"/>
+<rect x="316" y="36" width="116" height="46" rx="8" fill="#D6E5F5"/>
+<rect x="444" y="36" width="116" height="46" rx="8" fill="#D6E5F5"/>
+<rect x="572" y="36" width="116" height="46" rx="8" fill="#D6E5F5"/>
+<rect x="682" y="118" width="46" height="80" rx="8" fill="#D6E5F5"/>
+<rect x="682" y="210" width="46" height="80" rx="8" fill="#D6E5F5"/>
+<rect x="682" y="302" width="46" height="80" rx="8" fill="#D6E5F5"/>
+<rect x="682" y="394" width="46" height="80" rx="8" fill="#D6E5F5"/>
+<rect x="110" y="290" width="150" height="50" rx="8" fill="#D6E5F5"/>
+<rect x="290" y="290" width="150" height="50" rx="8" fill="#D6E5F5"/>
+<rect x="470" y="290" width="150" height="50" rx="8" fill="#D6E5F5"/>
+<rect x="60" y="420" width="54" height="62" rx="8" fill="#D6E5F5"/>
+<rect x="130" y="420" width="54" height="62" rx="8" fill="#D6E5F5"/>
+<rect x="200" y="420" width="54" height="62" rx="8" fill="#D6E5F5"/>
+<circle cx="92" cy="93" r="6" fill="#2263AE"/>
+<circle cx="144" cy="93" r="6" fill="#2263AE"/>
+<circle cx="220" cy="93" r="6" fill="#2263AE"/>
+<circle cx="272" cy="93" r="6" fill="#2263AE"/>
+<circle cx="348" cy="93" r="6" fill="#2263AE"/>
+<circle cx="400" cy="93" r="6" fill="#2263AE"/>
+<circle cx="476" cy="93" r="6" fill="#2263AE"/>
+<circle cx="528" cy="93" r="6" fill="#2263AE"/>
+<circle cx="604" cy="93" r="6" fill="#2263AE"/>
+<circle cx="656" cy="93" r="6" fill="#2263AE"/>
+<circle cx="671" cy="158" r="6" fill="#2263AE"/>
+<circle cx="671" cy="250" r="6" fill="#2263AE"/>
+<circle cx="671" cy="342" r="6" fill="#2263AE"/>
+<circle cx="671" cy="434" r="6" fill="#2263AE"/>
+<circle cx="152" cy="351" r="6" fill="#2263AE"/>
+<circle cx="218" cy="351" r="6" fill="#2263AE"/>
+<circle cx="332" cy="351" r="6" fill="#2263AE"/>
+<circle cx="398" cy="351" r="6" fill="#2263AE"/>
+<circle cx="512" cy="351" r="6" fill="#2263AE"/>
+<circle cx="578" cy="351" r="6" fill="#2263AE"/>
+<circle cx="87" cy="493" r="6" fill="#2263AE"/>
+<circle cx="157" cy="493" r="6" fill="#2263AE"/>
+<circle cx="227" cy="493" r="6" fill="#2263AE"/>
+<circle cx="118" cy="59" r="8" fill="#B08D57"/>
+<circle cx="246" cy="59" r="8" fill="#B08D57"/>
+<circle cx="374" cy="59" r="8" fill="#B08D57"/>
+<circle cx="502" cy="59" r="8" fill="#B08D57"/>
+<circle cx="630" cy="59" r="8" fill="#B08D57"/>
+<circle cx="705" cy="158" r="8" fill="#B08D57"/>
+<circle cx="705" cy="250" r="8" fill="#B08D57"/>
+<circle cx="705" cy="342" r="8" fill="#B08D57"/>
+<circle cx="705" cy="434" r="8" fill="#B08D57"/>
+<circle cx="185" cy="315" r="8" fill="#B08D57"/>
+<circle cx="365" cy="315" r="8" fill="#B08D57"/>
+<circle cx="545" cy="315" r="8" fill="#B08D57"/>
+<circle cx="87" cy="451" r="8" fill="#B08D57"/>
+<circle cx="157" cy="451" r="8" fill="#B08D57"/>
+<circle cx="227" cy="451" r="8" fill="#B08D57"/>
+<path d="M640 470 V100 H85 V375 H640 Z" fill="none" stroke="#9CC3F5" stroke-width="3" stroke-dasharray="7 9"/><g class="sc" style="offset-path:path('M640 470 V100 H85 V375 H640 Z');animation-duration:14s"><circle r="17" fill="#fff"/><circle r="17" fill="none" stroke="#13263A" stroke-width="5"/><circle r="5" fill="#2263AE"/></g></svg></div>
+      <div class="side">
+        <h3>15 台冷柜，一个夜间巡检。</h3>
+        <div class="tiles"><div class="tile"><b>23</b><span><i class="i-leak"></i>Leak</span></div><div class="tile"><b>15</b><span><i class="i-pulse"></i>Pulse</span></div><div class="tile"><b>1</b><span><i class="i-scout"></i>Scout</span></div></div>
+        <div class="price"><strong>$26 <small>每天</small></strong><span>约每月 800 美元 · 挪威约 8,500 挪威克朗</span></div>
+        <p class="pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>避免一次冷柜故障（<a href="https://www.vixxo.com/facilities-management-news/the-800-billion-industry-under-pressure">5,000–20,000 美元</a>）即可抵消 6 到 25 个月的费用。</span></p>
+      </div>
+    </div>
+    <div class="sp" role="tabpanel" id="p-mall" aria-labelledby="t-mall">
+      <div class="plan"><svg viewBox="0 0 760 520" role="img" aria-label="一座通道两侧都是店铺的购物中心，卷帘门内装有传感器，两台 Scout 在通道和后勤走廊巡检"><rect x="6" y="6" width="748" height="508" rx="28" fill="#FCFDFE" stroke="#D5DEE8" stroke-width="2"/>
+<rect x="30" y="215" width="700" height="90" rx="45" fill="#EEF3F8"/>
+<rect x="30" y="30" width="700" height="34" rx="10" fill="#F3EEE6"/>
+<rect x="30" y="456" width="700" height="34" rx="10" fill="#F3EEE6"/>
+<rect x="36" y="76" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="42" y1="203" x2="134" y2="203" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="152" y="76" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="158" y1="203" x2="250" y2="203" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="268" y="76" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="274" y1="203" x2="366" y2="203" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="384" y="76" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="390" y1="203" x2="482" y2="203" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="500" y="76" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="506" y1="203" x2="598" y2="203" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="616" y="76" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="622" y1="203" x2="714" y2="203" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="36" y="317" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="42" y1="317" x2="134" y2="317" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="152" y="317" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="158" y1="317" x2="250" y2="317" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="268" y="317" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="274" y1="317" x2="366" y2="317" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="384" y="317" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="390" y1="317" x2="482" y2="317" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="500" y="317" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="506" y1="317" x2="598" y2="317" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<rect x="616" y="317" width="104" height="127" rx="12" fill="#E3ECF6"/>
+<line x1="622" y1="317" x2="714" y2="317" stroke="#8496A8" stroke-width="5" stroke-dasharray="7 5"/>
+<circle cx="66" cy="140" r="6" fill="#2263AE"/>
+<circle cx="182" cy="140" r="6" fill="#2263AE"/>
+<circle cx="298" cy="140" r="6" fill="#2263AE"/>
+<circle cx="414" cy="140" r="6" fill="#2263AE"/>
+<circle cx="530" cy="140" r="6" fill="#2263AE"/>
+<circle cx="646" cy="140" r="6" fill="#2263AE"/>
+<circle cx="66" cy="381" r="6" fill="#2263AE"/>
+<circle cx="182" cy="381" r="6" fill="#2263AE"/>
+<circle cx="298" cy="381" r="6" fill="#2263AE"/>
+<circle cx="414" cy="381" r="6" fill="#2263AE"/>
+<circle cx="530" cy="381" r="6" fill="#2263AE"/>
+<circle cx="646" cy="381" r="6" fill="#2263AE"/>
+<circle cx="110" cy="140" r="8" fill="#B08D57"/>
+<circle cx="226" cy="140" r="8" fill="#B08D57"/>
+<circle cx="342" cy="140" r="8" fill="#B08D57"/>
+<circle cx="458" cy="140" r="8" fill="#B08D57"/>
+<circle cx="574" cy="140" r="8" fill="#B08D57"/>
+<circle cx="690" cy="140" r="8" fill="#B08D57"/>
+<circle cx="110" cy="381" r="8" fill="#B08D57"/>
+<circle cx="226" cy="381" r="8" fill="#B08D57"/>
+<circle cx="342" cy="381" r="8" fill="#B08D57"/>
+<circle cx="458" cy="381" r="8" fill="#B08D57"/>
+<circle cx="574" cy="381" r="8" fill="#B08D57"/>
+<circle cx="690" cy="381" r="8" fill="#B08D57"/>
+<path d="M60 260 H700 V47 H60 Z" fill="none" stroke="#9CC3F5" stroke-width="3" stroke-dasharray="7 9"/><g class="sc" style="offset-path:path('M60 260 H700 V47 H60 Z');animation-duration:12s"><circle r="17" fill="#fff"/><circle r="17" fill="none" stroke="#13263A" stroke-width="5"/><circle r="5" fill="#2263AE"/></g>
+<path d="M700 260 H60 V473 H700 Z" fill="none" stroke="#9CC3F5" stroke-width="3" stroke-dasharray="7 9"/><g class="sc" style="offset-path:path('M700 260 H60 V473 H700 Z');animation-duration:12s;animation-delay:-6s"><circle r="17" fill="#fff"/><circle r="17" fill="none" stroke="#13263A" stroke-width="5"/><circle r="5" fill="#2263AE"/></g></svg></div>
+      <div class="side">
+        <h3>40 家店铺，两台 Scout。</h3>
+        <div class="tiles"><div class="tile"><b>120</b><span><i class="i-leak"></i>Leak</span></div><div class="tile"><b>80</b><span><i class="i-pulse"></i>Pulse</span></div><div class="tile"><b>2</b><span><i class="i-scout"></i>Scout</span></div></div>
+        <div class="price"><strong>$2.70 <small>每店每天</small></strong><span>整个购物中心约每月 3,200 美元 · 挪威约 35,000 挪威克朗</span></div>
+        <p class="pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>通过物业服务费分摊。每家店还不到一杯咖啡的钱。</span></p>
+      </div>
+    </div>
+    <div class="sp" role="tabpanel" id="p-dc" aria-labelledby="t-dc">
+      <div class="plan"><svg viewBox="0 0 760 520" role="img" aria-label="一个有机柜排、制冷机组和设备间的数据机房；Scout 发现一个机柜过热"><rect x="6" y="6" width="748" height="508" rx="28" fill="#FCFDFE" stroke="#D5DEE8" stroke-width="2"/>
+<rect x="530" y="26" width="196" height="468" rx="16" fill="#F3EEE6"/>
+<rect x="50" y="26" width="70" height="40" rx="8" fill="#D6E5F5"/>
+<rect x="50" y="454" width="70" height="40" rx="8" fill="#D6E5F5"/>
+<rect x="144" y="26" width="70" height="40" rx="8" fill="#D6E5F5"/>
+<rect x="144" y="454" width="70" height="40" rx="8" fill="#D6E5F5"/>
+<rect x="238" y="26" width="70" height="40" rx="8" fill="#D6E5F5"/>
+<rect x="238" y="454" width="70" height="40" rx="8" fill="#D6E5F5"/>
+<rect x="332" y="26" width="70" height="40" rx="8" fill="#D6E5F5"/>
+<rect x="332" y="454" width="70" height="40" rx="8" fill="#D6E5F5"/>
+<rect x="426" y="26" width="70" height="40" rx="8" fill="#D6E5F5"/>
+<rect x="426" y="454" width="70" height="40" rx="8" fill="#D6E5F5"/>
+<rect x="60" y="100" width="420" height="30" rx="4" fill="#EEF2F6" stroke="#C9D3DE"/>
+<line x1="95" y1="104" x2="95" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="130" y1="104" x2="130" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="165" y1="104" x2="165" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="200" y1="104" x2="200" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="235" y1="104" x2="235" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="270" y1="104" x2="270" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="305" y1="104" x2="305" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="340" y1="104" x2="340" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="375" y1="104" x2="375" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="410" y1="104" x2="410" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="445" y1="104" x2="445" y2="126" stroke="#C9D3DE" stroke-width="1.5"/>
+<rect x="60" y="155" width="420" height="30" rx="4" fill="#EEF2F6" stroke="#C9D3DE"/>
+<line x1="95" y1="159" x2="95" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="130" y1="159" x2="130" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="165" y1="159" x2="165" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="200" y1="159" x2="200" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="235" y1="159" x2="235" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="270" y1="159" x2="270" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="305" y1="159" x2="305" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="340" y1="159" x2="340" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="375" y1="159" x2="375" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="410" y1="159" x2="410" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="445" y1="159" x2="445" y2="181" stroke="#C9D3DE" stroke-width="1.5"/>
+<rect x="60" y="225" width="420" height="30" rx="4" fill="#EEF2F6" stroke="#C9D3DE"/>
+<line x1="95" y1="229" x2="95" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="130" y1="229" x2="130" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="165" y1="229" x2="165" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="200" y1="229" x2="200" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="235" y1="229" x2="235" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="270" y1="229" x2="270" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="305" y1="229" x2="305" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="340" y1="229" x2="340" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="375" y1="229" x2="375" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="410" y1="229" x2="410" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="445" y1="229" x2="445" y2="251" stroke="#C9D3DE" stroke-width="1.5"/>
+<rect x="60" y="280" width="420" height="30" rx="4" fill="#EEF2F6" stroke="#C9D3DE"/>
+<line x1="95" y1="284" x2="95" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="130" y1="284" x2="130" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="165" y1="284" x2="165" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="200" y1="284" x2="200" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="235" y1="284" x2="235" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="270" y1="284" x2="270" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="305" y1="284" x2="305" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="340" y1="284" x2="340" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="375" y1="284" x2="375" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="410" y1="284" x2="410" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="445" y1="284" x2="445" y2="306" stroke="#C9D3DE" stroke-width="1.5"/>
+<rect x="60" y="350" width="420" height="30" rx="4" fill="#EEF2F6" stroke="#C9D3DE"/>
+<line x1="95" y1="354" x2="95" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="130" y1="354" x2="130" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="165" y1="354" x2="165" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="200" y1="354" x2="200" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="235" y1="354" x2="235" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="270" y1="354" x2="270" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="305" y1="354" x2="305" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="340" y1="354" x2="340" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="375" y1="354" x2="375" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="410" y1="354" x2="410" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="445" y1="354" x2="445" y2="376" stroke="#C9D3DE" stroke-width="1.5"/>
+<rect x="60" y="405" width="420" height="30" rx="4" fill="#EEF2F6" stroke="#C9D3DE"/>
+<line x1="95" y1="409" x2="95" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="130" y1="409" x2="130" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="165" y1="409" x2="165" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="200" y1="409" x2="200" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="235" y1="409" x2="235" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="270" y1="409" x2="270" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="305" y1="409" x2="305" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="340" y1="409" x2="340" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="375" y1="409" x2="375" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="410" y1="409" x2="410" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="445" y1="409" x2="445" y2="431" stroke="#C9D3DE" stroke-width="1.5"/>
+<line x1="34" y1="90" x2="34" y2="440" stroke="#9CC3F5" stroke-width="3"/>
+<rect x="556" y="52" width="144" height="56" rx="8" fill="#E8DCC8"/>
+<rect x="556" y="124" width="144" height="56" rx="8" fill="#E8DCC8"/>
+<rect x="556" y="204" width="64" height="44" rx="8" fill="#E8DCC8"/>
+<rect x="636" y="204" width="64" height="44" rx="8" fill="#E8DCC8"/>
+<rect x="556" y="262" width="64" height="44" rx="8" fill="#E8DCC8"/>
+<rect x="636" y="262" width="64" height="44" rx="8" fill="#E8DCC8"/>
+<rect x="556" y="330" width="144" height="46" rx="8" fill="#E8DCC8"/>
+<rect x="556" y="396" width="144" height="72" rx="8" fill="#E8DCC8"/>
+<rect x="322" y="227" width="36" height="26" rx="4" fill="#D24A33"/><circle cx="340" cy="240" r="28" fill="none" stroke="#D24A33" stroke-width="3" class="pg"/>
+<circle cx="85" cy="78" r="6" fill="#2263AE"/>
+<circle cx="85" cy="442" r="6" fill="#2263AE"/>
+<circle cx="179" cy="78" r="6" fill="#2263AE"/>
+<circle cx="179" cy="442" r="6" fill="#2263AE"/>
+<circle cx="273" cy="78" r="6" fill="#2263AE"/>
+<circle cx="273" cy="442" r="6" fill="#2263AE"/>
+<circle cx="367" cy="78" r="6" fill="#2263AE"/>
+<circle cx="367" cy="442" r="6" fill="#2263AE"/>
+<circle cx="461" cy="78" r="6" fill="#2263AE"/>
+<circle cx="461" cy="442" r="6" fill="#2263AE"/>
+<circle cx="34" cy="140" r="6" fill="#2263AE"/>
+<circle cx="34" cy="265" r="6" fill="#2263AE"/>
+<circle cx="34" cy="390" r="6" fill="#2263AE"/>
+<circle cx="566" cy="116" r="6" fill="#2263AE"/>
+<circle cx="566" cy="188" r="6" fill="#2263AE"/>
+<circle cx="566" cy="256" r="6" fill="#2263AE"/>
+<circle cx="646" cy="256" r="6" fill="#2263AE"/>
+<circle cx="85" cy="46" r="8" fill="#B08D57"/>
+<circle cx="85" cy="474" r="8" fill="#B08D57"/>
+<circle cx="179" cy="46" r="8" fill="#B08D57"/>
+<circle cx="179" cy="474" r="8" fill="#B08D57"/>
+<circle cx="273" cy="46" r="8" fill="#B08D57"/>
+<circle cx="273" cy="474" r="8" fill="#B08D57"/>
+<circle cx="367" cy="46" r="8" fill="#B08D57"/>
+<circle cx="367" cy="474" r="8" fill="#B08D57"/>
+<circle cx="461" cy="46" r="8" fill="#B08D57"/>
+<circle cx="461" cy="474" r="8" fill="#B08D57"/>
+<circle cx="628" cy="80" r="8" fill="#B08D57"/>
+<circle cx="628" cy="152" r="8" fill="#B08D57"/>
+<circle cx="588" cy="226" r="8" fill="#B08D57"/>
+<circle cx="668" cy="226" r="8" fill="#B08D57"/>
+<circle cx="588" cy="284" r="8" fill="#B08D57"/>
+<circle cx="668" cy="284" r="8" fill="#B08D57"/>
+<circle cx="628" cy="353" r="8" fill="#B08D57"/>
+<circle cx="628" cy="432" r="8" fill="#B08D57"/>
+<path d="M505 440 H45 V335 H505 V200 H45 V82 H505 Z" fill="none" stroke="#9CC3F5" stroke-width="3" stroke-dasharray="7 9"/><g class="sc" style="offset-path:path('M505 440 H45 V335 H505 V200 H45 V82 H505 Z');animation-duration:14s"><circle r="17" fill="#fff"/><circle r="17" fill="none" stroke="#13263A" stroke-width="5"/><circle r="5" fill="#2263AE"/></g>
+<circle cx="34" cy="200" r="6" fill="#2263AE"/><circle cx="34" cy="330" r="6" fill="#2263AE"/></svg></div>
+      <div class="side">
+        <h3>一个机房，没有意外。</h3>
+        <div class="tiles"><div class="tile"><b>19</b><span><i class="i-leak"></i>Leak</span></div><div class="tile"><b>18</b><span><i class="i-pulse"></i>Pulse</span></div><div class="tile"><b>1</b><span><i class="i-scout"></i>Scout</span></div></div>
+        <div class="price"><strong>$60 <small>每天</small></strong><span>约每月 1,800 美元 · 挪威约 20,000 挪威克朗</span></div>
+        <p class="pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>避免一次停机（<a href="https://intelligence.uptimeinstitute.com/resource/annual-outage-analysis-2026">往往超过 10 万美元</a>）即可抵消 4 年以上的费用。</span></p>
+      </div>
+    </div>
+    <p class="setups-note">仅供参考，并非报价。36 个月服务，含机器人、传感器、安装、维护和平台。</p>
+  </div>
+  <script>(function(){var t=document.querySelectorAll('#setups [role=tab]');t.forEach(function(b){b.addEventListener('click',function(){t.forEach(function(x){x.setAttribute('aria-selected',x===b);document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',x===b)})})})})();</script>
+</section>
+
+<section class="prep" id="preparedness">
+  <div class="wrap">
+    <div class="head rv"><p class="kicker">内置的应急保障</p><h2>网络中断时，Scout 依然在守护。</h2>
+      <p class="lead">食品是关键基础设施。Scout 和我们的传感器在断电断网、网络攻击和人为破坏时依然提供保护。</p></div>
+    <div class="prep-grid">
+      <div class="rv"><svg class="dia" viewBox="0 0 640 520" role="img" aria-label="云端连接中断，但门店继续运行：Scout、控制主机和传感器通过封闭的本地网络通信，AI 在本地运行">
+<g><path d="M250 92a42 42 0 0 1 80-14a34 34 0 0 1 58 26a30 30 0 0 1-6 59H262a38 38 0 0 1-12-71z" fill="#132433" stroke="#3A5068" stroke-width="2"/><text x="322" y="135" text-anchor="middle" font-size="16" font-weight="600" fill="#9FB0C2" font-family="Inter,sans-serif">云端</text></g>
+<line class="link" x1="320" y1="166" x2="320" y2="236" stroke="#8EC0F5" stroke-width="4" stroke-dasharray="8 8"/>
+<g class="cut"><circle cx="320" cy="200" r="20" fill="#D24A33"/><path d="M311 191l18 18M329 191l-18 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="350" y="206" font-size="15" font-weight="600" fill="#F2A99B" font-family="Inter,sans-serif">网络中断</text></g>
+<rect x="40" y="236" width="560" height="260" rx="28" fill="#132433" stroke="#2F9A6A" stroke-width="3"/>
+<text x="68" y="274" font-size="15" font-weight="700" letter-spacing="2" fill="#7FD3AA" font-family="Inter,sans-serif">门店 · 本地网络</text>
+<g stroke="#2F9A6A" stroke-width="3" opacity=".8"><line x1="320" y1="372" x2="150" y2="340"/><line x1="320" y1="372" x2="150" y2="440"/><line x1="320" y1="372" x2="490" y2="340"/><line x1="320" y1="372" x2="490" y2="440"/></g>
+<circle class="pulse" cx="320" cy="372" r="40" fill="none" stroke="#7FD3AA" stroke-width="3"/>
+<rect x="282" y="342" width="76" height="60" rx="14" fill="#EAF0F6"/><circle cx="320" cy="372" r="9" fill="#2263AE"/>
+<text x="320" y="425" text-anchor="middle" font-size="13" fill="#9FB0C2" font-family="Inter,sans-serif">本地 AI</text>
+<circle cx="150" cy="340" r="14" fill="#2263AE"/><circle cx="150" cy="440" r="14" fill="#2263AE"/><circle cx="490" cy="340" r="14" fill="#B08D57"/>
+<g transform="translate(490 440)"><circle r="22" fill="#fff"/><circle r="22" fill="none" stroke="#2263AE" stroke-width="5"/><circle r="6" fill="#2263AE"/></g>
+<text x="120" y="312" font-size="13" fill="#9FB0C2" font-family="Inter,sans-serif">Leak</text><text x="470" y="312" font-size="13" fill="#9FB0C2" font-family="Inter,sans-serif">Pulse</text><text x="470" y="484" font-size="13" fill="#9FB0C2" font-family="Inter,sans-serif">Scout</text>
+<g class="okb"><rect x="404" y="252" width="176" height="36" rx="18" fill="#2F9A6A"/><text x="492" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Inter,sans-serif">保护仍在继续</text></g>
+</svg></div>
+      <div class="pp rv"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/><path d="M3 3l18 18"/></svg><div><h3>离线优先</h3><p>AI 运行在 Scout 和控制主机本地。无需云端即可发现、判断和处置。</p></div></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h3>封闭式设计</h3><p>可以只在场所自己的网络上运行。无法从互联网关闭任何设备。</p></div></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0"/></svg><div><h3>手动永远优先</h3><p>水阀随时可以手动开关。任何黑客都无法把您锁在外面。</p></div></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/></svg><div><h3>停电也不中断</h3><p>备用电池保证持续监测和记录，恢复后自动同步。</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="respect" style="background:var(--ground-2)">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">尊重，源于设计</p>
+      <h2>它负责看和告知，由人来决定。</h2>
+      <p class="lead">在建筑里移动的技术必须赢得信任。这些不是可选设置，而是 Scout 的构建方式。</p>
+    </div>
+    <div class="respect rv">
+      <div><h3>看建筑，不看人</h3><p>只在建筑关闭时巡检。人脸会自动模糊处理。</p></div>
+      <div><h3>听机器，不听对话</h3><p>声音只用于压缩机、风机和水泵。不录制人声。</p></div>
+      <div><h3>无法开门、关阀或断电</h3><p>Scout 没有钥匙、没有阀门、没有开关。任何人都无法利用它锁门或断电。</p></div>
+      <div><h3>网络不在，照常工作</h3><p>决策在本地完成。即使整夜断网，早间清单也会准时准备好。</p></div>
+      <div><h3>为每个人设计</h3><p>通过灯光、声音、振动和电视发出提醒。为视障、听障和轮椅使用者而设计。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <div class="wrap rv">
+    <blockquote>“房子是建造出来的，而家、门店和工作场所需要用心照料。Scout 就是在所有人回家之后依然持续的那份照料。”</blockquote>
+    <p>Vaylo · 为生活而设计的实体智能</p>
+  </div>
+</section>
+
+<section id="pilot" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta rv">
+      <div class="head">
+        <p class="kicker">2027 年试点伙伴</p>
+        <h2>和我们一起走过最初的夜晚。</h2>
+        <p class="lead">Vaylo Scout 正在开发中。我们正在寻找少数门店、仓库和楼宇，在 2027 年开展为期 90 天的试点，与我们共同打造它。</p>
+        <p class="fine">图片为概念效果图。功能和规格在正式发布前均为目标值。</p>
+      </div>
+      <div>
+        <form id="f" novalidate>
+          <div class="row2"><label>姓名<input name="name" autocomplete="name" required></label><label>邮箱<input name="email" type="email" autocomplete="email" required></label></div>
+          <div class="row2"><label>公司<input name="org" autocomplete="organization"></label>
+          <label>我来自<select name="role"><option value="Store / retail">门店 / 零售</option><option value="Facility / commercial">设施 / 商业地产</option><option value="Property / HOA">物业 / 业主委员会</option><option value="Investor">投资人</option><option value="Distributor">经销商</option><option value="Other">其他</option></select></label></div>
+          <label>您希望 Scout 守护什么？<textarea name="message" placeholder="例如：3 家门店、140 台冷柜、一个装卸区"></textarea></label>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn light" type="submit" data-umami-event="scout-submit">成为试点伙伴</button>
+          <p class="fine">我们将通过 hello@getvaylo.io 回复您。 <a href="/privacy">隐私政策</a></p>
+        </form>
+        <div class="ok" id="ok" role="status"><h3>谢谢！我们会尽快与您联系。</h3><p class="fine" style="margin-top:8px;color:#B9C6D3">请留意您的收件箱，我们会发送一封简短的邮件。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <a href="/" aria-label="Vaylo 首页"><svg viewBox="23 26 1428 415" role="img" aria-label="Vaylo"><use href="#vlogo"/></svg></a>
+  <span>Vaylo Scout · © 2026 · <a href="/">Vaylo 家庭版</a> · <a href="/privacy">隐私政策</a> · <a href="mailto:hello@getvaylo.io" data-umami-event="scout-email">hello@getvaylo.io</a> · <a href="mailto:hello@getvaylo.io?subject=Vaylo%20Scout%20investor%20deck" data-umami-event="scout-investor">投资人</a></span>
+  <button class="btn ghost" type="button" id="shareScout" data-umami-event="scout-share-click">分享 Vaylo Scout</button>
+</div></footer>
+
+<script>
+(function(){
+  var h=document.querySelector("header.top");addEventListener("scroll",function(){h.classList.toggle("s",scrollY>8)},{passive:true});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
+  var f=document.getElementById("f");
+  f.addEventListener("submit",async function(e){
+    e.preventDefault();var d=Object.fromEntries(new FormData(f));
+    if(!d.name||!/^\S+@\S+\.\S+$/.test(d.email)){f.querySelector(d.name?"[name=email]":"[name=name]").focus();return}
+    var b=f.querySelector("button");b.disabled=true;b.textContent="发送中…";
+    var src="direct";try{src=sessionStorage.getItem("vl_src")||"direct"}catch(x){}
+    try{var r=await fetch("/api/lead",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign(d,{message:("[Scout ZH] "+(d.message||"")).trim(),consent:true,source:src,page:"/scout-zh"}))});if(!r.ok)throw 0;
+      f.style.display="none";document.getElementById("ok").style.display="block";try{umami.track("scout-lead",{role:d.role})}catch(x){}
+    }catch(x){b.disabled=false;b.textContent="请重试";}
+  });
+})();
+</script>
+<script>
+(function(){
+  function t(n,d){try{window.umami&&umami.track(n,d)}catch(e){}}
+  function once(k){try{if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,"1")}catch(e){}return true}
+  var q=new URLSearchParams(location.search);
+  function ready(fn){if(window.umami)fn();else{var n=0,i=setInterval(function(){if(window.umami||++n>40){clearInterval(i);fn()}},250)}}
+  ready(function(){
+    if(once("sc_visit")){var src="direct";try{src=sessionStorage.getItem("vl_src")||"direct"}catch(e){}t("scout-visit",{source:src,ref:q.get("r")||q.get("ref")||""})}
+  });
+  var seen={};
+  if("IntersectionObserver" in window){
+    var so=new IntersectionObserver(function(es){es.forEach(function(e){var id=e.target.id;if(e.isIntersecting&&id&&!seen[id]){seen[id]=1;t("scout-section",{section:id})}})},{threshold:.4});
+    document.querySelectorAll("section[id]").forEach(function(el){so.observe(el)});
+  }
+  var marks=[25,50,75,100],hit={};
+  addEventListener("scroll",function(){var h=document.documentElement,p=Math.round((h.scrollTop+innerHeight)/h.scrollHeight*100);marks.forEach(function(m){if(p>=m&&!hit[m]){hit[m]=1;t("scout-read",{depth:m})}})},{passive:true});
+  var secs=0,steps=[30,60,120,300];
+  setInterval(function(){if(document.visibilityState!=="visible")return;secs+=5;if(steps.indexOf(secs)>-1)t("scout-time",{seconds:secs})},5000);
+  document.addEventListener("copy",function(){t("scout-copy")});
+  var b=document.getElementById("shareScout");
+  if(b)b.addEventListener("click",async function(){
+    var url=location.origin+location.pathname+"?r=share";
+    try{if(navigator.share){await navigator.share({title:"Vaylo Scout",text:"Vaylo Scout：每晚为整个门店绘制一张地图。",url:url});t("scout-share",{method:"native"});return}}catch(e){return}
+    try{await navigator.clipboard.writeText(url);b.textContent="链接已复制";t("scout-share",{method:"copy"})}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

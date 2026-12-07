@@ -8,6 +8,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://getvaylo.io/scout">
+<link rel="alternate" hreflang="en" href="https://getvaylo.io/scout">
+<link rel="alternate" hreflang="zh-CN" href="https://getvaylo.io/scout-zh">
+<link rel="alternate" hreflang="x-default" href="https://getvaylo.io/scout">
 <meta property="og:title" content="Vaylo Scout – it walks the building while everyone sleeps">
 <meta property="og:description" content="A night patrol robot that looks, listens and feels for heat, and hands you a calm list in the morning. People first. Then food. Then the building.">
 <meta property="og:type" content="website">
@@ -68,7 +71,7 @@ nav.links a{text-decoration:none;color:var(--ink-2)}
 nav.links a:hover{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--ink);color:var(--ground);font:600 .98rem var(--f-body);text-decoration:none;border:0;cursor:pointer;transition:transform .2s}
 .btn:active{transform:scale(.97)}
-.btn.sm{min-height:42px;padding:0 18px;font-size:.9rem}
+.btn.sm{min-height:42px;padding:0 18px;font-size:.9rem;white-space:nowrap}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn.light{background:#fff;color:#13263A}
 .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -177,11 +180,11 @@ nav.links a:hover{color:var(--ink)}
 .price{display:grid;gap:4px}
 .price strong{font:800 clamp(2.6rem,5vw,3.6rem)/1 var(--f-display);letter-spacing:-.04em;color:var(--blue)}
 .price strong small{font-size:.45em;letter-spacing:-.01em;color:var(--ink-2);font-weight:700}
-.price span{font-size:.9rem;color:var(--ink-3)}
+.price span{font-size:.9rem;color:var(--ink-2)}
 .pay{display:flex;gap:12px;align-items:center;border-radius:18px;background:#E9F6EF;color:#1F6B49;padding:14px 16px;font-size:.92rem;font-weight:600}
 .pay svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pay a{color:inherit}
-.setups-note{margin-top:28px;font-size:.82rem;color:var(--ink-3)}
+.setups-note{margin-top:28px;font-size:.82rem;color:var(--ink-2)}
 @media (max-width:900px){.sp{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.plan .sc,.plan .pg{animation:none}}
 
@@ -257,7 +260,7 @@ html,body{overflow-x:clip}
 .meet-img img{width:100%;height:auto;transform:scale(1.08)}
 .where div{background:none;border-radius:0;padding:22px 0 0;border-top:2px solid var(--ink)}
 .tile{background:none;box-shadow:none;border-radius:0;padding:0;border-left:2px solid var(--line);padding-left:14px}
-.pay{background:none;padding:0;color:#2F9A6A}
+.pay{background:none;padding:0;color:#1F6B49}
 .cta{padding:clamp(48px,8vw,110px) max(20px,calc(50vw - 570px));background:#0C1722;color:#fff}
 .cta h2{color:#fff}
 @media (max-width:640px){.heroimg{aspect-ratio:4/5;max-height:none}.wide-photo{aspect-ratio:4/3}.meet-img{margin-left:-20px;margin-right:-20px}}
@@ -272,6 +275,50 @@ html,body{overflow-x:clip}
 .a-route{stroke-dasharray:30;animation:ar 3s linear infinite}@keyframes ar{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
 @media (max-width:900px){.feat{grid-template-columns:1fr 1fr!important}}
 @media (prefers-reduced-motion:reduce){.a-pulse,.a-wave,.a-drop,.a-route{animation:none}}
+
+/* system: leak + pulse + scout */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px);margin-top:clamp(48px,6vw,72px)}
+.trio figure{margin:0 0 22px;aspect-ratio:4/3;overflow:hidden;border-radius:4px;background:#0C1722}
+.trio figure img{width:100%;height:100%;object-fit:cover}
+.trio .who{display:flex;gap:10px;align-items:center;font:600 .74rem var(--f-body);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+.trio .who i{width:12px;height:12px;border-radius:50%;flex:none}
+.trio h3{font-size:clamp(1.3rem,2vw,1.6rem);font-weight:800;letter-spacing:-.025em;margin-bottom:10px}
+.trio p{color:var(--ink-2);font-size:.98rem}
+.flow{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:clamp(16px,2.4vw,32px);margin-top:clamp(56px,7vw,88px)}
+.flow:before{content:"";position:absolute;left:24px;right:24px;top:23px;height:2px;background:var(--blue);opacity:.35}
+.flow.in:before{animation:fl 2.4s ease-out .3s both}
+@keyframes fl{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.flow>div{position:relative;display:grid;gap:8px;align-content:start}
+.flow .n{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ground);box-shadow:inset 0 0 0 2px var(--blue);color:var(--blue);margin-bottom:10px}
+.flow .n svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.flow .n.h{background:var(--ink);box-shadow:none;color:var(--ground)}
+.flow small{font:600 .72rem var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
+.flow p{color:var(--ink-2);font-size:.94rem}
+.more{margin-top:clamp(40px,5vw,56px);display:flex;gap:14px 28px;flex-wrap:wrap;align-items:center;color:var(--ink-2)}
+.more a{color:var(--blue);font-weight:600}
+@media (max-width:900px){.trio{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr;row-gap:36px}.flow:before{display:none}}
+@media (max-width:520px){.flow{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.flow.in:before{animation:none}}
+/* two ways */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);margin-top:clamp(48px,6vw,72px)}
+.two figure{margin:0 0 24px;aspect-ratio:3/2;overflow:hidden;background:#fff}
+.two figure img{width:100%;height:100%;object-fit:cover}
+.two figure.c img{object-fit:contain}
+.two h3{font-size:clamp(1.4rem,2.2vw,1.8rem);font-weight:800;letter-spacing:-.025em;margin:8px 0 10px}
+.two p{color:var(--ink-2)}
+.two small{font:600 .72rem var(--f-body);letter-spacing:.18em;text-transform:uppercase;color:var(--blue)}
+.note2{margin-top:clamp(36px,5vw,52px);font:700 clamp(1.15rem,1.8vw,1.4rem)/1.4 var(--f-display);letter-spacing:-.015em;max-width:40ch}
+.note2 span{display:block;margin-top:10px;font:400 .95rem/1.6 var(--f-body);color:var(--ink-2);letter-spacing:0}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.where{grid-template-columns:repeat(3,1fr)!important;gap:36px 40px!important}
+@media (max-width:760px){.where{grid-template-columns:1fr 1fr!important}}
+@media (max-width:480px){.where{grid-template-columns:1fr!important}}
+.respect{grid-template-columns:repeat(5,1fr)!important}
+@media (max-width:1000px){.respect{grid-template-columns:1fr 1fr!important}}
+@media (max-width:520px){.respect{grid-template-columns:1fr!important}}
+.lang{font:600 .84rem var(--f-body);text-decoration:none;color:var(--ink-2);padding:8px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);white-space:nowrap}
+.lang:hover{color:var(--ink)}
+@media (max-width:900px){.lang{margin-left:auto}header.top .lang+.btn{margin-left:0}}
 </style>
 </head>
 <body>
@@ -279,7 +326,8 @@ html,body{overflow-x:clip}
 <header class="top" id="top">
   <div class="wrap">
     <a class="brand" href="/" aria-label="Vaylo home"><svg viewBox="23 26 1428 415" role="img" aria-label="Vaylo"><use href="#vlogo"/></svg><span>Scout</span></a>
-    <nav class="links" aria-label="Sections"><a href="#order">Life first</a><a href="#night">A night</a><a href="#morning">The morning</a><a href="#meet">Meet Scout</a><a href="#trades">Trades</a><a href="#setups">Setups</a><a href="#preparedness">Preparedness</a><a href="#respect">Respect</a></nav>
+    <nav class="links" aria-label="Sections"><a href="#order">Life first</a><a href="#system">The system</a><a href="#night">A night</a><a href="#morning">The morning</a><a href="#meet">Meet Scout</a><a href="#setups">Setups</a><a href="#preparedness">Preparedness</a></nav>
+    <a class="lang" href="/scout-zh" hreflang="zh-CN" lang="zh-CN" data-umami-event="scout-lang" data-umami-event-to="zh">中文</a>
     <a class="btn sm" href="#pilot" data-umami-event="scout-cta" data-umami-event-place="header">Become a pilot</a>
   </div>
 </header>
@@ -309,10 +357,32 @@ html,body{overflow-x:clip}
     </div>
     <div class="order rv">
       <div><b>1</b><h3>People</h3><p>Blocked fire exits, smoke, a slippery floor where the first staff will walk. Anything that can hurt someone comes first, every time.</p></div>
-      <div><b>2</b><h3>Food</h3><p>Freezer doors left open, a cooler creeping up, a compressor that sounds tired. Food that stays safe, and stays out of the bin.</p></div>
+      <div><b>2</b><h3>Food</h3><p>Freezer doors left open, a cooler creeping up, a compressor that sounds tired, signs of pests. Food that stays safe, and stays out of the bin.</p></div>
       <div><b>3</b><h3>Building</h3><p>A warm cable, a slow drip, a fan bearing going bad. Fire, water and power problems found while they are still small.</p></div>
       <div><b>4</b><h3>The floor</h3><p>Boxes in an aisle, a shelf that looks empty. The store your customers walk into at seven.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="system" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kicker">One system</p>
+      <h2>Leak feels it. Pulse hears it. Scout goes to look.</h2>
+      <p class="lead">Scout never works alone. Small Vaylo sensors stay put and keep watch around the clock. Scout is the one that moves, sees and confirms. One AI ties them together.</p>
+    </div>
+    <div class="trio">
+      <div class="rv"><figure><img src="/img/scout/leak-store.jpg" alt="A Vaylo Leak sensor on the floor under a freezer case at night" loading="lazy"></figure><p class="who"><i style="background:#2263AE"></i>Vaylo Leak</p><h3>Feels water first.</h3><p>Under every freezer, sink and pipe. It measures water, temperature and humidity through the plastic, and closes the water by itself when it has to.</p></div>
+      <div class="rv"><figure><img src="/img/scout/pulse-store.jpg" alt="A Vaylo Pulse sensor on a refrigeration compressor" loading="lazy"></figure><p class="who"><i style="background:#B08D57"></i>Vaylo Pulse</p><h3>Hears machines change.</h3><p>On every compressor, pump and fan. It learns how each machine normally sounds and runs, and hears trouble weeks before it stops.</p></div>
+      <div class="rv"><figure><img src="/img/scout/aisle.jpg" alt="Vaylo Scout patrolling a frozen food aisle at night" loading="lazy"></figure><p class="who"><i style="background:#fff;box-shadow:inset 0 0 0 3px var(--ink)"></i>Vaylo Scout</p><h3>Goes to look.</h3><p>When a sensor raises its hand, Scout drives there and confirms with camera, heat and sound. On every round it checks what no sensor can.</p></div>
+    </div>
+    <div class="flow rv" style="--n:4" aria-label="What happens when a sensor finds water">
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span><small>02:14 · Leak</small><h3>The sensor feels water.</h3><p>By cold room 3, where the floor is always dry.</p></div>
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span><small>02:14 · Control Unit</small><h3>The AI says: not normal.</h3><p>It closes the water valve on the spot, without the internet.</p></div>
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><small>02:16 · Scout</small><h3>Scout drives over.</h3><p>It confirms with a photo and a heat image. No false alarm.</p></div>
+      <div><span class="n h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><small>02:19 · People</small><h3>The right person knows.</h3><p>The manager, the on-call phone or the alarm centre gets a confirmed event, with the picture.</p></div>
+    </div>
+    <div class="more rv"><p><b style="color:var(--ink)">We don't replace your equipment. We give it a voice.</b> The old fire alarm, the pump and the freezer get smart without a new installation.</p><a href="/" data-umami-event="scout-to-home">The same Leak sensors protect homes →</a></div>
   </div>
 </section>
 
@@ -328,7 +398,7 @@ html,body{overflow-x:clip}
       <div class="ev rv"><time>01:12</time><div class="tx"><span class="tag"><i style="background:var(--amber)"></i>Food</span><h3>A freezer door was left open.</h3><p>Scout can't close the door, so it called the on-call phone. Tom came by and closed it at 01:55. Scout tracked the temperature the whole time and marked the six products worth a check.</p></div><figure><img src="/img/scout/freezer.jpg" alt="A freezer door left slightly open with frost on the glass" loading="lazy"></figure></div>
       <div class="ev rv"><time>02:14</time><div class="tx"><span class="tag"><i style="background:var(--red)"></i>People first</span><h3>An emergency exit is blocked.</h3><p>Two pallets in front of exit B. Not urgent at night, but the first thing that must be fixed before anyone works in the back room. It goes to the top of the morning list.</p></div><figure><img src="/img/scout/exit.jpg" alt="Boxes on a pallet blocking an emergency exit door" loading="lazy"></figure></div>
       <div class="ev rv"><time>02:31</time><div class="tx"><span class="tag"><i style="background:var(--amber)"></i>Building</span><h3>A cable junction is running warm.</h3><p>58 °C in one spot of the ceiling cable tray, and a little warmer every night this week. No alarm, no panic. Scout books the electrician for eight and sends the heat images from five nights.</p></div><figure><img src="/img/scout/thermal.jpg" alt="Thermal image of a ceiling cable tray with one hot junction" loading="lazy"></figure></div>
-      <div class="ev rv"><time>04:48</time><div class="tx"><span class="tag"><i style="background:var(--amber)"></i>Building</span><h3>A slow drip in the back room.</h3><p>The drain trap under the prep sink leaks about 0.4 litres an hour. Scout drafts the plumber request with photos and the leak rate, and waits for your OK.</p></div><figure><img src="/img/scout/puddle.jpg" alt="A small puddle under a stainless steel sink" loading="lazy"></figure></div>
+      <div class="ev rv"><time>04:48</time><div class="tx"><span class="tag"><i style="background:var(--amber)"></i>Building · Leak + Scout</span><h3>A Leak sensor feels water in the back room.</h3><p>Scout is there two minutes later and confirms it with a photo: a slow drip from the drain trap under the prep sink, about 0.4 litres an hour. The plumber request is drafted with photos and the leak rate, waiting for your OK.</p></div><figure><img src="/img/scout/puddle.jpg" alt="A small puddle under a stainless steel sink" loading="lazy"></figure></div>
       <div class="ev quiet rv"><time>06:30</time><div class="tx"><span class="tag"><i style="background:#8EC0F5"></i>Morning</span><h3>Scout docks. The list is ready.</h3><p>Five things to do, in the right order, with photos. Four things that are fine, so nobody has to check them again.</p></div></div>
     </div>
   </div>
@@ -348,6 +418,7 @@ html,body{overflow-x:clip}
           <div><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg><p><b>A list, not a log.</b> Five things to do instead of 412 photos to scroll.</p></div>
           <div><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><p><b>Ordered by care.</b> Safety of people always on top, then food, then the building.</p></div>
           <div><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><p><b>Done means logged.</b> Every fix gets a time and a photo. The food safety log writes itself.</p></div>
+          <div><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9M12 20V5M18 20v-8"/></svg><p><b>Coming later: shelves.</b> Empty spots and products in the wrong place, checked against the supplier's plan on the same night round.</p></div>
         </div>
       </div>
       <div class="phones rv">
@@ -365,7 +436,7 @@ html,body{overflow-x:clip}
       <p class="kicker">Meet Scout</p>
       <h2 style="margin-top:18px">Made to belong in the room.</h2>
       <p class="lead" style="margin-top:22px">Quiet, low and calm. No face, no flashing lights, nothing that makes a room feel watched.</p>
-      <div class="feat"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="a-pulse" cx="12" cy="12" r="3"/></svg><h3>Sees heat</h3><p>Camera and thermal</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3l4 4V5L7 9z"/><path class="a-wave" d="M15 9a4 4 0 0 1 0 6"/><path class="a-wave d2" d="M18 6a8 8 0 0 1 0 12"/></svg><h3>Hears machines</h3><p>Fans, pumps, compressors</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a-drop" d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg><h3>Feels water and air</h3><p>Leaks, smoke, humidity</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a-route" d="M4 19c3 0 3-6 7-6s4-7 9-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="6" r="1.6"/></svg><h3>Learns the building</h3><p>Spots what changed</p></div></div>
+      <div class="feat"><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="a-pulse" cx="12" cy="12" r="3"/></svg><h3>Sees heat</h3><p>Camera and thermal</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3l4 4V5L7 9z"/><path class="a-wave" d="M15 9a4 4 0 0 1 0 6"/><path class="a-wave d2" d="M18 6a8 8 0 0 1 0 12"/></svg><h3>Hears machines</h3><p>Fans, pumps, compressors</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a-drop" d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg><h3>Feels water and air</h3><p>Leaks, smoke, gas, humidity</p></div><div><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a-route" d="M4 19c3 0 3-6 7-6s4-7 9-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="6" r="1.6"/></svg><h3>Learns the building</h3><p>Spots what changed</p></div></div>
       </div>
     </div>
   </div>
@@ -386,6 +457,14 @@ html,body{overflow-x:clip}
       <div class="trade"><small>Fire safety</small><h3>Clear exits</h3><p>Exits, extinguishers and fire doors checked on every round.</p></div>
       <div class="trade"><small>Facility</small><h3>Doors and locks</h3><p>Every door it can see, checked and logged, every night.</p></div>
     </div>
+    <div class="head rv" style="margin-top:clamp(72px,9vw,120px)"><p class="kicker">From found to fixed</p><h2>Agents do the legwork. A person says yes.</h2></div>
+    <div class="flow rv" style="--n:5" aria-label="From finding to fixed in five steps">
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><small>01:15 · Scout</small><h3>Finds</h3><p>A warm cable tray. Heat image and position.</p></div>
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg></span><small>01:16 · Vaylo AI</small><h3>Weighs it</h3><p>Not urgent, but worse every week. Building, priority 3.</p></div>
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><small>06:00 · Agent</small><h3>Books</h3><p>Suggests the electrician at 08:30, under your service agreement.</p></div>
+      <div><span class="n h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/></svg></span><small>07:05 · A person</small><h3>Approves</h3><p>The manager says yes in the app. One tap.</p></div>
+      <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><small>Night 2 · Scout</small><h3>Confirms</h3><p>Checks again after the job. The case is closed and logged.</p></div>
+    </div>
     <div class="wide-photo rv"><img src="/img/scout/techroom.jpg" alt="Scout pausing in front of a circulation pump in an apartment building's technical room" loading="lazy"><div class="cap"><span class="glass">Also for apartment buildings · technical rooms, garages and basements</span></div></div>
   </div>
 </section>
@@ -395,11 +474,23 @@ html,body{overflow-x:clip}
     <div class="head rv"><p class="kicker">Where Scout works</p><h2>Wherever something matters at night.</h2></div>
     <div class="where rv">
       <div><h3>Grocery &amp; convenience</h3><p>Cold chain, exits and a ready store at seven.</p></div>
-      <div><h3>Restaurants &amp; kitchens</h3><p>Cold rooms, grease, gas and wet floors.</p></div>
+      <div><h3>Shopping malls &amp; airports</h3><p>Common areas, back corridors and technical rooms, all night.</p></div>
+      <div><h3>Data centers</h3><p>Hot spots, cooling, pumps and water near the racks.</p></div>
       <div><h3>Warehouses &amp; cold storage</h3><p>Long aisles, docks, doors and heat.</p></div>
       <div><h3>Apartment buildings</h3><p>Technical rooms, garages and common areas.</p></div>
-      <div><h3>Schools &amp; care homes</h3><p>Where people first means the most.</p></div>
+      <div><h3>Kitchens, schools &amp; care homes</h3><p>Where people first means the most.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="ways" style="padding-top:0">
+  <div class="wrap">
+    <div class="head rv"><p class="kicker">Two ways to get Scout</p><h2>Our robot, or yours. Same brain.</h2></div>
+    <div class="two">
+      <div class="rv"><figure class="c"><img src="/img/scout/hero.jpg" alt="Vaylo Scout robot" loading="lazy"></figure><small>Scout Robot</small><h3>All in one.</h3><p>Robot, sensor head, AI and service. We own the robot, and if it fails we swap it within 48 hours. For stores and buildings without a robot today.</p></div>
+      <div class="rv"><figure><img src="/img/scout/rig.jpg" alt="An autonomous floor-scrubbing robot with the Scout sensor head mounted on top" loading="lazy"></figure><small>Scout Rig</small><h3>On the robots you already have.</h3><p>Your floor scrubber already drives the store at night? We mount the Scout sensor head on it and connect it to the Vaylo platform.</p></div>
+    </div>
+    <p class="note2 rv">Same monthly price. You pay for the insight, not the wheels.<span>Both give you the morning list, the agents and the Scout portal on the same Vaylo platform.</span></p>
   </div>
 </section>
 
@@ -717,6 +808,7 @@ html,body{overflow-x:clip}
       <div><h3>Listens to machines, not conversations</h3><p>Sound is used for compressors, fans and pumps. No voice recording.</p></div>
       <div><h3>Can't open, close or switch off</h3><p>Scout has no keys, no valves and no switches. Nobody can use it to lock a door or cut the power.</p></div>
       <div><h3>Works when the network doesn't</h3><p>Decisions are made on board. The morning list is ready even if the internet was down all night.</p></div>
+      <div><h3>Made for everyone</h3><p>Alerts with light, sound, vibration and on the TV. Designed for people who are blind, deaf or use a wheelchair.</p></div>
     </div>
   </div>
 </section>
@@ -734,14 +826,14 @@ html,body{overflow-x:clip}
       <div class="head">
         <p class="kicker">Pilot partners 2027</p>
         <h2>Walk the first nights with us.</h2>
-        <p class="lead">Vaylo Scout is in development. We are looking for a small group of stores, kitchens, warehouses and buildings to shape it with us.</p>
+        <p class="lead">Vaylo Scout is in development. We are looking for a small group of stores, warehouses and buildings for 90-day pilots in 2027, to shape it with us.</p>
         <p class="fine">Concept visuals. Features and specifications are targets until launch.</p>
       </div>
       <div>
         <form id="f" novalidate>
           <div class="row2"><label>Name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label></div>
           <div class="row2"><label>Company<input name="org" autocomplete="organization"></label>
-          <label>I'm with<select name="role"><option>Store / retail</option><option>Facility / commercial</option><option>Property / HOA</option><option>Investor</option><option>Distributor</option><option>Other</option></select></label></div>
+          <label>I'm with<select name="role"><option value="Store / retail">Store / retail</option><option value="Facility / commercial">Facility / commercial</option><option value="Property / HOA">Property / HOA</option><option value="Investor">Investor</option><option value="Distributor">Distributor</option><option value="Other">Other</option></select></label></div>
           <label>What would you want Scout to watch?<textarea name="message" placeholder="e.g. 3 stores, 140 freezers, a loading dock"></textarea></label>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn light" type="submit" data-umami-event="scout-submit">Become a pilot partner</button>
@@ -798,7 +890,7 @@ html,body{overflow-x:clip}
   document.addEventListener("copy",function(){t("scout-copy")});
   var b=document.getElementById("shareScout");
   if(b)b.addEventListener("click",async function(){
-    var url="https://getvaylo.io/scout?r=share";
+    var url=location.origin+location.pathname+"?r=share";
     try{if(navigator.share){await navigator.share({title:"Vaylo Scout",text:"Vaylo Scout: the whole store, mapped every night.",url:url});t("scout-share",{method:"native"});return}}catch(e){return}
     try{await navigator.clipboard.writeText(url);b.textContent="Link copied";t("scout-share",{method:"copy"})}catch(e){}
   });
