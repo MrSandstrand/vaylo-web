@@ -319,6 +319,12 @@ html,body{overflow-x:clip}
 .lang{font:600 .84rem var(--f-body);text-decoration:none;color:var(--ink-2);padding:8px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);white-space:nowrap}
 .lang:hover{color:var(--ink)}
 @media (max-width:900px){.lang{margin-left:auto}header.top .lang+.btn{margin-left:0}}
+.kit{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,3vw,40px);margin-top:clamp(56px,7vw,88px);align-items:end}
+.kit figure{margin:0;display:grid;gap:14px;justify-items:center;text-align:center}
+.kit img{height:clamp(110px,14vw,170px);width:auto;max-width:100%;object-fit:contain}
+.kit figcaption{display:grid;gap:2px;font-size:.88rem;color:var(--ink-2)}
+.kit figcaption b{color:var(--ink);font-size:.98rem}
+@media (max-width:700px){.kit{grid-template-columns:1fr 1fr;row-gap:36px}}
 </style>
 </head>
 <body>
@@ -381,6 +387,12 @@ html,body{overflow-x:clip}
       <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span><small>02:14 · Control Unit</small><h3>The AI says: not normal.</h3><p>It closes the water valve on the spot, without the internet.</p></div>
       <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><small>02:16 · Scout</small><h3>Scout drives over.</h3><p>It confirms with a photo and a heat image. No false alarm.</p></div>
       <div><span class="n h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><small>02:19 · People</small><h3>The right person knows.</h3><p>The manager, the on-call phone or the alarm centre gets a confirmed event, with the picture.</p></div>
+    </div>
+    <div class="kit rv" aria-label="The Vaylo parts in the building">
+      <figure><img src="/img/products/leak-sensor.webp" alt="Vaylo Leak sensor with a green light ring" loading="lazy" width="700" height="516"><figcaption><b>Leak sensor</b>Water, temperature, humidity</figcaption></figure>
+      <figure><img src="/img/products/control-unit.webp" alt="Vaylo Control Unit with a blue light ring" loading="lazy" width="596" height="641"><figcaption><b>Control Unit</b>Local AI, works offline</figcaption></figure>
+      <figure><img src="/img/products/valve.webp" alt="Water valve under a navy Vaylo cover" loading="lazy" width="700" height="622"><figcaption><b>Valve with cover</b>Closes the water, by hand too</figcaption></figure>
+      <figure><img src="/img/scout/hero.jpg" alt="Vaylo Scout robot" loading="lazy" width="1400" height="933"><figcaption><b>Scout</b>Eyes, heat and ears on wheels</figcaption></figure>
     </div>
     <div class="more rv"><p><b style="color:var(--ink)">We don't replace your equipment. We give it a voice.</b> The old fire alarm, the pump and the freezer get smart without a new installation.</p><a href="/" data-umami-event="scout-to-home">The same Leak sensors protect homes →</a></div>
   </div>

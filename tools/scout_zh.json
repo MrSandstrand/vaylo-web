@@ -319,5 +319,15 @@
 ".hero h1 em{font-style:normal;color:var(--blue)}",
 ".hero h1 em{font-style:normal;color:var(--blue);display:block}"
 ]
-]
+],
+"The Vaylo parts in the building": "建筑中的 Vaylo 设备",
+"Vaylo Leak sensor with a green light ring": "带绿色灯环的 Vaylo Leak 传感器",
+"Leak sensor": "Leak 传感器",
+"Water, temperature, humidity": "水、温度、湿度",
+"Vaylo Control Unit with a blue light ring": "带蓝色灯环的 Vaylo 控制主机",
+"Local AI, works offline": "本地 AI，可离线运行",
+"Water valve under a navy Vaylo cover": "装有深蓝色 Vaylo 外罩的水阀",
+"Valve with cover": "带外罩的水阀",
+"Closes the water, by hand too": "自动关水，也可手动操作",
+"Eyes, heat and ears on wheels": "会移动的眼睛、热感和耳朵"
 }

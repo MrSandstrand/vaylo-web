@@ -320,6 +320,12 @@ html,body{overflow-x:clip}
 .lang{font:600 .84rem var(--f-body);text-decoration:none;color:var(--ink-2);padding:8px 12px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);white-space:nowrap}
 .lang:hover{color:var(--ink)}
 @media (max-width:900px){.lang{margin-left:auto}header.top .lang+.btn{margin-left:0}}
+.kit{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,3vw,40px);margin-top:clamp(56px,7vw,88px);align-items:end}
+.kit figure{margin:0;display:grid;gap:14px;justify-items:center;text-align:center}
+.kit img{height:clamp(110px,14vw,170px);width:auto;max-width:100%;object-fit:contain}
+.kit figcaption{display:grid;gap:2px;font-size:.88rem;color:var(--ink-2)}
+.kit figcaption b{color:var(--ink);font-size:.98rem}
+@media (max-width:700px){.kit{grid-template-columns:1fr 1fr;row-gap:36px}}
 </style>
 </head>
 <body>
@@ -382,6 +388,12 @@ html,body{overflow-x:clip}
       <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/></svg></span><small>02:14 · 控制主机</small><h3>AI 判断：情况异常。</h3><p>无需联网，当场关闭水阀。</p></div>
       <div><span class="n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><small>02:16 · Scout</small><h3>Scout 前往现场。</h3><p>用照片和热成像图确认。不是误报。</p></div>
       <div><span class="n h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><small>02:19 · 人员</small><h3>正确的人收到通知。</h3><p>店长、值班电话或报警中心会收到一条附带照片的已确认事件。</p></div>
+    </div>
+    <div class="kit rv" aria-label="建筑中的 Vaylo 设备">
+      <figure><img src="/img/products/leak-sensor.webp" alt="带绿色灯环的 Vaylo Leak 传感器" loading="lazy" width="700" height="516"><figcaption><b>Leak 传感器</b>水、温度、湿度</figcaption></figure>
+      <figure><img src="/img/products/control-unit.webp" alt="带蓝色灯环的 Vaylo 控制主机" loading="lazy" width="596" height="641"><figcaption><b>Control Unit</b>本地 AI，可离线运行</figcaption></figure>
+      <figure><img src="/img/products/valve.webp" alt="装有深蓝色 Vaylo 外罩的水阀" loading="lazy" width="700" height="622"><figcaption><b>带外罩的水阀</b>自动关水，也可手动操作</figcaption></figure>
+      <figure><img src="/img/scout/hero.jpg" alt="Vaylo Scout 机器人" loading="lazy" width="1400" height="933"><figcaption><b>Scout</b>会移动的眼睛、热感和耳朵</figcaption></figure>
     </div>
     <div class="more rv"><p><b style="color:var(--ink)">我们不替换您的设备，而是让它“开口说话”。</b> 老式火灾报警器、水泵和冷柜，无需重新安装就能变得智能。</p><a href="/" data-umami-event="scout-to-home">同样的 Leak 传感器也在保护家庭 →</a></div>
   </div>
