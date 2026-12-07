@@ -71,8 +71,8 @@ export const COLD = [
 ];
 
 export const TRADES = [
-  { id: "t1", trade: "Electrician", who: "Coastal Electric", what: "Warm junction in ceiling cable tray", when: "Today 8:00", state: "Confirmed", tone: "ok", sent: "Thermal images from 5 nights" },
-  { id: "t2", trade: "Plumber", who: "Naples Plumbing Co.", what: "Drip from prep sink drain trap", when: "Ready to send", state: "Needs your OK", tone: "ask", sent: "Photos and leak rate" },
-  { id: "t3", trade: "Refrigeration", who: "Arctic Service FL", what: "Freezer 14 compressor sounds harder than last month", when: "Thu 10:00", state: "Booked", tone: "ok", sent: "30 days of sound data" },
-  { id: "t4", trade: "Ventilation", who: "Breeze HVAC", what: "Roof fan 2 bearing noise rising", when: "Next week", state: "Suggested", tone: "info", sent: "Sound trend" },
+  { id: "t1", trade: "Electrician", who: "Coastal Electric", what: "Warm junction in the ceiling cable tray", when: "Today 8:00", state: "Confirmed", tone: "ok", sent: "heat images from 5 nights" },
+  { id: "t2", trade: "Plumber", who: "Naples Plumbing Co.", what: "Drip from the prep sink drain trap", when: "Today", state: "Needs your OK", tone: "ask", sent: "photos and leak rate" },
+  { id: "t3", trade: "Refrigeration", who: "Arctic Service FL", what: "Freezer 14 compressor sounds harder than last month", when: "Thu 10:00", state: "Booked", tone: "ok", sent: "30 days of sound" },
+  { id: "t4", trade: "Ventilation", who: "Breeze HVAC", what: "Roof fan 2 bearing noise rising", when: "Next week", state: "Suggested", tone: "info", sent: "sound trend" },
 ];

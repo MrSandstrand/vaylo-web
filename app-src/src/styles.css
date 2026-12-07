@@ -252,3 +252,11 @@ button.row:active { background: rgba(17, 32, 43, .03); }
 .wide .portal .msg, .wide .portal .greet { max-width: 640px; margin-left: auto; margin-right: auto; }
 .wide .portal .scroll > div { max-width: 880px; margin-left: auto; margin-right: auto; }
 .sheet .row .end { color: var(--ink-2); }
+
+/* Service jobs */
+.job { padding: 20px 2px; border-bottom: 1px solid var(--hair); display: grid; gap: 6px; }
+.job-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.job-top .when { font-size: .84rem; font-weight: 600; color: var(--ink); }
+.job-what { font-weight: 600; color: var(--ink); line-height: 1.4; }
+.job-who { font-size: .84rem; color: var(--ink-2); line-height: 1.45; }
+.job .pill { justify-self: start; margin-top: 10px; }

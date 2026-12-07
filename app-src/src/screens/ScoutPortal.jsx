@@ -170,17 +170,33 @@ function Cold() {
 
 function Trades() {
   const { dispatch } = useApp();
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState({});
+  const groups = [
+    { title: "Needs your OK", items: TRADES.filter(t => t.state === "Needs your OK" && !sent[t.id]) },
+    { title: "Booked", items: TRADES.filter(t => ["Confirmed", "Booked"].includes(t.state) || sent[t.id]) },
+    { title: "Suggested", items: TRADES.filter(t => t.state === "Suggested" && !sent[t.id]) },
+  ];
+  const send = t => { setSent(s => ({ ...s, [t.id]: true })); dispatch({ type: "toast", toast: `Sent to ${t.who}.` }); };
   return (
     <div>
       <p className="muted" style={{ lineHeight: 1.6 }}>One report, the right trade, before it becomes a fire, a flood or a freezer of lost food. Every request goes out with Scout's photos, heat images and sound.</p>
-      <div className="list" style={{ marginTop: 24 }}>
-        {TRADES.map(t => {
-          const need = t.id === "t2" && !sent;
-          return <Row key={t.id} dot={dotOf(need ? "ask" : t.tone)} title={`${t.trade} · ${t.who}`} sub={`${t.what}. ${t.sent}.`}
-            end={need ? <button className="pill pri sm" onClick={() => { setSent(true); dispatch({ type: "toast", toast: "Sent to Naples Plumbing Co." }); }}>Send</button> : <span style={{ textAlign: "right" }}>{t.id === "t2" ? "Sent" : t.state}<br /><span className="tiny">{t.when}</span></span>} />;
-        })}
-      </div>
+      {groups.map(g => g.items.length ? (
+        <Sec key={g.title} title={g.title}>
+          <div className="list">
+            {g.items.map(t => {
+              const ask = !sent[t.id] && t.state !== "Confirmed" && t.state !== "Booked";
+              return (
+                <div key={t.id} className="job">
+                  <div className="job-top"><span className="label">{t.trade}</span><span className="when">{sent[t.id] ? "Sent" : t.when}</span></div>
+                  <p className="job-what">{t.what}</p>
+                  <p className="job-who">{t.who} · {t.sent}</p>
+                  {ask && <button className={"pill sm " + (t.state === "Needs your OK" ? "pri" : "ghost")} onClick={() => send(t)}>{t.state === "Needs your OK" ? "Send request" : "Book"}</button>}
+                </div>
+              );
+            })}
+          </div>
+        </Sec>
+      ) : null)}
       <Sec title="This year">
         <div className="kpis">
           <div className="kpi"><b>11</b><span>problems fixed before they broke</span></div>
