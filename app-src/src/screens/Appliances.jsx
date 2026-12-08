@@ -4,16 +4,21 @@ import { APPLIANCES } from "../data.js";
 import { Icon } from "../icons.jsx";
 import { Row, Sec, Sheet, Spark, StatusRing, Switch } from "../ui.jsx";
 
+// In live mode the machines come from Pulse sensors in the emulator.
+export const machinesOf = state => state.live && state.liveDerived ? state.liveDerived.machines : APPLIANCES;
 const tone = h => h >= 90 ? "ok" : h >= 75 ? "ask" : "alarm";
 const dot = h => ({ ok: "", ask: "amber", alarm: "red" }[tone(h)]);
 
 export function Appliances({ go }) {
+  const { state } = useApp();
+  const list = machinesOf(state);
   return (
     <div>
       <p className="muted">Sound and vibration sensors learn each machine's normal hum. When it changes, you hear about it before it breaks. Only patterns leave the house, never audio.</p>
       <Sec title="Machines">
         <div className="list">
-          {APPLIANCES.map(a => <Row key={a.id} dot={dot(a.health)} title={a.name} sub={`${a.where} · ${a.state}`} end={<>{a.health}<Icon name="chev" /></>} onClick={() => go("appliance", { id: a.id })} />)}
+          {!list.length && <Row title="No Pulse sensors yet" sub="Add one in the emulator to hear a machine here" />}
+          {list.map(a => <Row key={a.id} dot={dot(a.health)} title={a.name} sub={`${a.where} · ${a.state}`} end={<>{a.health}<Icon name="chev" /></>} onClick={() => go("appliance", { id: a.id })} />)}
         </div>
       </Sec>
       <button className="pill ghost block" style={{ marginTop: 22 }}><Icon name="plus" size={18} /> Add a sound sensor</button>
@@ -40,8 +45,8 @@ function Fingerprint({ health, seed = 1 }) {
 }
 
 export function Appliance({ id }) {
-  const { dispatch } = useApp();
-  const a = APPLIANCES.find(x => x.id === id);
+  const { state, dispatch } = useApp();
+  const a = machinesOf(state).find(x => x.id === id);
   const [book, setBook] = useState(false);
   const [share, setShare] = useState(true);
   if (!a) return null;
@@ -60,7 +65,8 @@ export function Appliance({ id }) {
       <Sec title="Details">
         <div className="list">
           <Row title="Where" end={a.where} />
-          <Row title="Runs" end={a.runtime} />
+          <Row title={a.live ? "Listening" : "Runs"} end={a.runtime} />
+          {a.live && <Row title="Closes the water on fault" sub="Only if you set this rule" end={a.rule ? "On" : "Off"} />}
           <Row title="Last service" end={a.lastService} />
           <Row title="Service partner" end={a.service === "—" ? "Vaylo Pro" : a.service} />
           <Row title="Share health data with the maker" sub="Helps them fix problems early" end={<Switch on={share} onChange={setShare} label="Share health data with the maker" />} />

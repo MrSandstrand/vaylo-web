@@ -14,12 +14,17 @@ const NAV = [
 ];
 const dotOf = t => ({ alarm: "red", ask: "amber", info: "blue", ok: "" }[t]);
 
+// Live mode: findings, cold chain and Scout come from the emulator's store. Otherwise the demo night.
 export default function ScoutPortal() {
-  const { dispatch } = useApp();
+  const { state, dispatch } = useApp();
   const [tab, setTab] = useState("morning");
   const [open, setOpen] = useState(null);
-  const [done, setDone] = useState({});
-  const left = FINDINGS.filter(f => !done[f.id]);
+  const [localDone, setDone] = useState({});
+  const live = state.live && state.liveDerived?.store;
+  const list = live ? live.findings : FINDINGS;
+  const done = live ? Object.fromEntries(list.map(f => [f.id, f.done || localDone[f.id]])) : localDone;
+  const left = list.filter(f => !done[f.id]);
+  const markDone = id => { const f = list.find(x => x.id === id); if (live && f && !f.sensor) dispatch({ type: "findingDone", id, done: true }); else setDone(d => ({ ...d, [id]: true })); };
   const title = { morning: "Good morning", night: "Last night", cold: "Cold chain", trades: "Service", scout: "Scout" }[tab];
   return (
     <div className="portal">
@@ -27,26 +32,26 @@ export default function ScoutPortal() {
         <div style={{ padding: "0 12px 28px" }}><Wordmark height={22} /><p className="label" style={{ marginTop: 10 }}>Scout</p></div>
         {NAV.map(n => <button key={n.id} aria-current={tab === n.id ? "page" : undefined} onClick={() => setTab(n.id)}><Icon name={n.icon} size={19} stroke={1.7} /> {n.label}{n.id === "morning" && left.length ? <span style={{ marginLeft: "auto", color: "var(--ink-3)" }}>{left.length}</span> : null}</button>)}
         <div style={{ flex: 1 }} />
-        <p className="tiny muted" style={{ padding: "0 12px 12px" }}>{STORE.name}<br />{STORE.city}</p>
+        <p className="tiny muted" style={{ padding: "0 12px 12px" }}>{live ? live.name : STORE.name}<br />{live ? "Live from the emulator" : STORE.city}</p>
         <button onClick={() => dispatch({ type: "logout" })}><Icon name="logout" size={19} stroke={1.7} /> Switch person</button>
       </aside>
       <div className="main has-tabs">
         <SubTop title={title} right={<button className="xbtn" style={{ marginRight: 10 }} aria-label="Switch person" onClick={() => dispatch({ type: "logout" })}><Icon name="switch" size={18} /></button>} />
         <main className="scroll">
-          {tab === "morning" && <Morning left={left} done={done} onOpen={setOpen} go={setTab} />}
-          {tab === "night" && <Night onOpen={setOpen} />}
-          {tab === "cold" && <Cold />}
+          {tab === "morning" && <Morning list={list} allGood={live ? live.allGood : ALL_GOOD} left={left} done={done} onOpen={setOpen} go={setTab} />}
+          {tab === "night" && <Night list={list} live={live} onOpen={setOpen} />}
+          {tab === "cold" && <Cold cold={live ? live.cold : COLD} />}
           {tab === "trades" && <Trades />}
-          {tab === "scout" && <ScoutUnit />}
+          {tab === "scout" && <ScoutUnit live={live} />}
         </main>
         <TabBar tabs={NAV} current={tab} onChange={setTab} />
       </div>
-      {open && <Finding f={FINDINGS.find(f => f.id === open)} done={done[open]} onClose={() => setOpen(null)} onDone={() => { setDone(d => ({ ...d, [open]: true })); setOpen(null); dispatch({ type: "toast", toast: "Done. Logged with time and photo." }); }} />}
+      {open && <Finding f={list.find(f => f.id === open)} done={done[open]} onClose={() => setOpen(null)} onDone={() => { markDone(open); setOpen(null); dispatch({ type: "toast", toast: "Done. Logged with time and photo." }); }} />}
     </div>
   );
 }
 
-function Morning({ left, done, onOpen, go }) {
+function Morning({ list, allGood, left, done, onOpen, go }) {
   const life = left.filter(f => f.cls === "life").length;
   const tone = life ? "alarm" : left.length ? "ask" : "restored";
   return (
@@ -54,12 +59,12 @@ function Morning({ left, done, onOpen, go }) {
       <StatusRing tone={tone} word={left.length ? `${left.length} to do` : "Ready"} small={left.length ? `before ${STORE.opens}` : "to open"} />
       <div className="msg">
         <h1>{left.length ? "Ready to open, after a few things." : "Everything is ready. Have a good day."}</h1>
-        <p>Scout walked the store three times while you slept. {life ? "One thing is about people's safety, so it comes first." : "Nothing affects anyone's safety."}</p>
+        <p>{list.some(f => f.live) || !list.length ? "Scout and the Vaylo sensors watched the store while you slept." : "Scout walked the store three times while you slept."} {life ? "One thing is about people's safety, so it comes first." : "Nothing affects anyone's safety."}</p>
       </div>
       <div className="acts"><button className="pill pri wide" onClick={() => onOpen(left[0]?.id)} disabled={!left.length}>Start with the first one</button></div>
 
       {CLASSES.map(c => {
-        const items = FINDINGS.filter(f => f.cls === c.id);
+        const items = list.filter(f => f.cls === c.id);
         if (!items.length) return null;
         return (
           <Sec key={c.id} title={c.label} action={<span className="tiny muted">{c.sub}</span>}>
@@ -69,7 +74,7 @@ function Morning({ left, done, onOpen, go }) {
       })}
 
       <Sec title="All good">
-        <div className="list">{ALL_GOOD.map(t => <Row key={t} lead={<Icon name="check" size={18} style={{ color: "var(--green)" }} />} title={t} />)}</div>
+        <div className="list">{allGood.map(t => <Row key={t} lead={<Icon name="check" size={18} style={{ color: "var(--green)" }} />} title={t} />)}</div>
       </Sec>
       <p className="small muted center" style={{ marginTop: 40, lineHeight: 1.6 }}>Scout kept watch so your team could sleep.<br /><button className="linkbtn" onClick={() => go("night")}>See the whole night</button></p>
     </div>
@@ -108,23 +113,25 @@ function Finding({ f, done, onClose, onDone }) {
   );
 }
 
-function Night({ onOpen }) {
+function Night({ list, live, onOpen }) {
+  const rounds = live ? Array.from({ length: live.scout?.round || 0 }, (_, i) => ({ t: `Round ${i + 1}`, dur: "about 4 min", photos: 120 + i * 7, note: i === (live.scout.round - 1) ? `${list.filter(f => f.live && !f.sensor).length} findings so far` : "Done" })) : ROUNDS;
   return (
     <div>
       <figure className="photo wide-photo"><img src={img("aisle.jpg")} alt="Scout patrolling the frozen food aisle at night" /><figcaption>02:21 · Aisle 9 · second round</figcaption></figure>
       <Sec title="Map of the night" action={<span className="tiny muted">Tap a number</span>}>
-        <StoreMap onOpen={onOpen} />
+        <StoreMap list={list} onOpen={onOpen} />
       </Sec>
       <Sec title="Rounds">
-        <div className="list">{ROUNDS.map(r => <Row key={r.t} lead={<span className="time">{r.t}</span>} title={r.note} sub={`${r.dur} · ${r.photos} photos, heat and sound`} />)}</div>
+        <div className="list">{!rounds.length && <Row title="No rounds yet" sub="Start a round on Scout in the emulator" />}{rounds.map(r => <Row key={r.t} lead={<span className="time">{r.t}</span>} title={r.note} sub={`${r.dur} · ${r.photos} photos, heat and sound`} />)}</div>
       </Sec>
       <p className="small muted" style={{ marginTop: 28, lineHeight: 1.6 }}>Scout compares every round with the nights before. A moved pallet, a warmer cable, a door that was locked yesterday but not today. Small changes, found while they are still small.</p>
     </div>
   );
 }
 
-function StoreMap({ onOpen }) {
-  const pins = { 1: [318, 34], 2: [276, 58], 3: [218, 176], 4: [334, 120], 5: [150, 176] };
+function StoreMap({ list, onOpen }) {
+  const P = [[318, 34], [276, 58], [218, 176], [334, 120], [150, 176], [96, 30], [62, 176], [276, 120]];
+  const pins = Object.fromEntries(list.map((f, i) => [f.pin, P[i % P.length]]));
   return (
     <svg className="map" viewBox="0 0 360 230" role="group" aria-label="Store floor plan with Scout's route and five findings">
       <rect x="4" y="4" width="352" height="222" rx="18" fill="#F6F8FA" stroke="#E3E7EC" />
@@ -136,7 +143,7 @@ function StoreMap({ onOpen }) {
       <text x="22" y="28" className="mt">Entrance</text>
       <path d="M300 200 L300 160 L240 160 L240 30 L20 30 L20 176 L230 176 L230 30 M240 100 L330 100 L330 26" fill="none" stroke="var(--blue)" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" opacity=".7" />
       <rect x="288" y="196" width="24" height="18" rx="9" fill="var(--ink)" /><text x="300" y="208" textAnchor="middle" className="mt w">Dock</text>
-      {FINDINGS.map(f => {
+      {list.map(f => {
         const [x, y] = pins[f.pin];
         const c = { alarm: "var(--red)", ask: "var(--amber)", info: "var(--blue)" }[f.tone];
         return <g key={f.id} className="pin" role="button" tabIndex={0} aria-label={`${f.pin}: ${f.title}`} onClick={() => onOpen(f.id)} onKeyDown={e => e.key === "Enter" && onOpen(f.id)}>
@@ -146,13 +153,13 @@ function StoreMap({ onOpen }) {
   );
 }
 
-function Cold() {
+function Cold({ cold }) {
   const { dispatch } = useApp();
   return (
     <div>
       <p className="muted" style={{ lineHeight: 1.6 }}>Every fridge and freezer, every minute, day and night. The log your inspector asks for writes itself.</p>
       <div className="list" style={{ marginTop: 24 }}>
-        {COLD.map(c => (
+        {cold.map(c => (
           <div key={c.id} className="row" style={{ display: "block" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
               <i className={"dot " + dotOf(c.tone)} aria-hidden="true" />
@@ -209,7 +216,7 @@ function Trades() {
   );
 }
 
-function ScoutUnit() {
+function ScoutUnit({ live }) {
   const { dispatch } = useApp();
   const [where, setWhere] = useState(null);
   const [quiet, setQuiet] = useState(true);
@@ -217,7 +224,7 @@ function ScoutUnit() {
     <div>
       <figure className="photo hero-photo"><img src={img("hero.jpg")} alt="Vaylo Scout, a small rounded white robot with a navy base and a camera mast" /></figure>
       <div className="list" style={{ marginTop: 24 }}>
-        <Row dot="" title="Docked and charging" end="94 %" />
+        <Row dot={live?.scout?.status === "patrolling" ? "blue" : ""} title={live?.scout ? (live.scout.status === "patrolling" ? "On patrol now" : "Docked and charging") : "Docked and charging"} end={`${live?.scout?.battery ?? 94} %`} />
         <Row title="Next round" end="Tonight 23:00" />
         <Row title="Rounds" end="23:00 · 02:00 · 05:00" />
       </div>

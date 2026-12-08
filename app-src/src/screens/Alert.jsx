@@ -99,12 +99,19 @@ export function GotThisSheet({ onClose }) {
 }
 
 export function SOSSheet({ onClose }) {
-  const { dispatch } = useApp();
+  const { state, dispatch } = useApp();
+  const nb = state.live && state.liveDerived?.conds.find(c => c.sos);
+  const from = nb?.where?.replace("Ceiling · from ", "");
   const [where, setWhere] = useState("Water from the ceiling");
   const [sent, setSent] = useState(false);
   return (
-    <Sheet title={sent ? "Found it: unit 5B above" : "What's happening?"} onClose={onClose} label="Home SOS">
-      {sent ? (
+    <Sheet title={sent ? (state.live ? (nb ? `Found it: unit ${from} above` : "Sent to the building") : "Found it: unit 5B above") : "What's happening?"} onClose={onClose} label="Home SOS">
+      {sent && state.live ? (
+        <>
+          <p className="muted">{nb ? `Vaylo already saw standing water in ${from}. Its Control Unit closes the water there.` : "Vaylo checks the units around you. The building manager has your report."}</p>
+          <button className="pill pri block" style={{ marginTop: 20 }} onClick={() => { dispatch({ type: "resolve", title: "Help is on the way", sub: "The building has your report.", log: "Home SOS sent." }); onClose(); }}>Done</button>
+        </>
+      ) : sent ? (
         <>
           <p className="muted">Kitchen sink sensor wet in 5B. Nobody home.</p>
           <div className="list" style={{ marginTop: 14 }}>
@@ -118,7 +125,7 @@ export function SOSSheet({ onClose }) {
             {["Water from the ceiling", "Through the wall", "Under my floor", "In the hallway"].map(w => <button key={w} className="chip" aria-pressed={where === w} onClick={() => setWhere(w)}>{w}</button>)}
           </div>
           <button className="pill ghost block" style={{ marginTop: 20 }}><Icon name="camera" size={18} /> Add a photo or video (optional)</button>
-          <button className="pill red block" style={{ marginTop: 10 }} onClick={() => setSent(true)}>Send SOS</button>
+          <button className="pill red block" style={{ marginTop: 10 }} onClick={() => { setSent(true); if (state.live) dispatch({ type: "sos", where }); }}>Send SOS</button>
           <p className="tiny muted center" style={{ marginTop: 12 }}>Vaylo checks the units around you, even if your neighbor isn't home.</p>
         </>
       )}

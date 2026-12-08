@@ -3,6 +3,10 @@ import { useApp } from "../store.jsx";
 import { Icon } from "../icons.jsx";
 import { Levels, Row, Sec, Spark, levelText } from "../ui.jsx";
 import { roomDot, roomStatus, roomTone } from "./Home.jsx";
+import { sensorLight } from "../live.js";
+
+const LIGHT = { green: "#2F9A6A", blue: "#2369BA", yellow: "#E2A11B", red: "#D24A33", off: "#C9D1DA" };
+const LightDot = ({ c }) => <i aria-hidden="true" style={{ display: "inline-block", width: 10, height: 10, borderRadius: 99, background: LIGHT[c] || LIGHT.green, boxShadow: `0 0 0 4px ${LIGHT[c] || LIGHT.green}22`, marginRight: 8 }} />;
 
 export function Rooms({ go }) {
   const { state } = useApp();
@@ -43,13 +47,15 @@ export function Room({ id }) {
         return (
           <Sec key={s.id} title={s.name}>
             <div className="list">
-              <Row dot={tone || (s.level ? "blue" : "")} title="Water" end={<><Levels level={s.level} tone={tone} /><span style={{ minWidth: 54, textAlign: "right" }}>{levelText(s.level)}</span></>} />
-              <Row title="Temperature" sub={s.temp > 29 && s.level ? "Warm water: someone is showering" : s.temp < 4 ? "Close to freezing" : undefined} end={`${s.temp.toFixed(1)} °C`} />
-              <Row title="Humidity" end={`${s.rh} %`} />
+              {(() => { const l = s.light || sensorLight(s, room.zone, state.away, state.valve === "closed"); return <Row title="Light on the sensor" sub={l.label.split(" · ")[1]} end={<><LightDot c={l.c} />{l.label.split(" · ")[0]}</>} />; })()}
+              {s.type !== "Probe" && s.type !== "Room" && <Row dot={tone || (s.level ? "blue" : "")} title="Water" end={<><Levels level={s.level} tone={tone} /><span style={{ minWidth: 54, textAlign: "right" }}>{levelText(s.level)}</span></>} />}
+              <Row title={s.type === "Probe" ? (s.limit != null ? "Air in the cabinet" : "Pipe temperature") : s.type === "Room" ? "Room temperature" : "Temperature"} sub={s.limit != null ? `Limit ${s.limit} °C` : s.temp > 29 && s.level ? "Warm water: someone is showering" : s.temp < 4 ? "Close to freezing" : undefined} end={`${s.temp.toFixed(1)} °C`} />
+              {s.type === "Combo" && <Row title="Humidity" end={`${s.rh} %`} />}
+              {s.paused && <Row dot="blue" title="Paused by a tap" sub="Damp and wet are ignored for 30 minutes. Standing water still closes the water." />}
               <Row title={s.batt == null ? "Power" : "Battery"} end={s.batt == null ? "Wired" : <span style={{ color: s.batt < 15 ? "var(--red-text)" : undefined }}>{s.batt} %</span>} />
             </div>
-            <p className="tiny muted" style={{ margin: "12px 0 4px" }}>Humidity, last 24 hours</p>
-            <Spark data={[s.rh - 6, s.rh - 4, s.rh - 5, s.rh + 9, s.rh + 3, s.rh - 2, s.rh - 3, s.rh + 6, s.rh + 1, s.rh - 1, s.rh, s.rh]} band={[40, 60]} min={30} max={80} />
+            {s.type === "Combo" && <><p className="tiny muted" style={{ margin: "12px 0 4px" }}>Humidity, last 24 hours</p>
+            <Spark data={[s.rh - 6, s.rh - 4, s.rh - 5, s.rh + 9, s.rh + 3, s.rh - 2, s.rh - 3, s.rh + 6, s.rh + 1, s.rh - 1, s.rh, s.rh]} band={[40, 60]} min={30} max={80} /></>}
           </Sec>
         );
       })}

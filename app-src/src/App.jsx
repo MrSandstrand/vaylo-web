@@ -7,7 +7,7 @@ import Welcome from "./screens/Welcome.jsx";
 import Home, { ValveRow } from "./screens/Home.jsx";
 import { AlertScreen, GotThisSheet, SOSSheet } from "./screens/Alert.jsx";
 import { Rooms, Room } from "./screens/Rooms.jsx";
-import { Appliances, Appliance } from "./screens/Appliances.jsx";
+import { Appliances, Appliance, machinesOf } from "./screens/Appliances.jsx";
 import { Household } from "./screens/Household.jsx";
 import { More, Notifications, Accessibility } from "./screens/More.jsx";
 import Portal from "./screens/Portal.jsx";
@@ -103,7 +103,7 @@ function Resident() {
   if (top) {
     const rooms = state.rooms[p.place] || [];
     if (top.screen === "room") { title = rooms.find(r => r.id === top.params.id)?.name; body = <Room id={top.params.id} />; }
-    if (top.screen === "appliance") { title = APPLIANCES.find(a => a.id === top.params.id)?.name; body = <Appliance id={top.params.id} />; }
+    if (top.screen === "appliance") { title = machinesOf(state).find(a => a.id === top.params.id)?.name; body = <Appliance id={top.params.id} />; }
     if (top.screen === "notifications") { title = "Alerts"; body = <Notifications />; }
     if (top.screen === "access") { title = "Made for everyone"; body = <Accessibility />; }
   } else {

@@ -18,6 +18,15 @@ const sevDot = s => s === "alarm" ? "red" : "amber";
 function liveIncidents(state) {
   const d = state.liveDerived;
   if (!state.live || !d) return [];
+  const b = d.building;
+  if (b) {
+    const inc = (u, c, homeId, valve) => ({ id: "L" + homeId + c.key, live: true, homeId, code: u.code, unit: u.unit, building: b.name, what: c.title + (c.where ? ` · ${c.where}` : ""), sev: c.tone === "alarm" ? "alarm" : "ask", age: 0, status: valve === "closed" ? "Valve closed automatically" : c.sos ? "Resident warned" : c.tone === "alarm" ? "Alarm in the unit" : "Resident asked to check", who: "Unassigned" });
+    return [
+      ...b.sos.map(e => ({ id: "Ls" + e.id, live: true, unit: (e.message.match(/unit (\w+)/) || [])[1] || "?", building: b.name, what: "Water through the ceiling (Home SOS)", sev: "alarm", age: Math.round((Date.now() - new Date(e.created_at)) / 60000), status: "Reported by the resident", who: "Unassigned" })),
+      ...b.units.flatMap(u => u.conds.filter(c => c.tone === "alarm" || c.tone === "ask").map(c => inc(u, c, u.id, u.valve))),
+      ...b.tech.conds.filter(c => c.tone === "alarm" || c.tone === "ask").map(c => inc({ unit: "Tech room" }, c, "tech", b.tech.valve)),
+    ];
+  }
   return d.conds.filter(c => c.tone === "alarm" || c.tone === "ask").map(c => ({ id: "L" + c.key, live: true, unit: state.live.code, building: "Test home", what: c.title + (c.where ? ` · ${c.where}` : ""), sev: c.tone === "alarm" ? "alarm" : "ask", age: 0, status: d.valve === "closed" ? "Valve closed" : c.tone === "alarm" ? "Alarm at the home" : "Resident asked to check", who: "Unassigned" }));
 }
 
@@ -27,7 +36,7 @@ export default function Portal() {
   const [inc, setInc] = useState(null);
   const [demo, setList] = useState(INCIDENTS);
   const [liveDone, setLiveDone] = useState({});
-  const list = [...liveIncidents(state).map(i => ({ ...i, ...liveDone[i.id] })), ...demo];
+  const list = [...liveIncidents(state).map(i => ({ ...i, ...liveDone[i.id] })), ...(state.liveDerived?.building ? [] : demo)];
   const open = list.filter(i => i.status !== "Resolved");
   const update = (id, patch) => id.startsWith("L") ? setLiveDone(m => ({ ...m, [id]: { ...m[id], ...patch } })) : setList(l => l.map(i => i.id === id ? { ...i, ...patch } : i));
   const title = { overview: "Today", incidents: "Incidents", units: "Units", tech: "Machines", access: "Access" }[tab];
@@ -56,12 +65,21 @@ export default function Portal() {
 }
 
 function Overview({ open, onInc, go }) {
+  const { state } = useApp();
   const leaks = open.filter(i => i.sev === "alarm").length;
   const lv = open.find(i => i.live);
+  const lb = state.live && state.liveDerived?.building;
+  if (lb && !lv) return (
+    <div>
+      <StatusRing tone="ok" word="All good" small="live" />
+      <div className="msg"><h1>All {lb.units.length} units in {lb.name} are dry.</h1><p>Nothing needs you right now. The technical room sounds normal.</p></div>
+      <div className="acts"><button className="pill ghost" onClick={() => go("units")}>See the units</button></div>
+    </div>
+  );
   if (lv) return (
     <div>
       <StatusRing tone={lv.sev} word={lv.sev === "alarm" ? "Live alarm" : "Check?"} small="live" />
-      <div className="msg"><h1>{lv.what}</h1><p>Test home {lv.unit} · {lv.status}. This comes straight from the emulator.</p></div>
+      <div className="msg"><h1>{lv.what}</h1><p>{lb ? `${lv.building} · unit ${lv.unit}` : `Test home ${lv.unit}`} · {lv.status}. This comes straight from the emulator.</p></div>
       <div className="acts"><button className="pill pri" onClick={() => onInc(lv.id)}>Open {lv.unit}</button><button className="pill ghost" onClick={() => go("incidents")}>All incidents</button></div>
       <div className="cols">
         <Sec title="Needs attention" action={<button className="linkbtn" onClick={() => go("incidents")}>All</button>}>
@@ -128,7 +146,52 @@ function IncidentSheet({ i, onClose, update }) {
   );
 }
 
+function LiveUnits({ b }) {
+  const { dispatch } = useApp();
+  const [unit, setUnit] = useState(null);
+  const floors = [...new Set(b.units.map(u => u.floor))].sort((x, y) => y - x);
+  const u = unit && b.units.find(x => x.id === unit);
+  const word = s => s === "alarm" ? "leak" : s === "ask" ? "needs a look" : s === "off" ? "offline" : "dry";
+  return (
+    <div>
+      <p className="muted">{b.name} · live from the emulator</p>
+      <div className="units" role="grid" aria-label="Units by floor" style={{ marginTop: 20 }}>
+        {floors.map(f => b.units.filter(x => x.floor === f).sort((x, y) => x.unit.localeCompare(y.unit)).map(x =>
+          <button key={x.id} className={"unit " + x.s} onClick={() => setUnit(x.id)} aria-label={`Unit ${x.unit}, ${word(x.s)}`}>{x.unit}</button>))}
+      </div>
+      <p className="tiny muted" style={{ marginTop: 12 }}><i className="dot" style={{ display: "inline-block", marginRight: 6 }} />Dry <i className="dot amber" style={{ display: "inline-block", margin: "0 6px 0 14px" }} />Needs a look <i className="dot red" style={{ display: "inline-block", margin: "0 6px 0 14px" }} />Leak</p>
+      <Sec title="Building water">
+        <div className="list">
+          <Row dot={b.tech.valve === "closed" ? "red" : ""} title="Main riser valve" sub={b.tech.valve === "closed" ? "Closed" : "Open"} end={<button className="pill off sm" onClick={() => dispatch({ type: "toast", toast: "Closing a riser needs two people to confirm." })}>Close</button>} />
+          {b.tech.rooms.flatMap(r => r.sensors).filter(s => s.type !== "Combo").slice(0, 4).map(s => <Row key={s.id} title={s.name} end={s.type === "Cable" ? (s.level ? "Wet" : "Dry") : `${s.temp.toFixed(1)} °C`} />)}
+        </div>
+      </Sec>
+      {u && (
+        <Sheet title={`Unit ${u.unit}`} onClose={() => setUnit(null)}>
+          <StatusRing tone={u.valve === "closed" ? "closed" : u.s === "alarm" ? "alarm" : u.s === "ask" ? "ask" : "ok"} word={u.valve === "closed" ? "Water off" : u.s === "alarm" ? "Alarm" : u.s === "ask" ? "Check?" : u.s === "off" ? "Offline" : "All good"} size={150} />
+          <div className="list" style={{ marginTop: 20 }}>
+            {u.conds.filter(c => c.tone !== "ok").slice(0, 3).map(c => <Row key={c.key} dot={c.tone === "alarm" ? "red" : c.tone === "ask" ? "amber" : "blue"} title={c.title} sub={c.where} />)}
+            <Row title="Sensors" end={u.rooms.join(", ") || "None"} />
+            <Row title="Private to the resident" sub="Daily patterns and room humidity" />
+          </div>
+          <div className="acts">
+            {u.valve === "closed"
+              ? <button className="pill pri" onClick={() => { dispatch({ type: "valve", to: "open", homeId: u.id, by: "the building manager" }); setUnit(null); }}>Open valve</button>
+              : <button className="pill off" onClick={() => { dispatch({ type: "valve", to: "closed", homeId: u.id, by: "the building manager" }); setUnit(null); }}>Close valve</button>}
+            <a className="pill ghost" href={`?persona=tenant&live=${encodeURIComponent(u.code)}`} target="_blank" rel="noopener">Resident's view</a>
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
 function Units() {
+  const { state } = useApp();
+  return state.live && state.liveDerived?.building ? <LiveUnits b={state.liveDerived.building} /> : <DemoUnits />;
+}
+
+function DemoUnits() {
   const { dispatch } = useApp();
   const [b, setB] = useState(0);
   const [unit, setUnit] = useState(null);
@@ -169,6 +232,26 @@ function Units() {
 }
 
 function Tech() {
+  const { state } = useApp();
+  const lb = state.live && state.liveDerived?.building;
+  return lb ? <LiveTech lb={lb} /> : <DemoTech />;
+}
+
+function LiveTech({ lb }) {
+  const { dispatch } = useApp();
+  return (
+    <div>
+      <p className="muted" style={{ lineHeight: 1.6 }}>Pulse listens to the pumps and boilers in {lb.name}. Live from the emulator.</p>
+      <Sec title="Technical room">
+        <div className="list">{lb.tech.machines.map(m => <Row key={m.id} dot={m.health >= 90 ? "" : m.health >= 75 ? "amber" : "red"} title={m.name} sub={`${m.where} · ${m.state}`} end={m.health} />)}
+          {!lb.tech.machines.length && <Row title="No Pulse sensors in the technical room" />}</div>
+      </Sec>
+      {lb.tech.machines.some(m => m.pattern !== "normal") && <button className="pill pri block" style={{ marginTop: 22 }} onClick={() => dispatch({ type: "toast", toast: "Service request sent with 30 days of sound data." })}>Request service</button>}
+    </div>
+  );
+}
+
+function DemoTech() {
   const { dispatch } = useApp();
   const tone = h => h >= 90 ? "" : h >= 75 ? "amber" : "red";
   return (

@@ -109,8 +109,8 @@ function applyLive(st, d) {
   const al = open.find(c => c.tone === "alarm");
   const rank = { ask: 0, info: 1, ok: 2 };
   const bn = open.filter(c => c.tone !== "alarm").sort((a, b) => rank[a.tone] - rank[b.tone])[0];
-  const alert = al ? { tone: "alarm", key: al.key, title: al.title, sub: al.sub, where: al.where, countdown: 45, auto: d.auto, closed: d.valve === "closed" } : st.alert?.sos ? st.alert : null;
-  const banner = bn ? { tone: bn.tone, key: bn.key, title: bn.title, sub: bn.sub, where: bn.where, action: bn.action, timer: bn.timer } : null;
+  const alert = al ? { tone: "alarm", key: al.key, title: al.title, sub: al.sub, where: al.where, countdown: 45, auto: d.auto && !al.noAuto, closed: !al.sos && !al.noAuto && d.valve === "closed", sos: al.sos } : st.alert?.sos && !st.alert.key ? st.alert : null;
+  const banner = bn ? { tone: bn.tone, key: bn.key, title: bn.title, sub: bn.sub, where: bn.where, action: bn.action, timer: bn.timer, machine: bn.machine } : null;
   return { ...st, acks, alert, banner, scenario: bn?.kind || "live", rooms: { ...st.rooms, [place]: d.rooms }, valve: d.valve, online: d.online, power: d.power, away: d.away, feed: d.feed.length ? d.feed : st.feed, liveDerived: d };
 }
 
@@ -160,10 +160,12 @@ export function AppProvider({ children }) {
   // In live mode, water and away mode go to the cloud; the change comes back through realtime.
   const dispatch = useCallback(a => {
     const c = conn.current;
-    if (c && a.type === "valve") { c.setValve(a.to, a.by || who.current); return; }
+    if (c && a.type === "valve") { c.setValve(a.to, a.by || who.current, a.homeId); return; }
     if (c && a.type === "autoClose") { c.setValve("closed", "Vaylo (no reply in 45 s)"); return; }
     if (c && a.type === "away") { c.setAway(a.on, who.current); return; }
     if (c && a.type === "gotThis") c.log("ack", "ok", `${who.current} paused the alert: ${a.reason}.`);
+    if (c && a.type === "sos") { c.sos(who.current); return; }
+    if (c && a.type === "findingDone") { c.findingDone(a.id, a.done, who.current); return; }
     if (c && a.type === "resolve") c.log("ack", "ok", `${who.current}: ${a.log || "marked as handled"}`);
     rawDispatch(a);
   }, []);
