@@ -498,7 +498,7 @@ function light(d) {
     const w = s.water || 0;
     if (w >= 3 || (!paused(d) && w >= 1 && (d.zone === "Technical" || away)) || s.temp <= 2) return red(d);
     if (w >= 1 && d.zone === "Shower zone") return { c: "blue", anim: "lt-blink", label: "Blue blink · wet, drying time counting" };
-    if (w >= 1 || s.temp <= 4 || s.rh >= 65 || s.tamper || (d.battery != null && d.battery < 15)) return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · asking" };
+    if (w >= 1 || s.temp <= 4 || (s.rh >= 65 && d.zone !== "Shower zone") || s.tamper || (d.battery != null && d.battery < 15)) return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · asking" };
     return { c: "green", anim: "", label: "Green · dry" };
   }
   if (d.kind === "extension") {
@@ -544,7 +544,7 @@ function status(d) {
     if (w === 2) return d.zone === "Shower zone" ? ["on", "Wet · shower"] : ["warn", "Wet"];
     if (w === 1) return ["warn", "Damp"];
     if (s.temp <= 4) return ["warn", "Freeze risk"];
-    if (s.rh >= 65) return ["warn", "Humid " + s.rh + " %"];
+    if (s.rh >= 65 && d.zone !== "Shower zone") return ["warn", "Humid " + s.rh + " %"];
     if (d.battery != null && d.battery < 15) return ["warn", "Battery " + d.battery + " %"];
     return ["on", "Dry · " + F(s.temp) + " °F"];
   }

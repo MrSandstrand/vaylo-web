@@ -98,7 +98,7 @@ export function sensorLight(s, zone, away, closed) {
   }
   if (s.level >= 3 || (!s.paused && s.level >= 1 && (zone === "Technical" || away || s.type === "Cable")) || s.temp <= 2) return { c: "red", label: closed ? "Red + sound · closed the water" : "Red · alarm" };
   if (s.level >= 1 && zone === "Shower zone") return { c: "blue", label: "Blue blink · drying, time counting" };
-  if (s.level >= 1 || s.temp <= 4 || s.rh >= 65 || (s.batt != null && s.batt < 15)) return { c: "yellow", label: "Yellow pulse · asking" };
+  if (s.level >= 1 || s.temp <= 4 || (s.rh >= 65 && zone !== "Shower zone") || (s.batt != null && s.batt < 15)) return { c: "yellow", label: "Yellow pulse · asking" };
   return { c: "green", label: "Green · dry" };
 }
 
@@ -151,7 +151,7 @@ function deriveHome(home, devices, events) {
       else if (w >= 2 && d.zone === "Shower zone") conds.push({ key: `sh:${d.id}`, tone: "ok", title: "Shower time. All normal.", sub: `${d.room} is wet and warm. Vaylo gives it 60 minutes to dry.`, timer: p ? "Paused by a tap on the sensor" : "Drying · watching" });
       else if (!p && w >= 1) conds.push({ key: `w:${d.id}:${w}`, tone: "ask", action: "check", where: `${d.room} · ${d.name}`, title: `${d.room} is ${LV[w]}`, sub: "Vaylo is watching. Tell it if this is expected." });
       if (s.temp <= 4) conds.push({ key: `fr:${d.id}`, tone: "ask", action: "freeze", where: `${d.room} · ${d.name}`, title: "Pipes are close to freezing", sub: `${(+s.temp).toFixed(1)} °C at ${d.name.toLowerCase()} and dropping. Vaylo closes the water at 2 °C.` });
-      if (s.rh >= 65) conds.push({ key: `rh:${d.id}`, tone: "ask", action: "humid", where: d.room, title: `Humidity ${s.rh} % in ${d.room}`, sub: "Mold risk if it stays this high. Air it out or run the AC in dry mode." });
+      if (s.rh >= 65 && d.zone !== "Shower zone") conds.push({ key: `rh:${d.id}`, tone: "ask", action: "humid", where: d.room, title: `Humidity ${s.rh} % in ${d.room}`, sub: "Mold risk if it stays this high. Air it out or run the AC in dry mode." });
       if (d.battery != null && d.battery < 15) conds.push({ key: `bt:${d.id}`, tone: "info", kind: "battery", action: "battery", where: `${d.room} · ${d.name}`, title: "Replace a battery within 3 weeks", sub: `${d.name} at ${d.battery} %. Twist the lid, swap two CR123A, done.` });
     } else if (d.kind === "temp_probe") {
       const s = d.state;

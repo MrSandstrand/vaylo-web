@@ -6,9 +6,9 @@ import { Row, Sec, Sheet, StatusRing, Switch } from "../ui.jsx";
 export function roomTone(room) {
   const lv = Math.max(...room.sensors.map(s => s.level));
   if (lv >= 3) return "alarm";
-  if (lv >= 2 && room.zone === "Shower zone") return "wet";
-  if (lv >= 1) return "ask";
-  if (room.sensors.some(s => s.temp < 4 || s.rh > 65 || (s.batt != null && s.batt < 15))) return "ask";
+  if (lv >= 1 && room.zone === "Shower zone") return "wet";
+  if (room.sensors.some(s => s.level >= 1 && !s.paused)) return "ask";
+  if (room.sensors.some(s => s.temp < 4 || (s.rh > 65 && room.zone !== "Shower zone") || (s.batt != null && s.batt < 15) || (s.limit != null && s.temp > s.limit))) return "ask";
   return "ok";
 }
 export const roomDot = t => ({ ok: "", wet: "blue", ask: "amber", alarm: "red" }[t] || "");
@@ -20,6 +20,7 @@ export function roomStatus(room) {
   if (s.some(x => x.temp < 4)) return `${Math.min(...s.map(x => x.temp)).toFixed(0)} °C`;
   if (s.some(x => x.rh > 65)) return `${Math.max(...s.map(x => x.rh))} %`;
   if (s.some(x => x.batt != null && x.batt < 15)) return "Battery";
+  if (s.some(x => x.limit != null && x.temp > x.limit)) return "Too warm";
   return "Dry";
 }
 
