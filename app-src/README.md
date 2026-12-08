@@ -38,17 +38,26 @@ On a computer the app is shown inside a phone at real size, scaled to fit the wi
 
 ## Live mode and the hardware emulator
 
-Test the app without real sensors: open **https://getvaylo.io/emulator**, create a test home (it gets a code such as `test-4k2p`), choose how many Combo Sensors, Extension Boxes and Control Units it has, and click any device to set its state. Every change goes to the cloud (Supabase project `vaylo-web`, tables `homes`, `devices`, `device_events`) and the app updates within a second.
+Test the app without real sensors. Open **https://getvaylo.io/emulator-beta** and create a test site:
+
+- **Home**: Control Unit, Combo Sensors, Pulse on the water heater.
+- **MDU**: floors × units. Each unit has its own Control Unit and sensors. The technical room has the riser valve, an Extension Box and Pulse on the pumps. Standing water in a unit warns the unit directly below ("water through the ceiling").
+- **Store**: Control Unit, leak sensors, fridges and freezers (cold-chain probes), Pulse on compressors and fans, and Scout.
+
+Click any device to set its state. Every change goes to Supabase (project `vaylo-web`, tables `homes`, `devices`, `device_events`) and the app updates within a second. It works both ways: closing the water, away mode, Home SOS and Scout findings marked done in the app reach the emulator.
+
+Sensor lights follow the product light codes: green dry, blue blink drying (shower zone), yellow pulse asking, red alarm (sound only when the sensor's own alarm closed the water), white sweep pairing. Three taps on a Combo (two presses on an Extension Box) after a shutoff open the water again and pause that sensor for 30 minutes; standing water still closes it.
 
 | What | Link |
 |---|---|
-| Emulator | https://getvaylo.io/emulator |
-| Emulator beta (work in progress) | https://getvaylo.io/emulator-beta |
-| Homeowner app, live | https://getvaylo.io/app/?persona=owner&live=CODE |
-| Tenant app, live | https://getvaylo.io/app/?persona=tenant&live=CODE |
-| Property dashboard, live | https://getvaylo.io/app/?persona=manager&live=CODE |
+| Emulator (beta, work in progress) | https://getvaylo.io/emulator-beta |
+| Emulator (stable, homes only) | https://getvaylo.io/emulator |
+| Homeowner app, live | https://getvaylo.io/beta/?persona=owner&live=HOME-CODE |
+| Tenant in one unit, live | https://getvaylo.io/beta/?persona=tenant&live=MDU-CODE-4b |
+| Property dashboard (Portal), live | https://getvaylo.io/beta/?persona=manager&live=MDU-CODE |
+| Scout portal, live | https://getvaylo.io/beta/?persona=store&live=STORE-CODE |
 
-It works both ways: closing the water or switching away mode in the app reaches the emulated Control Unit. The emulator can run the Control Unit's shutoff rules itself (standing water, water in a technical zone, any water while away, freeze risk). New emulator features are built in `emulator-beta.html` first and copied to `emulator.html` when they are ready. Both use the same test homes. Only homes marked `simulated` can be read and written with the public key.
+New emulator features are built in `emulator-beta.html` first and copied to `emulator.html` when approved (change `APP` from `/beta/` to `/app/` when copying). Only rows marked `simulated` can be read and written with the public key.
 
 ## Develop
 
