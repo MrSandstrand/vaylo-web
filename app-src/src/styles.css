@@ -54,11 +54,35 @@ p { margin: 0; }
 /* Stage: full screen on phones; a phone-shaped stage on laptops for demos */
 .stage { height: 100%; display: grid; place-items: center; }
 .device { position: relative; width: 100%; height: 100%; background: var(--ground); overflow: hidden; display: flex; flex-direction: column; }
-@media (min-width: 640px) and (min-height: 700px) {
-  .stage { padding: 24px; background: radial-gradient(1200px 600px at 30% 0%, #F7F9FB, #E4E9EF); }
-  .device { width: 402px; height: min(874px, calc(100vh - 48px)); border-radius: 50px; box-shadow: inset 0 0 0 1px #D5DBE2, 0 0 0 11px #F3F5F8, 0 0 0 12px #D5DBE2, 0 44px 90px -30px rgba(17, 32, 43, .45); }
-  .device.wide { width: min(1180px, calc(100vw - 48px)); border-radius: 24px; box-shadow: 0 0 0 1px #D5DBE2, 0 40px 80px -30px rgba(17, 32, 43, .35); }
-}
+.stage.on { padding: 24px; background: radial-gradient(1200px 600px at 30% 0%, #F7F9FB, #E4E9EF); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; overflow: hidden; }
+.stage.on .device.wide { width: min(1180px, calc(100vw - 48px)); height: calc(100vh - 48px); border-radius: 24px; box-shadow: 0 0 0 1px #D5DBE2, 0 40px 80px -30px rgba(17, 32, 43, .35); }
+
+/* Phone frame (desktop demo). Real point size, scaled to fit the window. */
+.phone-slot { position: relative; flex: none; }
+.phone { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; background: #1B232B; box-shadow: inset 0 0 0 1.5px #3A4550, 0 0 0 1px #C9D1DA, 0 50px 90px -34px rgba(17, 32, 43, .55); }
+.phone.android { background: #20262C; }
+.phone.se { background: #F4F6F8; box-shadow: inset 0 0 0 1px #D5DBE2, 0 0 0 1px #C9D1DA, 0 50px 90px -34px rgba(17, 32, 43, .45); }
+.phone .device { width: auto; height: auto; overflow: hidden; transform: translateZ(0); }
+.sbar { position: absolute; left: 0; right: 0; top: 0; z-index: 90; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 34px; color: var(--ink); pointer-events: none; font: 600 15px/1 -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; }
+.sbar.ios { padding-top: 4px; }
+.sbar.android { padding: 0 22px; font: 500 13px/1 Roboto, Inter, system-ui, sans-serif; }
+.sbar.se { height: 20px; padding: 0 8px; font-size: 12px; justify-content: space-between; }
+.sbar svg { display: block; fill: currentColor; }
+.sb-r { display: inline-flex; align-items: center; gap: 6px; }
+.island { position: absolute; left: 50%; top: 11px; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 20px; background: #000; }
+.hole { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: 13px; height: 13px; border-radius: 50%; background: #000; }
+.homebar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 136px; height: 5px; border-radius: 3px; background: var(--ink); opacity: .85; z-index: 90; pointer-events: none; }
+.android .homebar { width: 108px; height: 4px; opacity: .55; }
+
+/* Model picker above the phone */
+.picker { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 6px 0 6px; border-radius: 22px; flex: none;
+  background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border: 1px solid rgba(255, 255, 255, .8); box-shadow: 0 8px 24px -12px rgba(17, 32, 43, .3); font: 600 .82rem/1 var(--f-body); color: var(--ink); }
+.picker-tag { padding: 6px 10px; border-radius: 14px; background: var(--ink); color: #fff; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }
+.picker-sel { position: relative; display: inline-flex; align-items: center; }
+.picker-sel select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; color: inherit; padding: 8px 22px 8px 2px; cursor: pointer; }
+.picker-sel svg { position: absolute; right: 4px; pointer-events: none; color: var(--ink-3); }
+.picker-scale { color: var(--ink-3); font-weight: 500; padding-right: 10px; font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* Header: wordmark left, place label right (as in the sketch) */
 .top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(20px + var(--safe-t)) var(--pad) 14px; min-height: calc(70px + var(--safe-t)); position: relative; z-index: 5; }
