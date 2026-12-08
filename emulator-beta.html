@@ -59,7 +59,8 @@ label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:14
 <div class="wrap">
 <style>
 .code{display:flex;align-items:baseline;gap:10px;margin:2px 0 6px}
-.code b{font:800 28px/1 var(--f-d);letter-spacing:-.01em}
+.code b{font:800 clamp(20px,2vw,26px)/1.1 var(--f-d);letter-spacing:-.01em;white-space:nowrap}
+.code{flex-wrap:wrap}
 .stepper{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--hair)}
 .stepper:first-child{padding-top:0}
 .stepper .t{font-weight:600}.stepper .s{font-size:13px;color:var(--ink3)}
@@ -377,7 +378,7 @@ function subscribe() {
       renderDevices(); renderBuilding(); renderInspector(); renderCounts();
     })
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "device_events", filter: f }, p => {
-      if (!S.events.some(x => x.id === p.new.id)) S.events.unshift(p.new); renderLog();
+      if (!S.events.some(x => x.id === p.new.id)) S.events.unshift(p.new); renderLog(); if (p.new.kind === "neighbor_leak") renderBuilding();
     })
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "homes", filter: `id=in.(${ids().join(",")})` }, p => { const i = S.homes.findIndex(h => h.id === p.new.id); if (i >= 0) S.homes[i] = p.new; if (p.new.id === S.site.id) S.site = p.new; renderHome(); })
     .subscribe(st => {
@@ -480,6 +481,7 @@ async function neighbor(h) {
   S.notified.add(key);
   const below = S.homes.find(x => x.kind === "unit" && x.floor === h.floor - 1 && x.unit.slice(-1) === h.unit.slice(-1));
   if (below) await log(null, "neighbor_leak", "alarm", `Water in ${h.unit} above may come through your ceiling.`, { from: h.unit, from_id: h.id, where: wet.room }, below.id);
+  renderBuilding();
   await log(null, "unit_leak", "alarm", `Unit ${h.unit}: ${wet.room.toLowerCase()} ${below ? `· ${below.unit} below warned` : "· ground floor"}.`, { unit: h.unit, below: below?.unit }, S.site.id);
 }
 
@@ -626,11 +628,11 @@ const DRAW = { combo: drawCombo, extension: drawExt, control_unit: drawCU, pulse
 function renderAll() { renderHome(); renderCounts(); renderMoments(); renderBuilding(); renderDevices(); renderInspector(); renderLog(); renderLinks(); }
 function renderHome() {
   const s = S.site;
-  $("#siteTitle").textContent = s ? `Test ${SITE[s.kind]?.label.toLowerCase() || "site"}` : "Test site";
+  $("#siteTitle").textContent = s ? `Test ${s.kind === "mdu" ? "building (MDU)" : SITE[s.kind]?.label.toLowerCase() || "site"}` : "Test site";
   if (!s) return;
   const h = cur(), awayOk = h.kind !== "mdu" && h.kind !== "store";
   $("#homeBox").innerHTML = `<div class="code"><b>${esc(s.code)}</b><span class="tiny">${S.devices.length} devices${S.homes.length > 1 ? ` · ${S.homes.length - 1} units` : ""}</span></div>
-    <p class="tiny" style="margin:0 0 10px">Anyone with this code sees the same ${SITE[s.kind]?.label.toLowerCase()}. Use it in the links below.</p>
+    <p class="tiny" style="margin:0 0 10px">Anyone with this code sees the same ${s.kind === "mdu" ? "building" : SITE[s.kind]?.label.toLowerCase()}. Use it in the links below.</p>
     ${awayOk ? `<label class="sw"><span>Away mode${h.kind === "unit" ? " · " + esc(h.unit) : ""}</span><input type="checkbox" id="away" ${h.away ? "checked" : ""}></label>` : ""}
     <div class="two" style="margin-top:12px"><button class="pill ghost sm" id="switchHome">Switch site</button><button class="pill ghost sm" id="resetAll">Reset all</button></div>`;
   if (awayOk) $("#away").onchange = async e => { const on = e.target.checked; await db.from("homes").update({ away: on }).eq("id", h.id); h.away = on;
@@ -650,7 +652,8 @@ function renderBuilding() {
   if (!S.site || S.site.kind !== "mdu") { el.innerHTML = ""; el.className = ""; return; }
   const us = units(), per = Math.max(1, ...us.map(u => LETTERS.indexOf(u.unit.slice(-1)) + 1));
   const floors = [...new Set(us.map(u => u.floor))].sort((a, b) => b - a);
-  const tile = h => { const l = worst(h.id); return `<button data-h="${h.id}" aria-pressed="${S.cur === h.id}" aria-label="Unit ${esc(h.unit)}"><i class="${l.anim || ""}" style="background:${LIGHT[l.c]}"></i>${esc(h.unit)}</button>`; };
+  const warned = h => S.events.some(e => e.home_id === h.id && e.kind === "neighbor_leak" && Date.now() - new Date(e.created_at) < 3600000);
+  const tile = h => { let l = worst(h.id); if (RANK[l.c] < RANK.yellow && warned(h)) l = { c: "yellow", anim: "lt-pulse" }; return `<button data-h="${h.id}" aria-pressed="${S.cur === h.id}" aria-label="Unit ${esc(h.unit)}"><i class="${l.anim || ""}" style="background:${LIGHT[l.c]}"></i>${esc(h.unit)}</button>`; };
   el.className = "bld";
   el.innerHTML = `<div class="floors" style="--n:${per}">${floors.map(f => `<div class="fl"><b>${f}</b>${us.filter(u => u.floor === f).map(tile).join("")}</div>`).join("")}</div>
     <button class="tech" data-h="${S.site.id}" aria-pressed="${S.cur === S.site.id}"><i style="background:${LIGHT[worst(S.site.id).c]}"></i>Technical room · riser, pumps, building valve</button>`;
