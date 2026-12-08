@@ -556,7 +556,7 @@ function status(d) {
     const pr = (s.ports || []).find(p => p.type === "probe"), ar = (s.ports || []).find(p => p.type === "air");
     return ["on", ["Dry", pr && `pipe ${F(pr.temp)} °F`, ar && `room ${F(ar.temp)} °F`].filter(Boolean).join(" · ")];
   }
-  if (d.kind === "pulse") return [s.pattern === "fault" ? "err" : s.pattern === "changed" ? "warn" : "on", `${s.machine} · health ${s.health}`];
+  if (d.kind === "pulse") return [s.pattern === "fault" ? "err" : s.pattern === "changed" ? "warn" : "on", `Health ${s.health} · ${s.pattern === "fault" ? "failing" : s.pattern === "changed" ? "sounds different" : s.running ? "normal" : "idle"}`];
   if (d.kind === "temp_probe") return [s.temp > s.limit ? (s.temp > s.limit + 3 ? "err" : "warn") : "on", `${(+s.temp).toFixed(1)} °C · limit ${s.limit} °C${s.door ? " · door open" : ""}${s.defrost ? " · defrost" : ""}`];
   if (d.kind === "scout") { const open = (s.findings || []).filter(f => !f.done).length; return [s.status === "patrolling" ? "warn" : "on", `${s.status[0].toUpperCase() + s.status.slice(1)} · ${open} finding${open === 1 ? "" : "s"}`]; }
   if (s.valves.some(v => v.state === "fault")) return ["err", "Valve fault"];
