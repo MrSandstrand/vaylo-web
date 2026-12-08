@@ -20,12 +20,12 @@ function liveIncidents(state) {
   if (!state.live || !d) return [];
   const b = d.building;
   if (b) {
-    const inc = (u, c, homeId, valve) => ({ id: "L" + homeId + c.key, live: true, homeId, code: u.code, unit: u.unit, building: b.name, what: c.title + (c.where ? ` · ${c.where}` : ""), sev: c.tone === "alarm" ? "alarm" : "ask", age: 0, status: valve === "closed" ? "Valve closed automatically" : c.sos ? "Resident warned" : c.tone === "alarm" ? "Alarm in the unit" : "Resident asked to check", who: "Unassigned" });
+    const inc = (u, c, homeId, valve) => ({ id: "L" + homeId + c.key, live: true, homeId, code: u.code, unit: u.unit, building: b.name, what: c.sos ? `Water from ${c.where.replace("Ceiling · from ", "")} above may reach the ceiling` : c.title + (c.where ? ` · ${c.where}` : ""), sev: c.tone === "alarm" ? "alarm" : "ask", age: 0, rank: c.sos ? 2 : c.tone === "alarm" ? 1 : 3, status: c.sos ? "Resident warned" : valve === "closed" ? "Valve closed automatically" : c.tone === "alarm" ? "Alarm in the unit" : "Resident asked to check", who: "Unassigned" });
     return [
       ...b.sos.map(e => ({ id: "Ls" + e.id, live: true, unit: (e.message.match(/unit (\w+)/) || [])[1] || "?", building: b.name, what: "Water through the ceiling (Home SOS)", sev: "alarm", age: Math.round((Date.now() - new Date(e.created_at)) / 60000), status: "Reported by the resident", who: "Unassigned" })),
       ...b.units.flatMap(u => u.conds.filter(c => c.tone === "alarm" || c.tone === "ask").map(c => inc(u, c, u.id, u.valve))),
       ...b.tech.conds.filter(c => c.tone === "alarm" || c.tone === "ask").map(c => inc({ unit: "Tech room" }, c, "tech", b.tech.valve)),
-    ];
+    ].sort((x, y) => (x.rank || 0) - (y.rank || 0)); // the source first, then the neighbours it reaches
   }
   return d.conds.filter(c => c.tone === "alarm" || c.tone === "ask").map(c => ({ id: "L" + c.key, live: true, unit: state.live.code, building: "Test home", what: c.title + (c.where ? ` · ${c.where}` : ""), sev: c.tone === "alarm" ? "alarm" : "ask", age: 0, status: d.valve === "closed" ? "Valve closed" : c.tone === "alarm" ? "Alarm at the home" : "Resident asked to check", who: "Unassigned" }));
 }
@@ -155,7 +155,7 @@ function LiveUnits({ b }) {
   return (
     <div>
       <p className="muted">{b.name} · live from the emulator</p>
-      <div className="units" role="grid" aria-label="Units by floor" style={{ marginTop: 20 }}>
+      <div className="units" role="grid" aria-label="Units by floor" style={{ marginTop: 20, gridTemplateColumns: `repeat(${Math.max(...floors.map(f => b.units.filter(x => x.floor === f).length))}, minmax(0, 1fr))`, maxWidth: Math.max(...floors.map(f => b.units.filter(x => x.floor === f).length)) * 64 }}>
         {floors.map(f => b.units.filter(x => x.floor === f).sort((x, y) => x.unit.localeCompare(y.unit)).map(x =>
           <button key={x.id} className={"unit " + x.s} onClick={() => setUnit(x.id)} aria-label={`Unit ${x.unit}, ${word(x.s)}`}>{x.unit}</button>))}
       </div>

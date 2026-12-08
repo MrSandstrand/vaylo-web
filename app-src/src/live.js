@@ -222,7 +222,7 @@ function deriveBuilding(root, homes, devices, events) {
   const units = homes.filter(h => h.kind === "unit").map(h => {
     const d = deriveHome(h, devices, events);
     const cu = devices.find(x => x.home_id === h.id && x.kind === "control_unit");
-    const s = d.valve === "closed" || d.conds.some(c => c.tone === "alarm") ? "alarm" : cu && !cu.online ? "off" : d.conds.some(c => c.tone === "ask") ? "ask" : "";
+    const s = d.valve === "closed" || d.conds.some(c => c.tone === "alarm" && !c.sos) ? "alarm" : d.conds.some(c => c.sos) ? "ask" : cu && !cu.online ? "off" : d.conds.some(c => c.tone === "ask") ? "ask" : "";
     return { id: h.id, code: h.code, unit: h.unit, floor: h.floor, s, valve: d.valve, conds: d.conds, rooms: d.rooms.map(r => r.name) };
   });
   const tech = deriveHome(root, devices, events);
