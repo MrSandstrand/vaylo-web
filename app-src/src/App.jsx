@@ -29,7 +29,7 @@ function useWide() {
   return w;
 }
 
-const placeLabel = p => p.role === "guest" ? "Guest" : PLACES[p.place].kind === "house" ? "Home" : PLACES[p.place].name;
+const placeLabel = (p, st) => st?.live && st.liveDerived?.unit ? `Unit ${st.liveDerived.unit}` : st?.live && st.liveDerived?.kind === "home" && p.role !== "guest" ? "Home" : p.role === "guest" ? "Guest" : PLACES[p.place].kind === "house" ? "Home" : PLACES[p.place].name;
 
 // Menu behind the place label: demo scenarios, simple mode, switch person.
 function MenuSheet({ onClose }) {
@@ -112,7 +112,7 @@ function Resident() {
   }
   return (
     <>
-      {!top && tab === "home" ? <Top place={placeLabel(p)} onPlace={() => setSheet("menu")} /> : <SubTop title={title} onBack={top ? back : undefined} />}
+      {!top && tab === "home" ? <Top place={placeLabel(p, state)} onPlace={() => setSheet("menu")} /> : <SubTop title={title} onBack={top ? back : undefined} />}
       <main className="scroll" ref={scrollRef}>{body}</main>
       <TabBar tabs={tabs} current={top ? null : tab} onChange={t => { setTab(t); setStack([]); }} />
       <AlertScreen onGotThis={() => setSheet("gotthis")} onSOS={() => { dispatch({ type: "dismissAlert" }); setSheet("sos"); }} />

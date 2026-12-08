@@ -18,7 +18,7 @@ export function AlertScreen({ onGotThis, onSOS }) {
     return () => clearTimeout(t);
   }, [left, a]);
   if (!a) return null;
-  const place = PLACES[state.persona.place]?.kind === "house" ? "Home" : PLACES[state.persona.place]?.name;
+  const place = state.live && state.liveDerived?.unit ? `Unit ${state.liveDerived.unit}` : PLACES[state.persona.place]?.kind === "house" ? "Home" : PLACES[state.persona.place]?.name;
   const guest = state.persona.role === "guest";
 
   let body;
