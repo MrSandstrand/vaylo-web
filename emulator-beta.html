@@ -82,12 +82,12 @@ label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:14
 </style>
 <aside class="left">
   <section id="homeSec">
-    <div class="sh">Test home</div>
+    <div class="sh" id="siteTitle">Test site</div>
     <div id="homeBox"><p class="muted">Loading…</p></div>
   </section>
 
   <section>
-    <div class="sh">Devices <span class="end">add or remove</span></div>
+    <div class="sh" id="countsTitle">Devices <span class="end">add or remove</span></div>
     <div id="counts"></div>
   </section>
 
@@ -98,12 +98,12 @@ label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:14
 
   <section>
     <div class="sh">Control Unit logic</div>
-    <label class="sw"><span>Run firmware rules here<br><span class="tiny">Closes the valve on standing water, water in technical zones, any water when away, and freeze risk</span></span><input type="checkbox" id="fw" checked></label>
+    <label class="sw"><span>Run firmware rules here<br><span class="tiny">Closes the valve on standing water, water in technical zones, any water when away, freeze risk, and Pulse faults with a valve rule. In buildings it warns the unit below.</span></span><input type="checkbox" id="fw" checked></label>
     <label class="sw"><span>Live sensor drift<br><span class="tiny">Small temperature and humidity changes every 20 s</span></span><input type="checkbox" id="drift"></label>
   </section>
 
   <section class="open">
-    <div class="sh">Open with this home</div>
+    <div class="sh">Open with this site</div>
     <div id="links"></div>
   </section>
 </aside>
@@ -136,9 +136,31 @@ label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:14
 .log li .src{font-size:12px;color:var(--ink3)}
 .log li .dot{width:8px;height:8px;align-self:center}
 </style>
+<style>
+.bld{margin:0 0 26px}
+.bld .floors{display:grid;gap:6px}
+.bld .fl{display:grid;grid-template-columns:34px repeat(var(--n),minmax(0,1fr));gap:6px;align-items:center}
+.bld .fl b{font:600 12px var(--f-b);color:var(--ink3);text-align:right;padding-right:4px}
+.bld button{height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font:600 13px var(--f-b);display:flex;align-items:center;justify-content:center;gap:6px}
+.bld button i{width:8px;height:8px;border-radius:50%;flex:none}
+.bld button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.bld .tech{margin-top:10px;width:100%;justify-content:flex-start;padding:0 14px}
+.crumb{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.crumb .k{font:600 12px var(--f-b);color:var(--ink3);background:var(--soft);border-radius:99px;padding:3px 10px}
+.newsite{display:grid;gap:8px;margin-top:10px}
+.newsite .pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.newsite .pick button{border:1px solid var(--line);background:#fff;border-radius:14px;min-height:64px;padding:8px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.newsite .pick button span{font-weight:400;font-size:12px;color:var(--ink3)}
+.newsite .pick button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0}
+.finds{list-style:none;margin:8px 0 0;padding:0}
+.finds li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.finds li.done{opacity:.5}
+</style>
 <main>
-  <div class="sh" style="font-size:20px;margin-bottom:4px">Devices in this home</div>
+  <div class="crumb"><div class="sh" style="font-size:20px;margin:0" id="mainTitle">Devices</div><span class="k" id="mainKind"></span></div>
   <p class="muted" style="margin:0 0 20px">Click a device to set its state. Every change goes to the cloud, and the app updates within a second.</p>
+  <div id="bld"></div>
   <div id="devs"></div>
   <div class="log">
     <div class="sh">Event log <span class="end" id="logCount"></span></div>
@@ -180,209 +202,344 @@ label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:14
 {
 const SUPA_URL = "https://sikriqmzltsymwbwkccr.supabase.co";
 const SUPA_KEY = "sb_publishable_8nkfaakgLlMD5VjRMLekbg_k09W9e0N";
+const APP = "/beta/"; // the stable emulator points at /app/
 const db = window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: false } });
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 const F = c => Math.round(c * 9 / 5 + 32);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const hhmm = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
 const LEVEL = ["Dry", "Damp", "Wet", "Standing"];
-const ZONES = ["Shower zone", "Dry zone", "Technical", "Climate"];
+const ZONES = ["Shower zone", "Dry zone", "Technical", "Climate", "Cold chain", "Machines", "Common area"];
+const LETTERS = "ABCDEFGH";
 
-const COMBO_SLOTS = [
-  ["Shower floor", "Upstairs bath", "Shower zone"], ["Under sink", "Kitchen", "Dry zone"], ["Under washer", "Laundry", "Dry zone"],
-  ["AC drain pan", "Garage", "Technical"], ["Living room", "Living room", "Climate"], ["Behind toilet", "Upstairs bath", "Shower zone"],
-  ["Behind fridge", "Kitchen", "Dry zone"], ["Water heater pan", "Garage", "Technical"], ["Dishwasher", "Kitchen", "Dry zone"],
-  ["Shower floor", "Primary bath", "Shower zone"], ["Crawl space", "Crawl space", "Technical"], ["Attic", "Attic", "Climate"]];
+/* ---------- What each kind of site starts with ---------- */
+const SITE = {
+  home: { label: "Home", sub: "House or condo", prefix: "home" },
+  mdu: { label: "MDU", sub: "Apartment building", prefix: "mdu" },
+  store: { label: "Store", sub: "Grocery store", prefix: "store" },
+};
 const KINDS = {
-  combo: { label: "Combo Sensor", plural: "Combo Sensors", sub: "Water in 3 levels, temperature, humidity, motion", max: 24 },
-  extension: { label: "Extension Box", plural: "Extension Boxes", sub: "4 jack ports: water cables and pipe probe", max: 4 },
   control_unit: { label: "Control Unit", plural: "Control Units", sub: "2 valve outputs, siren, Wi-Fi and Thread", max: 2 },
+  combo: { label: "Combo Sensor", plural: "Combo Sensors", sub: "Water in 3 levels, temperature, humidity, motion", max: 24 },
+  extension: { label: "Extension Box", plural: "Extension Boxes", sub: "4 jack ports: water cables and pipe probes", max: 4 },
+  pulse: { label: "Pulse", plural: "Pulse sensors", sub: "Sound and vibration on machines and pipes", max: 8 },
+  temp_probe: { label: "Cold-chain probe", plural: "Cold-chain probes", sub: "Fridge and freezer temperature, door, defrost", max: 24 },
+  scout: { label: "Scout", plural: "Scout robots", sub: "Night patrol: camera, heat, sound, water", max: 1 },
+};
+const SLOTS = {
+  combo: {
+    home: [["Shower floor", "Upstairs bath", "Shower zone"], ["Under sink", "Kitchen", "Dry zone"], ["Under washer", "Laundry", "Dry zone"], ["AC drain pan", "Garage", "Technical"], ["Living room", "Living room", "Climate"], ["Behind toilet", "Upstairs bath", "Shower zone"], ["Behind fridge", "Kitchen", "Dry zone"], ["Water heater pan", "Garage", "Technical"], ["Dishwasher", "Kitchen", "Dry zone"], ["Shower floor", "Primary bath", "Shower zone"], ["Crawl space", "Crawl space", "Technical"], ["Attic", "Attic", "Climate"]],
+    unit: [["Shower floor", "Bathroom", "Shower zone"], ["Under sink", "Kitchen", "Dry zone"], ["Under washer", "Laundry closet", "Dry zone"], ["Behind toilet", "Bathroom", "Shower zone"], ["Dishwasher", "Kitchen", "Dry zone"], ["Bedroom", "Bedroom", "Climate"]],
+    mdu: [["Pump room floor", "Pump room", "Technical"], ["Basement corridor", "Basement", "Technical"], ["Riser closet", "Riser closet", "Technical"], ["Parking garage", "Garage", "Technical"]],
+    store: [["Prep sink", "Deli prep", "Dry zone"], ["Coffee machine", "Café", "Dry zone"], ["Restroom floor", "Restrooms", "Dry zone"], ["Tech room floor", "Tech room", "Technical"], ["Ice machine", "Back room", "Dry zone"], ["Under checkout 3", "Checkouts", "Dry zone"]],
+  },
+  pulse: {
+    home: [["Water heater", "Garage", "flame"], ["AC air handler", "Garage", "fan"], ["Pool pump", "Backyard", "wave"], ["Washing machine", "Laundry", "pulse"], ["Fridge ice maker", "Kitchen", "fridge"]],
+    unit: [["Washing machine", "Laundry closet", "pulse"], ["Dishwasher", "Kitchen", "pulse"]],
+    mdu: [["Circulation pump", "Pump room", "wave"], ["Booster pump", "Pump room", "wave"], ["Boiler 1", "Boiler room", "flame"], ["Roof fan 2", "Roof", "fan"]],
+    store: [["Walk-in compressor", "Back room", "fridge"], ["Roof fan 2", "Roof", "fan"], ["Freezer 14 compressor", "Aisle 9", "fridge"], ["Bakery oven fan", "Bakery", "fan"]],
+  },
+  temp_probe: {
+    home: [["Garage freezer", "Garage", "freezer", -18, -19.5], ["Wine fridge", "Kitchen", "fridge", 8, 6.5]],
+    unit: [["Freezer", "Kitchen", "freezer", -18, -19]],
+    mdu: [["Hot water return", "Boiler room", "fridge", 60, 55]],
+    store: [["Freezer 14", "Aisle 9", "freezer", -18, -19.4], ["Dairy wall", "Aisle 2", "fridge", 5, 3.1], ["Meat counter", "Service deli", "fridge", 4, 2.4], ["Walk-in freezer", "Back room", "freezer", -18, -21], ["Ice cream island", "Aisle 9", "freezer", -20, -23.6], ["Produce cooler", "Back room", "fridge", 6, 4.6]],
+  },
+};
+const VALVES = { home: ["Main water", "Water heater"], unit: ["Unit valve", "Washer line"], mdu: ["Main riser", "Hot water riser"], store: ["Main water", "Ice machine line"] };
+const PORTS = {
+  home: [{ type: "cable", label: "Water heater" }, { type: "cable", label: "Dishwasher" }, { type: "probe", label: "Main pipe", temp: 14.5 }, { type: "air", label: "Garage air", temp: 21 }],
+  unit: [{ type: "cable", label: "Water heater closet" }, { type: "empty", label: "" }, { type: "empty", label: "" }, { type: "empty", label: "" }],
+  mdu: [{ type: "cable", label: "Riser shaft" }, { type: "cable", label: "Pump pan" }, { type: "probe", label: "Main inlet", temp: 12 }, { type: "probe", label: "Hot water return", temp: 52 }],
+  store: [{ type: "cable", label: "Walk-in drain" }, { type: "cable", label: "Ice machine" }, { type: "probe", label: "Main pipe", temp: 15 }, { type: "air", label: "Tech room air", temp: 22 }],
+};
+const FIND = {
+  exit: { cls: "life", tone: "alarm", img: "exit.jpg", title: "Emergency exit B is blocked", where: "Back corridor, by receiving", seen: "Pallets of boxes stacked in front of the exit door.", why: "If there is a fire during opening hours, this is the closest exit for staff in the back.", todo: "Move the pallets before 7:00", owner: "First in, 6:30" },
+  cable: { cls: "building", tone: "ask", img: "thermal.jpg", title: "Cable tray running warm", where: "Ceiling above storage room", seen: "One junction is 58 °C. The rest of the tray is 27 °C.", why: "Loose connections like this are a common cause of electrical fires.", todo: "Book an electrician", owner: "Waiting for you" },
+  boxes: { cls: "tidy", tone: "info", img: "boxes.jpg", title: "Boxes left in aisle 7", where: "Aisle 7, baking", seen: "Three boxes on the floor and a shelf with tipped-over items.", why: "Easy to trip on for early customers.", todo: "Clear and refill before opening", owner: "First in, 6:30" },
+  puddle: { cls: "building", tone: "ask", img: "puddle.jpg", title: "Water on the floor", where: "", seen: "A puddle Scout's floor sensor picked up on its round.", why: "Wet floor is a slip risk, and water under cabinets turns into mold.", todo: "Find the source and dry it", owner: "Waiting for you" },
+  door: { cls: "food", tone: "ask", img: "freezer.jpg", title: "Freezer door was left open", where: "", seen: "The door stood ajar. Scout saw frost building on the glass.", why: "Food above −15 °C for long must be checked.", todo: "Close it and check the products", owner: "Dairy & frozen team" },
+  warm: { cls: "food", tone: "alarm", img: "freezer.jpg", title: "Freezer is too warm", where: "", seen: "Air temperature well above the limit, and rising.", why: "Food may have to be thrown out if it stays this warm.", todo: "Move products and call refrigeration service", owner: "Waiting for you" },
+  machine: { cls: "building", tone: "ask", img: "techroom.jpg", title: "A machine sounds different", where: "", seen: "Scout stopped and listened. The sound matches what Pulse reported.", why: "Fixing it now is a call-out, not an emergency.", todo: "Book service", owner: "Waiting for you" },
 };
 
-const S = { home: null, devices: [], events: [], sel: null, chan: null };
-const byKind = k => S.devices.filter(d => d.kind === k).sort((a, b) => a.sort - b.sort);
+const S = { site: null, homes: [], cur: null, devices: [], events: [], sel: null, chan: null, newKind: "home", notified: new Set() };
+const home = id => S.homes.find(h => h.id === id);
+const cur = () => home(S.cur);
+const ctx = (h = cur()) => !h ? "home" : h.kind === "unit" ? "unit" : h.kind;
+const inHome = (hid = S.cur) => S.devices.filter(d => d.home_id === hid);
+const byKind = (k, hid = S.cur) => inHome(hid).filter(d => d.kind === k).sort((a, b) => a.sort - b.sort);
 const dev = id => S.devices.find(d => d.id === id);
-
+const units = () => S.homes.filter(h => h.kind === "unit").sort((a, b) => b.floor - a.floor || a.unit.localeCompare(b.unit));
+const homeLabel = h => !h ? "" : h.kind === "unit" ? "Unit " + h.unit : h.kind === "mdu" ? "Technical room" : h.kind === "store" ? "Store" : "Home";
+const kindsHere = () => ({ home: ["control_unit", "combo", "extension", "pulse", "temp_probe"], unit: ["control_unit", "combo", "extension", "pulse"], mdu: ["control_unit", "combo", "extension", "pulse", "temp_probe"], store: ["control_unit", "combo", "extension", "temp_probe", "pulse", "scout"] }[ctx()]);
 function setConn(cls, text) { $("#connDot").className = "dot " + cls; $("#connText").textContent = text; }
+function fail(e) { console.error(e); setConn("err", "Cloud error: " + (e.message || e)); }
 
-/* ---------- Home: create, join, remember ---------- */
-const randCode = () => "test-" + Math.random().toString(36).slice(2, 6);
-async function openHome(code, create) {
-  code = (code || "").trim().toLowerCase();
-  if (!/^[a-z0-9-]{3,32}$/.test(code)) return toastHome("Use 3–32 letters, digits or hyphens.");
-  setConn("warn", "Opening " + code + "…");
-  let { data, error } = await db.from("homes").select("*").eq("code", code).maybeSingle();
-  if (error) return fail(error);
-  if (!data) {
-    if (!create) return toastHome(`No home called "${code}". Create it instead?`, code);
-    const r = await db.from("homes").insert({ code, name: "Test home " + code, simulated: true }).select().single();
-    if (r.error) return fail(r.error);
-    data = r.data;
-    S.home = data; S.devices = []; S.events = [];
-    await setCount("combo", 3, true); await setCount("control_unit", 1, true);
-    await log(null, "home", "info", `Test home ${code} created with 3 Combo Sensors and 1 Control Unit.`);
+/* ---------- Devices: defaults ---------- */
+function newDevice(kind, n, h = cur()) {
+  const c = ctx(h), setupUntil = Date.now() + 8000;
+  const base = { home_id: h.id, kind, sort: n, simulated: true, online: true, signal: 4 };
+  const slot = (list) => { const s = list[n % list.length], extra = n >= list.length ? " " + (Math.floor(n / list.length) + 1) : ""; return [s, extra]; };
+  if (kind === "combo") { const [[name, room, zone], x] = slot(SLOTS.combo[c]);
+    return { ...base, name: name + x, room, zone, battery: 96 - (n * 3) % 20, state: { water: 0, temp: +(21.5 + (n % 5) * .6).toFixed(1), rh: 48 + (n * 4) % 14, motion: false, tamper: false, setupUntil } }; }
+  if (kind === "extension") return { ...base, name: "Extension Box" + (n ? " " + (n + 1) : ""), room: c === "unit" ? "Utility closet" : c === "mdu" ? "Pump room" : c === "store" ? "Back room" : "Garage", zone: "Technical", battery: 99,
+    state: { ports: PORTS[c].map(p => ({ water: 0, ...p })), setupUntil } };
+  if (kind === "pulse") { const [[name, room, icon], x] = slot(SLOTS.pulse[c]);
+    return { ...base, name: name + x, room, zone: "Machines", battery: 97, state: { machine: name, icon, profile: "standard", running: true, pattern: "normal", health: 94 - (n * 3) % 9, db: 48, vib: 1.2, rule: false, setupUntil } }; }
+  if (kind === "temp_probe") { const [[name, room, type, limit, temp], x] = slot(SLOTS.temp_probe[c]);
+    return { ...base, name: name + x, room, zone: "Cold chain", battery: 95, state: { type, limit, temp, door: false, defrost: false, setupUntil } }; }
+  if (kind === "scout") return { ...base, name: "Scout", room: "Store floor", zone: "Common area", battery: 94, state: { status: "docked", round: 0, findings: [], setupUntil } };
+  const [a, b] = VALVES[c];
+  return { ...base, name: (c === "mdu" ? "Building Control Unit" : c === "unit" ? "Unit Control Unit" : "Control Unit") + (n ? " " + (n + 1) : ""), room: c === "unit" ? "Utility closet" : c === "mdu" ? "Pump room" : c === "store" ? "Tech room" : "Garage", zone: "Technical", battery: null,
+    state: { valves: [{ label: a, state: "open", count: c === "mdu" ? 2 : 1 }, { label: b, state: "open", count: 1 }], power: "mains", backup: 100, wifi: true, siren: false, auto: true, setupUntil } };
+}
+const plan = (c, counts) => Object.entries(counts).flatMap(([k, n]) => Array.from({ length: n }, (_, i) => [k, i]));
+
+/* ---------- Sites: create, open ---------- */
+const randCode = p => p + "-" + Math.random().toString(36).slice(2, 6);
+async function createSite(kind, opt) {
+  const code = randCode(SITE[kind].prefix);
+  setConn("warn", "Creating " + code + "…");
+  const r = await db.from("homes").insert({ code, kind, simulated: true, name: kind === "mdu" ? "Test building " + code.slice(4) : kind === "store" ? "Test store " + code.slice(6) : "Test home " + code.slice(5) }).select().single();
+  if (r.error) return fail(r.error);
+  const site = r.data, rows = [];
+  if (kind === "home") for (const [k, i] of plan("home", { control_unit: 1, combo: 3, pulse: 1 })) rows.push(newDevice(k, i, site));
+  if (kind === "store") for (const [k, i] of plan("store", { control_unit: 1, combo: 4, temp_probe: 6, pulse: 2, scout: 1 })) rows.push(newDevice(k, i, site));
+  if (kind === "mdu") {
+    for (const [k, i] of plan("mdu", { control_unit: 1, combo: 1, extension: 1, pulse: 2 })) rows.push(newDevice(k, i, site));
+    const us = [];
+    for (let f = 1; f <= opt.floors; f++) for (let u = 0; u < opt.per; u++) us.push({ code: `${code}-${f}${LETTERS[u]}`.toLowerCase(), kind: "unit", parent_id: site.id, floor: f, unit: `${f}${LETTERS[u]}`, name: `Unit ${f}${LETTERS[u]}`, simulated: true });
+    const ur = await db.from("homes").insert(us).select();
+    if (ur.error) return fail(ur.error);
+    for (const h of ur.data) for (const [k, i] of plan("unit", { control_unit: 1, combo: opt.sensors })) rows.push(newDevice(k, i, h));
   }
-  S.home = data; store.set("vaylo.emu-beta.home", code);
+  for (let i = 0; i < rows.length; i += 200) { const e = await db.from("devices").insert(rows.slice(i, i + 200)); if (e.error) return fail(e.error); }
+  await log(null, "site", "info", `${SITE[kind].label} ${code} created${kind === "mdu" ? ` with ${opt.floors} floors × ${opt.per} units` : ""}.`, {}, site.id);
+  openSite(code);
+}
+async function openSite(code) {
+  code = (code || "").trim().toLowerCase();
+  if (!/^[a-z0-9-]{3,40}$/.test(code)) return siteForm("Use 3–40 letters, digits or hyphens.");
+  setConn("warn", "Opening " + code + "…");
+  const { data, error } = await db.from("homes").select("*").eq("code", code).maybeSingle();
+  if (error) return fail(error);
+  if (!data) return siteForm(`No test site called "${code}".`);
+  let site = data, curId = data.id;
+  if (data.kind === "unit") { const p = await db.from("homes").select("*").eq("id", data.parent_id).single(); if (p.error) return fail(p.error); site = p.data; }
+  const kids = site.kind === "mdu" ? (await db.from("homes").select("*").eq("parent_id", site.id)).data || [] : [];
+  S.site = site; S.homes = [site, ...kids]; S.cur = curId; S.sel = null; S.notified = new Set();
+  store.set("vaylo.emu-beta.home", code);
   history.replaceState(null, "", "?home=" + encodeURIComponent(code));
   await loadAll(); subscribe(); renderAll();
 }
-function toastHome(msg, createCode) {
-  setConn("warn", "Not connected");
-  $("#homeBox").innerHTML = homeForm() + `<p class="tiny" style="margin-top:10px">${esc(msg)}</p>` +
-    (createCode ? `<button class="pill blue sm" id="mk" style="margin-top:6px">Create "${esc(createCode)}"</button>` : "");
-  bindHomeForm();
-  if (createCode) $("#mk").onclick = () => openHome(createCode, true);
+function siteForm(msg) {
+  unsubscribe(); S.site = null; S.homes = []; S.cur = null; S.devices = []; S.events = [];
+  setConn("", "No site open");
+  const k = S.newKind;
+  $("#homeBox").innerHTML = `<label class="f" for="codeIn">Open a site by code</label><div class="row"><input type="text" id="codeIn" placeholder="home-xxxx" autocomplete="off" style="flex:1"><button class="pill sm" id="go">Open</button></div>
+    ${msg ? `<p class="tiny" style="margin-top:8px">${esc(msg)}</p>` : ""}
+    <div class="newsite"><label class="f" style="margin-bottom:0">Or create a new test site</label>
+      <div class="pick">${Object.entries(SITE).map(([id, v]) => `<button data-k="${id}" aria-pressed="${k === id}">${v.label}<span>${v.sub}</span></button>`).join("")}</div>
+      ${k === "mdu" ? `<div class="opt"><span>Floors</span>${numIn("fl", 4, 1, 12)}</div><div class="opt"><span>Units per floor</span>${numIn("pf", 4, 1, 8)}</div><div class="opt"><span>Sensors per unit</span>${numIn("sp", 2, 1, 6)}</div>` : ""}
+      <p class="tiny" style="margin:0">${{ home: "1 Control Unit, 3 Combo Sensors and Pulse on the water heater.", mdu: "Each unit gets its own Control Unit and sensors. The technical room gets the riser valve, an Extension Box and Pulse on the pumps.", store: "Control Unit, 4 leak sensors, 6 fridges and freezers, Pulse on 2 compressors and fans, and Scout." }[k]}</p>
+      <button class="pill blue" id="mk">Create ${SITE[k].label.toLowerCase()}</button></div>`;
+  $("#go").onclick = () => openSite($("#codeIn").value);
+  $("#codeIn").onkeydown = e => { if (e.key === "Enter") openSite($("#codeIn").value); };
+  document.querySelectorAll(".newsite .pick button").forEach(b => b.onclick = () => { S.newKind = b.dataset.k; siteForm(); });
+  bindNum();
+  $("#mk").onclick = () => { $("#mk").disabled = true; $("#mk").textContent = "Creating…"; createSite(k, { floors: +($("#fl")?.value || 4), per: +($("#pf")?.value || 4), sensors: +($("#sp")?.value || 2) }); };
+  renderAll();
 }
-function fail(e) { console.error(e); setConn("err", "Cloud error: " + (e.message || e)); }
-const homeForm = () => `<label class="f" for="codeIn">Home code</label><div class="row"><input type="text" id="codeIn" placeholder="test-xxxx" autocomplete="off" style="flex:1"><button class="pill sm" id="go">Open</button></div>
-  <button class="pill ghost sm" id="newHome" style="margin-top:10px;width:100%">New test home</button>`;
-function bindHomeForm() {
-  $("#go").onclick = () => openHome($("#codeIn").value, false);
-  $("#codeIn").onkeydown = e => { if (e.key === "Enter") openHome($("#codeIn").value, false); };
-  $("#newHome").onclick = () => openHome(randCode(), true);
-}
-function renderHome() {
-  const h = S.home;
-  $("#homeBox").innerHTML = `<div class="code"><b>${esc(h.code)}</b><span class="tiny">${S.devices.length} devices</span></div>
-    <p class="tiny" style="margin:0 0 10px">Anyone with this code sees the same home. Use it in the app links below.</p>
-    <label class="sw"><span>Away mode</span><input type="checkbox" id="away" ${h.away ? "checked" : ""}></label>
-    <div class="two" style="margin-top:12px"><button class="pill ghost sm" id="switchHome">Switch home</button><button class="pill ghost sm" id="resetAll">Reset all</button></div>`;
-  $("#away").onchange = async e => { await db.from("homes").update({ away: e.target.checked }).eq("id", h.id); S.home.away = e.target.checked;
-    await log(null, "away", "info", e.target.checked ? "Away mode on." : "Away mode off."); firmware(); };
-  $("#switchHome").onclick = () => { unsubscribe(); S.home = null; $("#homeBox").innerHTML = homeForm(); bindHomeForm(); setConn("", "No home open"); renderAll(); };
-  $("#resetAll").onclick = resetAll;
-}
+const numIn = (id, v, min, max) => `<div class="num"><button data-n="${id}" data-d="-1" aria-label="Fewer">−</button><output id="${id}O">${v}</output><button data-n="${id}" data-d="1" aria-label="More">+</button><input type="hidden" id="${id}" value="${v}" data-min="${min}" data-max="${max}"></div>`;
+function bindNum() { document.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { const i = $("#" + b.dataset.n), v = Math.max(+i.dataset.min, Math.min(+i.dataset.max, +i.value + +b.dataset.d)); i.value = v; $("#" + b.dataset.n + "O").textContent = v; }); }
 
 /* ---------- Load + realtime ---------- */
+const ids = () => S.homes.map(h => h.id);
 async function loadAll() {
   const [d, e] = await Promise.all([
-    db.from("devices").select("*").eq("home_id", S.home.id).order("sort"),
-    db.from("device_events").select("*").eq("home_id", S.home.id).order("created_at", { ascending: false }).limit(60)]);
+    db.from("devices").select("*").in("home_id", ids()).order("sort").limit(2000),
+    db.from("device_events").select("*").in("home_id", ids()).order("created_at", { ascending: false }).limit(80)]);
   if (d.error) return fail(d.error);
   S.devices = d.data; S.events = e.data || [];
 }
 function unsubscribe() { if (S.chan) { db.removeChannel(S.chan); S.chan = null; } }
 function subscribe() {
   unsubscribe();
-  const f = `home_id=eq.${S.home.id}`;
-  S.chan = db.channel("emu-" + S.home.id)
+  const f = `home_id=in.(${ids().join(",")})`;
+  S.chan = db.channel("emu-" + S.site.id)
     .on("postgres_changes", { event: "*", schema: "public", table: "devices", filter: f }, p => {
       if (p.eventType === "DELETE") S.devices = S.devices.filter(x => x.id !== p.old.id);
       else { const i = S.devices.findIndex(x => x.id === p.new.id); if (i >= 0) S.devices[i] = p.new; else S.devices.push(p.new); }
-      renderDevices(); renderInspector(); renderCounts();
+      renderDevices(); renderBuilding(); renderInspector(); renderCounts();
     })
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "device_events", filter: f }, p => {
       if (!S.events.some(x => x.id === p.new.id)) S.events.unshift(p.new); renderLog();
     })
-    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "homes", filter: `id=eq.${S.home.id}` }, p => { S.home = p.new; renderHome(); })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "homes", filter: `id=in.(${ids().join(",")})` }, p => { const i = S.homes.findIndex(h => h.id === p.new.id); if (i >= 0) S.homes[i] = p.new; if (p.new.id === S.site.id) S.site = p.new; renderHome(); })
     .subscribe(st => {
-      if (st === "SUBSCRIBED") setConn("on", "Live · " + S.home.code);
+      if (st === "SUBSCRIBED") setConn("on", "Live · " + S.site.code);
       else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") setConn("err", "Realtime lost, retrying…");
     });
 }
 
 /* ---------- Writes ---------- */
-async function log(deviceId, kind, tone, message, payload = {}) {
-  if (!S.home) return;
-  const { data } = await db.from("device_events").insert({ home_id: S.home.id, device_id: deviceId, source: "emulator", kind, tone, message, payload }).select().single();
+async function log(deviceId, kind, tone, message, payload = {}, hid) {
+  const home_id = hid || (deviceId && dev(deviceId)?.home_id) || S.cur;
+  if (!home_id) return;
+  const { data } = await db.from("device_events").insert({ home_id, device_id: deviceId, source: "emulator", kind, tone, message, payload }).select().single();
   if (data && !S.events.some(x => x.id === data.id)) { S.events.unshift(data); renderLog(); }
 }
 async function patch(d, fields, note) {
-  Object.assign(d, fields); renderDevices(); renderInspector();
+  Object.assign(d, fields); renderDevices(); renderBuilding(); renderInspector();
   const { error } = await db.from("devices").update(fields).eq("id", d.id);
   if (error) return fail(error);
   if (note) await log(d.id, note.kind, note.tone || "info", note.msg);
   firmware();
 }
-const patchState = (d, statePatch, note) => patch(d, { state: { ...d.state, ...statePatch } }, note);
-
-function newDevice(kind, n) {
-  const base = { home_id: S.home.id, kind, sort: n, simulated: true, online: true, signal: 4 };
-  const setupUntil = Date.now() + 8000;
-  if (kind === "combo") {
-    const [name, room, zone] = COMBO_SLOTS[n % COMBO_SLOTS.length];
-    const extra = n >= COMBO_SLOTS.length ? " " + (Math.floor(n / COMBO_SLOTS.length) + 1) : "";
-    return { ...base, name: name + extra, room, zone, battery: 96 - (n * 3) % 20,
-      state: { water: 0, temp: +(21.5 + (n % 5) * .6).toFixed(1), rh: 48 + (n * 4) % 14, motion: false, tamper: false, setupUntil } };
-  }
-  if (kind === "extension") return { ...base, name: "Extension Box" + (n ? " " + (n + 1) : ""), room: "Garage", zone: "Technical", battery: null,
-    state: { ports: [{ type: "cable", label: "Water heater", water: 0 }, { type: "cable", label: "Dishwasher", water: 0 }, { type: "probe", label: "Main pipe", temp: 14.5 }, { type: "empty", label: "" }] } };
-  return { ...base, name: "Control Unit" + (n ? " " + (n + 1) : ""), room: "Garage", zone: "Technical", battery: null,
-    state: { valves: [{ label: "Main water", state: "open", count: 1 }, { label: "Water heater", state: "open", count: 1 }], power: "mains", backup: 100, wifi: true, siren: false, auto: true } };
+const patchState = (d, sp, note) => patch(d, { state: { ...d.state, ...sp } }, note);
+async function patchStateRaw(d, sp) {
+  d.state = { ...d.state, ...sp }; renderDevices(); renderBuilding(); renderInspector();
+  const { error } = await db.from("devices").update({ state: d.state }).eq("id", d.id); if (error) fail(error);
 }
-async function setCount(kind, n, quiet) {
+async function setCount(kind, n) {
   const list = byKind(kind);
   if (n > list.length) {
-    const used = new Set(list.map(d => d.sort));
-    const rows = []; let i = 0;
+    const used = new Set(list.map(d => d.sort)); const rows = []; let i = 0;
     while (rows.length < n - list.length) { if (!used.has(i)) rows.push(newDevice(kind, i)); i++; }
     const { data, error } = await db.from("devices").insert(rows).select();
     if (error) return fail(error);
     for (const r of data) if (!S.devices.some(x => x.id === r.id)) S.devices.push(r);
     setTimeout(() => { renderDevices(); renderInspector(); }, 8500);
-    if (!quiet) await log(null, "paired", "ok", `${rows.length} ${rows.length > 1 ? KINDS[kind].plural : KINDS[kind].label} paired.`);
+    await log(null, "paired", "ok", `${rows.length} ${rows.length > 1 ? KINDS[kind].plural : KINDS[kind].label} paired in ${homeLabel(cur()).toLowerCase()}.`);
   } else if (n < list.length) {
     const gone = list.slice(n);
     const { error } = await db.from("devices").delete().in("id", gone.map(d => d.id));
     if (error) return fail(error);
     S.devices = S.devices.filter(d => !gone.includes(d));
     if (S.sel && gone.some(d => d.id === S.sel)) S.sel = null;
-    if (!quiet) await log(null, "removed", "info", `${gone.length} ${gone.length > 1 ? KINDS[kind].plural : KINDS[kind].label} removed.`);
+    await log(null, "removed", "info", `${gone.length} ${gone.length > 1 ? KINDS[kind].plural : KINDS[kind].label} removed.`);
   }
   renderAll();
 }
 
-/* ---------- Control Unit firmware (runs where the emulator is open) ---------- */
+/* ---------- Control Unit firmware (runs where the emulator is open), one loop per home ---------- */
 let fwBusy = false;
-function triggers() {
-  const out = [], away = S.home?.away;
-  for (const d of S.devices) {
+function triggers(hid) {
+  const out = [], away = home(hid)?.away;
+  for (const d of inHome(hid)) {
     if (!d.online) continue;
     if (d.kind === "combo") {
       const w = d.state.water || 0;
       if (w >= 3) out.push(`standing water at ${d.name} (${d.room})`);
+      else if (paused(d)) { /* damp and wet ignored while paused */ }
       else if (w >= 1 && d.zone === "Technical") out.push(`water at ${d.name} (${d.room})`);
       else if (w >= 1 && away) out.push(`water at ${d.name} while away`);
       if (d.state.temp <= 2) out.push(`freeze risk at ${d.name} (${d.state.temp} °C)`);
     }
     if (d.kind === "extension") for (const p of d.state.ports || []) {
-      if (p.type === "cable" && (p.water || 0) >= 1) out.push(`water on cable ${p.label || ""} (${d.name})`);
-      if (p.type === "probe" && p.temp <= 2) out.push(`freeze risk on ${p.label || "pipe"} (${p.temp} °C)`);
+      if (p.type === "cable" && (p.water || 0) >= 1 && !paused(d)) out.push(`water on cable ${p.label || ""} (${d.name})`);
+      if ((p.type === "probe" || p.type === "air") && p.temp <= 2) out.push(`freeze risk on ${p.label || "pipe"} (${p.temp} °C)`);
     }
+    if (d.kind === "pulse" && d.state.rule && d.state.pattern === "fault") out.push(`${d.state.machine} fault, valve rule`);
   }
   return out;
 }
 async function firmware() {
-  if (!$("#fw").checked || fwBusy || !S.home) return;
-  const why = triggers();
-  for (const cu of byKind("control_unit")) {
-    if (!cu.state.auto) continue;
-    const open = cu.state.valves.some(v => v.state === "open");
-    if (why.length && open) {
-      fwBusy = true;
-      await patchStateRaw(cu, { siren: true, valves: cu.state.valves.map(v => ({ ...v, state: v.state === "fault" ? "fault" : "moving" })) });
-      await log(cu.id, "shutoff", "alarm", `Closing water: ${why[0]}.`, { reasons: why });
-      setTimeout(async () => {
-        await patchStateRaw(cu, { valves: cu.state.valves.map(v => ({ ...v, state: v.state === "fault" ? "fault" : "closed" })) });
-        await log(cu.id, "valve", "closed", "Valves closed automatically. Water is off.");
-        fwBusy = false;
-      }, 2500);
-      return;
+  if (!$("#fw").checked || fwBusy || !S.site) return;
+  for (const h of S.homes) {
+    const why = triggers(h.id);
+    for (const cu of byKind("control_unit", h.id)) {
+      if (!cu.state.auto || !cu.online) continue;
+      const open = cu.state.valves.some(v => v.state === "open");
+      if (why.length && open) {
+        fwBusy = true;
+        await patchStateRaw(cu, { siren: true, valves: cu.state.valves.map(v => ({ ...v, state: v.state === "fault" ? "fault" : "moving" })) });
+        await log(cu.id, "shutoff", "alarm", `Closing water: ${why[0]}.`, { reasons: why });
+        setTimeout(async () => {
+          await patchStateRaw(cu, { valves: cu.state.valves.map(v => ({ ...v, state: v.state === "fault" ? "fault" : "closed" })) });
+          await log(cu.id, "valve", "closed", "Valves closed automatically. Water is off.");
+          fwBusy = false; firmware();
+        }, 2500);
+        return;
+      }
+      if (!why.length && cu.state.siren) { await patchStateRaw(cu, { siren: false }); await log(cu.id, "clear", "restored", "All sensors dry again. Siren off. Water stays off until someone opens it."); }
     }
-    if (!why.length && cu.state.siren) { await patchStateRaw(cu, { siren: false }); await log(cu.id, "clear", "restored", "All sensors dry again. Siren off. Water stays off until someone opens it."); }
+    if (h.kind === "unit") await neighbor(h);
   }
 }
-async function patchStateRaw(d, sp) {
-  d.state = { ...d.state, ...sp }; renderDevices(); renderInspector();
-  const { error } = await db.from("devices").update({ state: d.state }).eq("id", d.id); if (error) fail(error);
+// Water through the ceiling: standing water in a unit warns the unit directly below and the building.
+async function neighbor(h) {
+  const wet = inHome(h.id).find(d => d.online && ((d.kind === "combo" && d.state.water >= 3) || (d.kind === "extension" && d.state.ports.some(p => p.type === "cable" && p.water >= 1))));
+  const key = h.id + ":" + (wet?.id || "");
+  if (!wet) { for (const k of [...S.notified]) if (k.startsWith(h.id + ":")) S.notified.delete(k); return; }
+  if (S.notified.has(key)) return;
+  S.notified.add(key);
+  const below = S.homes.find(x => x.kind === "unit" && x.floor === h.floor - 1 && x.unit.slice(-1) === h.unit.slice(-1));
+  if (below) await log(null, "neighbor_leak", "alarm", `Water in ${h.unit} above may come through your ceiling.`, { from: h.unit, from_id: h.id, where: wet.room }, below.id);
+  await log(null, "unit_leak", "alarm", `Unit ${h.unit}: ${wet.room.toLowerCase()} ${below ? `· ${below.unit} below warned` : "· ground floor"}.`, { unit: h.unit, below: below?.unit }, S.site.id);
 }
 
-/* ---------- Status helpers ---------- */
+/* ---------- Light codes shared by all Vaylo products (locked Oct 2026) ----------
+   green = dry/OK · blue blink = wet, drying time is counting · yellow pulse = asking
+   red + sound = alarm · white sweep = setup/pairing. The sensor only sounds when its own alarm closed the valve. */
+const LIGHT = { green: "#2F9A6A", blue: "#2369BA", yellow: "#E2A11B", red: "#D24A33", white: "#C9D1DA", off: "#D5DBE2" };
+const RANK = { off: 0, green: 1, blue: 2, yellow: 3, red: 4, white: 0 };
+const valveClosed = hid => byKind("control_unit", hid).some(c => c.state.valves.some(v => v.state === "closed"));
+const red = d => { const snd = valveClosed(d.home_id); return { c: "red", anim: "lt-pulse", sound: snd, label: "Red" + (snd ? " + sound · closed the water" : " · alarm") }; };
+function light(d) {
+  if (!d.online) return { c: "off", anim: "", label: "Off · not checking in" };
+  if ((d.state.setupUntil || 0) > Date.now()) return { c: "white", anim: "lt-sweep", label: "White sweep · pairing" };
+  const s = d.state, away = home(d.home_id)?.away;
+  if (d.kind === "combo") {
+    const w = s.water || 0;
+    if (w >= 3 || (!paused(d) && w >= 1 && (d.zone === "Technical" || away)) || s.temp <= 2) return red(d);
+    if (w >= 1 && d.zone === "Shower zone") return { c: "blue", anim: "lt-blink", label: "Blue blink · wet, drying time counting" };
+    if (w >= 1 || s.temp <= 4 || s.rh >= 65 || s.tamper || (d.battery != null && d.battery < 15)) return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · asking" };
+    return { c: "green", anim: "", label: "Green · dry" };
+  }
+  if (d.kind === "extension") {
+    if (!paused(d) && (s.ports || []).some(p => p.type === "cable" && p.water >= 1)) return red(d);
+    if ((s.ports || []).some(p => (p.type === "probe" || p.type === "air") && p.temp <= 4)) return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · asking" };
+    return { c: "green", anim: "", label: "Green · dry" };
+  }
+  if (d.kind === "pulse") {
+    if (s.pattern === "fault") return { c: "red", anim: "lt-pulse", label: "Red · machine fault" };
+    if (s.pattern === "changed") return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · sounds different" };
+    return { c: "green", anim: "", label: s.running ? "Green · sounds normal" : "Green · machine idle" };
+  }
+  if (d.kind === "temp_probe") {
+    if (s.defrost) return { c: "blue", anim: "lt-blink", label: "Blue blink · defrost cycle" };
+    if (s.temp > s.limit + (s.type === "freezer" ? 6 : 3)) return { c: "red", anim: "lt-pulse", label: "Red · too warm" };
+    if (s.door || s.temp > s.limit) return { c: "yellow", anim: "lt-pulse", label: s.door ? "Yellow pulse · door open" : "Yellow pulse · above limit" };
+    return { c: "green", anim: "", label: "Green · in range" };
+  }
+  if (d.kind === "scout") {
+    if (s.status === "patrolling") return { c: "blue", anim: "lt-blink", label: "Blue blink · on patrol" };
+    if ((s.findings || []).some(f => !f.done && f.tone === "alarm")) return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · findings waiting" };
+    return { c: "green", anim: "", label: s.status === "docked" ? "Green · docked" : "Green" };
+  }
+  if (d.kind === "control_unit") {
+    if (s.valves.some(v => v.state === "closed" || v.state === "fault")) return { c: "red", anim: s.siren ? "lt-pulse" : "", sound: s.siren, label: s.siren ? "Red + sound · water off" : "Red · water off" };
+    if (s.valves.some(v => v.state === "moving")) return { c: "yellow", anim: "lt-blink", label: "Yellow blink · valve moving" };
+    if (inHome(d.home_id).some(x => x.kind !== "control_unit" && light(x).c === "yellow") || !s.wifi || s.power !== "mains") return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · something to check" };
+    return { c: "green", anim: "", label: "Green · water on" };
+  }
+  return { c: "green", anim: "", label: "Green" };
+}
+const worst = hid => inHome(hid).map(light).reduce((a, l) => RANK[l.c] > RANK[a.c] ? l : a, { c: "green" });
+const lightRow = d => { const l = light(d); if (paused(d) && d.online) l.label += " · paused"; return `<span class="light"><i class="${l.anim}" style="background:${LIGHT[l.c]}"></i>${esc(l.label)}</span>`; };
+const sound = (x, y) => `<path d="M${x} ${y - 8} q8 8 0 16 M${x + 6} ${y - 14} q14 14 0 28" fill="none" stroke="#D24A33" stroke-width="2.5" stroke-linecap="round" class="lt-pulse"/>`;
+
+/* ---------- Status text ---------- */
 function status(d) {
   if (!d.online) return ["", "Offline"];
+  const s = d.state;
   if (d.kind === "combo") {
-    const s = d.state, w = s.water || 0;
+    const w = s.water || 0;
     if (w >= 3) return ["err", "Standing water"];
     if (w === 2) return d.zone === "Shower zone" ? ["on", "Wet · shower"] : ["warn", "Wet"];
     if (w === 1) return ["warn", "Damp"];
@@ -392,12 +549,14 @@ function status(d) {
     return ["on", "Dry · " + F(s.temp) + " °F"];
   }
   if (d.kind === "extension") {
-    const wet = (d.state.ports || []).filter(p => p.type === "cable" && p.water >= 1);
+    const wet = (s.ports || []).filter(p => p.type === "cable" && p.water >= 1);
     if (wet.length) return ["err", "Water on " + (wet[0].label || "cable")];
-    const pr = (d.state.ports || []).find(p => p.type === "probe");
-    return ["on", pr ? `Dry · pipe ${F(pr.temp)} °F` : "Dry"];
+    const pr = (s.ports || []).find(p => p.type === "probe"), ar = (s.ports || []).find(p => p.type === "air");
+    return ["on", ["Dry", pr && `pipe ${F(pr.temp)} °F`, ar && `room ${F(ar.temp)} °F`].filter(Boolean).join(" · ")];
   }
-  const s = d.state;
+  if (d.kind === "pulse") return [s.pattern === "fault" ? "err" : s.pattern === "changed" ? "warn" : "on", `${s.machine} · health ${s.health}`];
+  if (d.kind === "temp_probe") return [s.temp > s.limit ? (s.temp > s.limit + 3 ? "err" : "warn") : "on", `${(+s.temp).toFixed(1)} °C · limit ${s.limit} °C${s.door ? " · door open" : ""}${s.defrost ? " · defrost" : ""}`];
+  if (d.kind === "scout") { const open = (s.findings || []).filter(f => !f.done).length; return [s.status === "patrolling" ? "warn" : "on", `${s.status[0].toUpperCase() + s.status.slice(1)} · ${open} finding${open === 1 ? "" : "s"}`]; }
   if (s.valves.some(v => v.state === "fault")) return ["err", "Valve fault"];
   if (s.valves.some(v => v.state === "moving")) return ["warn", "Valve moving"];
   if (s.valves.some(v => v.state === "closed")) return ["err", "Water off"];
@@ -405,140 +564,176 @@ function status(d) {
   if (!s.wifi) return ["warn", "Wi-Fi down"];
   return ["on", "Water on"];
 }
-const ledColor = c => ({ on: "#2369BA", warn: "#E2A11B", err: "#D24A33" }[c] || "#C9D1DA");
 
 /* ---------- Drawings ---------- */
-/* Light codes shared by all Vaylo products (locked Oct 2026):
-   green = dry/OK · blue blink = wet, drying time is counting · yellow pulse = asking
-   red + sound = alarm · white sweep = setup/pairing. The sensor only sounds when its own alarm closed the valve. */
-const LIGHT = { green: "#2F9A6A", blue: "#2369BA", yellow: "#E2A11B", red: "#D24A33", white: "#C9D1DA", off: "#D5DBE2" };
-const valveClosed = () => byKind("control_unit").some(c => c.state.valves.some(v => v.state === "closed"));
-function light(d) {
-  if (!d.online) return { c: "off", anim: "", label: "Off · not checking in" };
-  if ((d.state.setupUntil || 0) > Date.now()) return { c: "white", anim: "lt-sweep", label: "White sweep · pairing" };
-  const away = S.home?.away;
-  if (d.kind === "combo") {
-    const s = d.state, w = s.water || 0;
-    const alarm = w >= 3 || (w >= 1 && (d.zone === "Technical" || away)) || s.temp <= 2;
-    if (alarm) { const snd = valveClosed(); return { c: "red", anim: "lt-pulse", sound: snd, label: "Red" + (snd ? " + sound · closed the water" : " · alarm") }; }
-    if (w >= 1 && d.zone === "Shower zone") return { c: "blue", anim: "lt-blink", label: "Blue blink · wet, drying time counting" };
-    if (w >= 1 || s.temp <= 4 || s.rh >= 65 || s.tamper || (d.battery != null && d.battery < 15)) return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · asking" };
-    return { c: "green", anim: "", label: "Green · dry" };
-  }
-  if (d.kind === "extension") {
-    const ports = d.state.ports || [];
-    if (ports.some(p => p.type === "cable" && p.water >= 1)) { const snd = valveClosed(); return { c: "red", anim: "lt-pulse", sound: snd, label: "Red" + (snd ? " + sound · closed the water" : " · alarm") }; }
-    if (ports.some(p => p.type === "probe" && p.temp <= 4)) return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · asking" };
-    return { c: "green", anim: "", label: "Green · dry" };
-  }
-  if (d.kind === "control_unit") {
-    const s = d.state;
-    if (s.valves.some(v => v.state === "closed" || v.state === "fault")) return { c: "red", anim: s.siren ? "lt-pulse" : "", sound: s.siren, label: s.siren ? "Red + sound · water off" : "Red · water off" };
-    if (s.valves.some(v => v.state === "moving")) return { c: "yellow", anim: "lt-blink", label: "Yellow blink · valve moving" };
-    if (S.devices.some(x => x.kind !== "control_unit" && light(x).c === "yellow") || !s.wifi || s.power !== "mains") return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · something to check" };
-    return { c: "green", anim: "", label: "Green · water on" };
-  }
-  return { c: "green", anim: "", label: "Green" };
-}
-const lightRow = d => { const l = light(d); return `<span class="light"><i class="${l.anim}" style="background:${LIGHT[l.c]}"></i>${esc(l.label)}</span>`; };
-const sound = (x, y) => `<path d="M${x} ${y - 8} q8 8 0 16 M${x + 6} ${y - 14} q14 14 0 28" fill="none" stroke="#D24A33" stroke-width="2.5" stroke-linecap="round" class="lt-pulse"/>`;
-
-function drawCombo(d) {
-  const l = light(d), w = d.online ? d.state.water || 0 : 0, col = LIGHT[l.c];
+function puck(d, inner) {
+  const l = light(d), col = LIGHT[l.c], w = d.kind === "combo" && d.online ? d.state.water || 0 : 0;
   const pool = w ? `<ellipse cx="80" cy="96" rx="${22 + w * 14}" ry="${4 + w * 2}" fill="#2369BA" opacity="${.14 + w * .08}"/>` : "";
   return `<svg viewBox="0 0 160 110" aria-hidden="true">${pool}
     <ellipse cx="80" cy="92" rx="44" ry="7" fill="#11202B" opacity=".08"/>
-    <path d="M38 62 v14 a42 14 0 0 0 84 0 v-14" fill="#E9EDF2"/>
+    <path d="M38 62 v14 a42 14 0 0 0 84 0 v-14" fill="${d.kind === "pulse" ? "#DDE2E8" : "#E9EDF2"}"/>
+    ${d.kind === "pulse" ? '<path d="M44 78 a36 10 0 0 0 72 0" fill="none" stroke="#9AA5B1" stroke-width="3"/>' : ""}
     <ellipse cx="80" cy="62" rx="42" ry="14" fill="#fff" stroke="#D5DBE2"/>
     ${l.c !== "off" ? `<ellipse cx="80" cy="62" rx="36" ry="12" fill="none" stroke="${col}" stroke-width="9" opacity=".16" class="${l.anim}"/>` : ""}
     <ellipse cx="80" cy="62" rx="33" ry="10.5" fill="none" stroke="${col}" stroke-width="3" class="${l.anim}"/>
-    <path d="M80 52 c-4 6 -6 8.5 -6 11 a6 6 0 0 0 12 0 c0 -2.5 -2 -5 -6 -11z" fill="#11202B" opacity=".85"/>
-    ${l.sound ? sound(126, 48) : ""}
-    ${d.state.motion ? '<path d="M28 40 q-8 8 0 16 M22 34 q-14 14 0 28" fill="none" stroke="#2369BA" stroke-width="2.5" stroke-linecap="round"/>' : ""}</svg>`;
+    ${inner}${l.sound ? sound(126, 48) : ""}</svg>`;
 }
+const drawCombo = d => puck(d, `<path d="M80 52 c-4 6 -6 8.5 -6 11 a6 6 0 0 0 12 0 c0 -2.5 -2 -5 -6 -11z" fill="#11202B" opacity=".85"/>${d.state.motion ? '<path d="M28 40 q-8 8 0 16 M22 34 q-14 14 0 28" fill="none" stroke="#2369BA" stroke-width="2.5" stroke-linecap="round"/>' : ""}`);
+const drawPulse = d => { const s = d.state, amp = !d.online || !s.running ? 0 : s.pattern === "fault" ? 7 : s.pattern === "changed" ? 5 : 3;
+  return puck(d, `<path d="M64 62 l5 0 l3 ${-amp} l4 ${amp * 2} l4 ${-amp * 2} l4 ${amp * 2} l3 ${-amp} l5 0" fill="none" stroke="#11202B" stroke-width="2" stroke-linejoin="round" opacity=".85"/>`); };
 function drawExt(d) {
-  const ports = d.state.ports || [];
-  const jack = (p, i) => { const x = 40 + i * 27, wet = p.type === "cable" && p.water >= 1, col = p.type === "empty" ? "#fff" : wet ? "#D24A33" : p.type === "probe" ? "#B08D57" : "#2369BA";
+  const l = light(d), ports = d.state.ports || [];
+  const jack = (p, i) => { const x = 40 + i * 27, wet = p.type === "cable" && p.water >= 1, col = p.type === "empty" ? "#fff" : wet ? "#D24A33" : p.type === "probe" ? "#B08D57" : p.type === "air" ? "#2F9A6A" : "#2369BA";
     return `<circle cx="${x}" cy="72" r="7" fill="${col}" stroke="#AEB8C3"/>${p.type !== "empty" ? `<path d="M${x} 79 q0 18 ${i % 2 ? 10 : -10} 24" fill="none" stroke="#687480" stroke-width="2.5"/>` : ""}`; };
   return `<svg viewBox="0 0 160 110" aria-hidden="true"><rect x="26" y="40" width="108" height="46" rx="12" fill="#E9EDF2" transform="translate(0 5)" opacity=".7"/>
     <rect x="26" y="36" width="108" height="46" rx="12" fill="#fff" stroke="#D5DBE2"/>
-    <circle cx="122" cy="48" r="4" fill="${LIGHT[light(d).c]}" class="${light(d).anim}"/>${light(d).sound ? sound(140, 58) : ""}${ports.map(jack).join("")}</svg>`;
+    <circle cx="122" cy="48" r="4" fill="${LIGHT[l.c]}" class="${l.anim}"/>${l.sound ? sound(140, 58) : ""}${ports.map(jack).join("")}</svg>`;
 }
 function drawCU(d) {
-  const s = d.state, vcol = v => ({ open: "#2369BA", closed: "#D24A33", moving: "#E2A11B", fault: "#D24A33" }[v.state]);
+  const s = d.state, l = light(d), vcol = v => ({ open: "#2369BA", closed: "#D24A33", moving: "#E2A11B", fault: "#D24A33" }[v.state]);
   const valve = (v, i) => { const x = 46 + i * 68; return `<line x1="${x}" y1="66" x2="${x}" y2="86" stroke="#AEB8C3" stroke-width="3"/>
     <rect x="${x - 18}" y="86" width="36" height="14" rx="7" fill="#fff" stroke="#D5DBE2"/>
     <line x1="${x - 9}" y1="93" x2="${x + 9}" y2="93" stroke="${vcol(v)}" stroke-width="3.5" stroke-linecap="round" ${v.state === "closed" || v.state === "fault" ? "" : `transform="rotate(${v.state === "moving" ? 45 : 90} ${x} 93)"`} ${v.state === "moving" ? 'class="pulse"' : ""}/>`; };
   return `<svg viewBox="0 0 160 110" aria-hidden="true">${s.valves.map(valve).join("")}
     <rect x="24" y="12" width="112" height="56" rx="14" fill="#fff" stroke="#D5DBE2"/>
-    <circle cx="80" cy="40" r="13" fill="none" stroke="${LIGHT[light(d).c]}" stroke-width="3" class="${light(d).anim}"/>${light(d).sound ? sound(142, 40) : ""}
+    <circle cx="80" cy="40" r="13" fill="none" stroke="${LIGHT[l.c]}" stroke-width="3" class="${l.anim}"/>${l.sound ? sound(142, 40) : ""}
     <text x="36" y="30" font-size="9" font-family="Inter" fill="${s.wifi && d.online ? "#2369BA" : "#AEB8C3"}">Wi-Fi</text>
     <text x="104" y="30" font-size="9" font-family="Inter" fill="${s.power === "mains" ? "#2F9A6A" : "#E2A11B"}">${s.power === "mains" ? "24 V" : "BATT"}</text></svg>`;
 }
+function drawProbe(d) {
+  const s = d.state, l = light(d), frz = s.type === "freezer";
+  return `<svg viewBox="0 0 160 110" aria-hidden="true">
+    <rect x="40" y="10" width="80" height="92" rx="10" fill="${frz ? "#EEF4FB" : "#F3F7F4"}" stroke="#D5DBE2"/>
+    <rect x="${s.door ? 104 : 46}" y="16" width="${s.door ? 30 : 68}" height="80" rx="6" fill="#fff" stroke="#C9D1DA" ${s.door ? 'transform="skewY(-8)"' : ""}/>
+    ${s.defrost ? '<path d="M66 40 l28 28 M94 40 l-28 28 M80 34 v40" stroke="#9CC0E6" stroke-width="2"/>' : ""}
+    <circle cx="80" cy="54" r="15" fill="#fff" stroke="${LIGHT[l.c]}" stroke-width="3" class="${l.anim}"/>
+    <text x="80" y="58" font-size="11" font-family="Inter" font-weight="700" text-anchor="middle" fill="#11202B">${Math.round(s.temp)}°</text></svg>`;
+}
+function drawScout(d) {
+  const s = d.state, l = light(d), moving = s.status === "patrolling";
+  return `<svg viewBox="0 0 160 110" aria-hidden="true">
+    <ellipse cx="80" cy="98" rx="38" ry="6" fill="#11202B" opacity=".08"/>
+    <g ${moving ? 'class="lt-blink"' : ""}><rect x="50" y="52" width="60" height="42" rx="20" fill="#fff" stroke="#D5DBE2"/>
+    <rect x="50" y="80" width="60" height="14" rx="7" fill="#1E2B45"/>
+    <line x1="80" y1="52" x2="80" y2="24" stroke="#AEB8C3" stroke-width="3"/>
+    <rect x="68" y="14" width="24" height="14" rx="7" fill="#1E2B45"/><circle cx="80" cy="21" r="3.5" fill="${LIGHT[l.c]}"/>
+    <path d="M58 66 h44" stroke="${LIGHT[l.c]}" stroke-width="3" stroke-linecap="round" class="${l.anim}"/></g>
+    ${moving ? '<path d="M24 98 h18 M118 98 h18" stroke="#2369BA" stroke-width="2" stroke-dasharray="3 4"/>' : ""}</svg>`;
+}
+const DRAW = { combo: drawCombo, extension: drawExt, control_unit: drawCU, pulse: drawPulse, temp_probe: drawProbe, scout: drawScout };
 
 /* ---------- Render ---------- */
-function renderAll() { if (S.home) renderHome(); renderCounts(); renderMoments(); renderDevices(); renderInspector(); renderLog(); renderLinks(); }
+function renderAll() { renderHome(); renderCounts(); renderMoments(); renderBuilding(); renderDevices(); renderInspector(); renderLog(); renderLinks(); }
+function renderHome() {
+  const s = S.site;
+  $("#siteTitle").textContent = s ? `Test ${SITE[s.kind]?.label.toLowerCase() || "site"}` : "Test site";
+  if (!s) return;
+  const h = cur(), awayOk = h.kind !== "mdu" && h.kind !== "store";
+  $("#homeBox").innerHTML = `<div class="code"><b>${esc(s.code)}</b><span class="tiny">${S.devices.length} devices${S.homes.length > 1 ? ` · ${S.homes.length - 1} units` : ""}</span></div>
+    <p class="tiny" style="margin:0 0 10px">Anyone with this code sees the same ${SITE[s.kind]?.label.toLowerCase()}. Use it in the links below.</p>
+    ${awayOk ? `<label class="sw"><span>Away mode${h.kind === "unit" ? " · " + esc(h.unit) : ""}</span><input type="checkbox" id="away" ${h.away ? "checked" : ""}></label>` : ""}
+    <div class="two" style="margin-top:12px"><button class="pill ghost sm" id="switchHome">Switch site</button><button class="pill ghost sm" id="resetAll">Reset all</button></div>`;
+  if (awayOk) $("#away").onchange = async e => { const on = e.target.checked; await db.from("homes").update({ away: on }).eq("id", h.id); h.away = on;
+    await log(null, "away", "info", on ? "Away mode on." : "Away mode off."); renderDevices(); firmware(); };
+  $("#switchHome").onclick = () => siteForm();
+  $("#resetAll").onclick = resetAll;
+}
 function renderCounts() {
-  const on = !!S.home;
-  $("#counts").innerHTML = Object.entries(KINDS).map(([k, v]) => `<div class="stepper"><div><div class="t">${v.plural}</div><div class="s">${v.sub}</div></div>
-    <div class="num"><button data-k="${k}" data-d="-1" aria-label="Remove one ${v.label}" ${on ? "" : "disabled"}>−</button><output>${byKind(k).length}</output><button data-k="${k}" data-d="1" aria-label="Add one ${v.label}" ${on ? "" : "disabled"}>+</button></div></div>`).join("");
+  if (!S.site) { $("#counts").innerHTML = `<p class="tiny">Open or create a site first.</p>`; return; }
+  $("#countsTitle").innerHTML = `Devices · ${esc(homeLabel(cur()))} <span class="end">add or remove</span>`;
+  $("#counts").innerHTML = kindsHere().map(k => { const v = KINDS[k]; return `<div class="stepper"><div><div class="t">${v.plural}</div><div class="s">${v.sub}</div></div>
+    <div class="num"><button data-k="${k}" data-d="-1" aria-label="Remove one ${v.label}">−</button><output>${byKind(k).length}</output><button data-k="${k}" data-d="1" aria-label="Add one ${v.label}">+</button></div></div>`; }).join("");
   $("#counts").querySelectorAll("button").forEach(b => b.onclick = () => { const k = b.dataset.k, n = Math.max(0, Math.min(KINDS[k].max, byKind(k).length + +b.dataset.d)); setCount(k, n); });
 }
+function renderBuilding() {
+  const el = $("#bld");
+  if (!S.site || S.site.kind !== "mdu") { el.innerHTML = ""; el.className = ""; return; }
+  const us = units(), per = Math.max(1, ...us.map(u => LETTERS.indexOf(u.unit.slice(-1)) + 1));
+  const floors = [...new Set(us.map(u => u.floor))].sort((a, b) => b - a);
+  const tile = h => { const l = worst(h.id); return `<button data-h="${h.id}" aria-pressed="${S.cur === h.id}" aria-label="Unit ${esc(h.unit)}"><i class="${l.anim || ""}" style="background:${LIGHT[l.c]}"></i>${esc(h.unit)}</button>`; };
+  el.className = "bld";
+  el.innerHTML = `<div class="floors" style="--n:${per}">${floors.map(f => `<div class="fl"><b>${f}</b>${us.filter(u => u.floor === f).map(tile).join("")}</div>`).join("")}</div>
+    <button class="tech" data-h="${S.site.id}" aria-pressed="${S.cur === S.site.id}"><i style="background:${LIGHT[worst(S.site.id).c]}"></i>Technical room · riser, pumps, building valve</button>`;
+  el.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { S.cur = b.dataset.h; S.sel = null; renderAll(); });
+}
 function renderDevices() {
-  if (!S.home) { $("#devs").innerHTML = `<div class="empty">Open a test home or create a new one to start.</div>`; return; }
-  if (!S.devices.length) { $("#devs").innerHTML = `<div class="empty">No devices yet. Use + on the left to pair some.</div>`; return; }
-  const draw = { combo: drawCombo, extension: drawExt, control_unit: drawCU };
-  $("#devs").innerHTML = ["control_unit", "combo", "extension"].filter(k => byKind(k).length).map(k => `<div class="kindh">${KINDS[k].plural} · ${byKind(k).length}</div><div class="grid">` +
-    byKind(k).map(d => { const [c, t] = status(d); return `<button class="dev ${d.online ? "" : "off"}" data-id="${d.id}" aria-pressed="${S.sel === d.id}">${draw[k](d)}
+  if (!S.site) { $("#mainTitle").textContent = "Devices"; $("#mainKind").textContent = ""; $("#devs").innerHTML = `<div class="empty">Open a test site or create a new home, MDU or store to start.</div>`; return; }
+  const h = cur();
+  $("#mainTitle").textContent = S.site.kind === "mdu" ? `${S.site.name} · ${homeLabel(h)}` : S.site.name;
+  $("#mainKind").textContent = SITE[S.site.kind]?.label || "";
+  const here = inHome();
+  if (!here.length) { $("#devs").innerHTML = `<div class="empty">No devices here yet. Use + on the left to pair some.</div>`; return; }
+  const order = ["control_unit", "combo", "extension", "pulse", "temp_probe", "scout"];
+  $("#devs").innerHTML = order.filter(k => byKind(k).length).map(k => `<div class="kindh">${KINDS[k].plural} · ${byKind(k).length}</div><div class="grid">` +
+    byKind(k).map(d => { const [c, t] = status(d); return `<button class="dev ${d.online ? "" : "off"}" data-id="${d.id}" aria-pressed="${S.sel === d.id}">${DRAW[k](d)}
       <span class="n">${esc(d.name)}</span><span class="r">${esc(d.room)} · ${esc(d.zone)}</span><span class="st"><span class="dot ${c}"></span>${esc(t)}</span>${lightRow(d)}</button>`; }).join("") + `</div>`).join("");
   $("#devs").querySelectorAll(".dev").forEach(b => b.onclick = () => { S.sel = b.dataset.id; $("#insp").classList.add("show"); renderDevices(); renderInspector(); });
 }
 
-const seg = (vals, cur, cls = "") => `<div class="seg ${cls}">${vals.map(([v, t]) => `<button data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join("")}</div>`;
+const seg = (vals, cur, cls = "", attr = "") => `<div class="seg ${cls}" ${attr}>${vals.map(([v, t]) => `<button data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join("")}</div>`;
 const rng = (id, min, max, step, val, out) => `<div class="rng"><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output id="${id}O">${out}</output></div>`;
 const sw = (id, t, on) => `<label class="sw"><span>${t}</span><input type="checkbox" id="${id}" ${on ? "checked" : ""}></label>`;
+const pauseRow = d => paused(d) ? `<p class="tiny" style="margin:10px 0 0">Paused until ${new Date(d.state.pausedUntil).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}. Standing water still closes the valve. <button class="linkbtn" id="unpause" style="border:0;background:none;color:var(--blue);padding:0;font:inherit;text-decoration:underline">End pause</button></p>` : "<p class=\"tiny\" style=\"margin:10px 0 0\">After a shutoff, this opens the water again and pauses the sensor for 30 minutes.</p>";
 const tOut = c => `${(+c).toFixed(1)} °C · ${F(c)} °F`;
 
 function renderInspector() {
   const el = $("#insp"), d = S.sel && dev(S.sel);
   if (!d) { el.innerHTML = `<p class="insp-empty">Pick a device to change its state.</p>`; el.classList.remove("show"); return; }
-  if (el.contains(document.activeElement) && document.activeElement.type === "text") return; // don't interrupt typing
+  if (el.contains(document.activeElement) && ["text", "range"].includes(document.activeElement.type)) return; // don't interrupt typing or dragging
   const head = `<div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="tiny">${KINDS[d.kind].label}</span><button class="pill ghost sm closex" id="cx">Close</button></div>
     <h2 style="font-size:22px">${esc(d.name)}</h2><p class="tiny" style="margin:2px 0 8px">${esc(d.room)} · ${esc(d.zone)}</p>${lightRow(d)}`;
   const common = `<section><div class="sh">Device</div>${sw("online", "Online (checking in)", d.online)}
-    <label class="f">Signal</label>${seg([[0, "None"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]], d.signal)}
+    <label class="f">Signal</label>${seg([[0, "None"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]], d.signal, "", 'data-sig="1"')}
     ${d.battery != null ? `<label class="f">Battery</label>${rng("batt", 0, 100, 1, d.battery, d.battery + " %")}` : ""}
     <label class="f" for="nm">Name</label><input type="text" id="nm" value="${esc(d.name)}" maxlength="60">
     <label class="f" for="rm">Room</label><input type="text" id="rm" value="${esc(d.room)}" maxlength="60">
     <label class="f" for="zn">Zone rules</label><select id="zn">${ZONES.map(z => `<option ${z === d.zone ? "selected" : ""}>${z}</option>`).join("")}</select>
-    <button class="pill ghost sm" id="del" style="margin-top:16px;width:100%">Remove this device</button></section>`;
+    <button class="pill ghost sm" id="pair" style="margin-top:16px;width:100%">Pair again (white sweep)</button>
+    <button class="pill ghost sm" id="del" style="margin-top:8px;width:100%">Remove this device</button></section>`;
+  const s = d.state;
   let body = "";
-  if (d.kind === "combo") {
-    const s = d.state;
-    body = `<section style="margin-top:22px"><div class="sh">Water</div>${seg(LEVEL.map((t, i) => [i, t]), s.water, "water")}
+  if (d.kind === "combo") body = `<div class="sh">Water</div>${seg(LEVEL.map((t, i) => [i, t]), s.water, "water")}
       <label class="f">Temperature</label>${rng("temp", -10, 45, .5, s.temp, tOut(s.temp))}
       <label class="f">Humidity</label>${rng("rh", 0, 100, 1, s.rh, s.rh + " %")}
       ${sw("motion", "Motion", s.motion)}${sw("tamper", "Lifted off the floor", s.tamper)}
-      <div class="two" style="margin-top:14px"><button class="pill ghost sm" id="tap">Tap the drop</button><button class="pill ghost sm" id="flip">Flip to reset</button></div></section>`;
-  } else if (d.kind === "extension") {
-    body = `<section style="margin-top:22px"><div class="sh">Jack ports</div>` + d.state.ports.map((p, i) => `<div class="port"><div class="h">Port ${i + 1}
-      <select data-pt="${i}" style="height:36px;margin-left:auto;width:auto;font-size:14px"><option value="cable" ${p.type === "cable" ? "selected" : ""}>Water cable</option><option value="probe" ${p.type === "probe" ? "selected" : ""}>Pipe probe</option><option value="empty" ${p.type === "empty" ? "selected" : ""}>Empty</option></select></div>
-      ${p.type === "cable" ? seg([[0, "Dry"], [1, "Water"]], (p.water || 0) >= 1 ? 1 : 0).replace('class="seg ', `data-pw="${i}" class="seg `) : ""}
-      ${p.type === "probe" ? rng("pt" + i, -10, 40, .5, p.temp ?? 14, tOut(p.temp ?? 14)) : ""}</div>`).join("") + `</section>`;
-  } else {
-    const s = d.state;
-    body = `<section style="margin-top:22px"><div class="sh">Valve outputs</div>` + s.valves.map((v, i) => `<div class="valve"><div><div class="v">${esc(v.label)}</div><div class="s">${v.count} valve${v.count > 1 ? "s" : ""} · ${v.state}</div></div>
-      <div class="row"><button class="pill sm ${v.state === "open" ? "red" : "blue"}" data-vt="${i}">${v.state === "open" ? "Close" : "Open"}</button><button class="pill ghost sm" data-vf="${i}" aria-label="Toggle fault">${v.state === "fault" ? "Clear fault" : "Fault"}</button></div></div>`).join("") + `
-      <label class="f">Power</label>${seg([["mains", "24 V mains"], ["battery", "Battery backup"]], s.power)}
+      <div class="two" style="margin-top:14px"><button class="pill ghost sm" id="tap">Tap the drop 3×</button><button class="pill ghost sm" id="flip">Flip to reset</button></div>
+      ${pauseRow(d)}`;
+  else if (d.kind === "extension") body = `<div class="sh">Jack ports</div><button class="pill ghost sm" id="press2" style="width:100%;margin-bottom:6px">Press the button 2×</button>${pauseRow(d)}` + s.ports.map((p, i) => `<div class="port"><div class="h">Port ${i + 1}
+      <select data-pt="${i}" style="height:36px;margin-left:auto;width:auto;font-size:14px"><option value="cable" ${p.type === "cable" ? "selected" : ""}>Water cable</option><option value="probe" ${p.type === "probe" ? "selected" : ""}>Pipe probe</option><option value="air" ${p.type === "air" ? "selected" : ""}>Room temperature</option><option value="empty" ${p.type === "empty" ? "selected" : ""}>Empty</option></select></div>
+      ${p.type === "cable" ? seg([[0, "Dry"], [1, "Water"]], (p.water || 0) >= 1 ? 1 : 0, "", `data-pw="${i}"`) : ""}
+      ${p.type === "probe" || p.type === "air" ? rng("pt" + i, -10, 70, .5, p.temp ?? 14, tOut(p.temp ?? 14)) : ""}</div>`).join("");
+  else if (d.kind === "pulse") body = `<div class="sh">Pulse · ${esc(s.machine)}</div>
+      <label class="f" for="mc">Machine</label><input type="text" id="mc" value="${esc(s.machine)}" maxlength="40">
+      <label class="f">Sound and vibration</label>${seg([["normal", "Normal"], ["changed", "Changed"], ["fault", "Fault"]], s.pattern, "", 'data-pat="1"')}
+      <label class="f">Health score</label>${rng("hl", 0, 100, 1, s.health, s.health)}
+      <label class="f">Sound level</label>${rng("db", 20, 100, 1, s.db, s.db + " dB")}
+      <label class="f">Vibration</label>${rng("vb", 0, 20, .1, s.vib, s.vib + " mm/s")}
+      <label class="f">Profile</label>${seg([["eco", "Eco · 5 min"], ["standard", "Standard · 60 s"], ["dense", "Dense · 10 s"]], s.profile, "", 'data-prof="1"')}
+      ${sw("run", "Machine running", s.running)}${sw("rule", "Close the valve on fault (owner rule)", s.rule)}
+      <p class="tiny" style="margin-top:8px">Pulse never closes a valve by itself. Only with a rule the owner has set.</p>`;
+  else if (d.kind === "temp_probe") body = `<div class="sh">${s.type === "freezer" ? "Freezer" : "Fridge"} · limit ${s.limit} °C</div>
+      ${seg([["freezer", "Freezer"], ["fridge", "Fridge"]], s.type, "", 'data-typ="1"')}
+      <label class="f">Air temperature</label>${rng("ct", -30, 15, .1, s.temp, tOut(s.temp))}
+      <label class="f">Limit</label>${rng("lim", -25, 10, 1, s.limit, s.limit + " °C")}
+      ${sw("door", "Door open", s.door)}${sw("defr", "Defrost cycle", s.defrost)}`;
+  else if (d.kind === "scout") { const fs = s.findings || [];
+    body = `<div class="sh">Scout · ${esc(s.status)}</div>
+      <div class="two"><button class="pill blue sm" id="patrol" ${s.status === "patrolling" ? "disabled" : ""}>Start a round</button><button class="pill ghost sm" id="dock">Back to dock</button></div>
+      <label class="f" for="addf">Add a finding</label><div class="row"><select id="addf" style="flex:1">${Object.entries(FIND).map(([k, f]) => `<option value="${k}">${esc(f.title)}</option>`).join("")}</select><button class="pill sm" id="addfb">Add</button></div>
+      <ul class="finds">${fs.map((f, i) => `<li class="${f.done ? "done" : ""}"><span class="dot ${f.tone === "alarm" ? "err" : f.tone === "ask" ? "warn" : ""}"></span><span>${esc(f.time)} · ${esc(f.title)}<br><span class="tiny">${esc(f.where)}</span></span><button class="pill ghost sm" data-fd="${i}">${f.done ? "Undo" : "Done"}</button></li>`).join("") || `<li><span></span><span class="tiny">No findings yet. Start a round.</span><span></span></li>`}</ul>
+      ${fs.length ? `<button class="pill ghost sm" id="clearf" style="margin-top:10px;width:100%">Clear findings</button>` : ""}`; }
+  else body = `<div class="sh">Valve outputs</div>` + s.valves.map((v, i) => `<div class="valve"><div><div class="v">${esc(v.label)}</div><div class="s">${v.count} valve${v.count > 1 ? "s" : ""} · ${v.state}</div></div>
+      <div class="row"><button class="pill sm ${v.state === "open" ? "red" : "blue"}" data-vt="${i}">${v.state === "open" ? "Close" : "Open"}</button><button class="pill ghost sm" data-vf="${i}">${v.state === "fault" ? "Clear fault" : "Fault"}</button></div></div>`).join("") + `
+      <label class="f">Power</label>${seg([["mains", "24 V mains"], ["battery", "Battery backup"]], s.power, "", 'data-pow="1"')}
       ${s.power === "battery" ? `<label class="f">Backup left</label>${rng("bk", 0, 100, 1, s.backup, s.backup + " %")}` : ""}
-      ${sw("wifi", "Wi-Fi / internet", s.wifi)}${sw("auto", "Automatic shutoff", s.auto)}${sw("siren", "Siren and red light", s.siren)}</section>`;
-  }
-  el.innerHTML = head + body + `<div style="margin-top:22px"></div>` + common;
+      ${sw("wifi", "Wi-Fi / internet", s.wifi)}${sw("auto", "Automatic shutoff", s.auto)}${sw("siren", "Siren and red light", s.siren)}`;
+  el.innerHTML = head + `<section style="margin-top:22px">${body}</section><div style="margin-top:22px"></div>` + common;
   bindInspector(d);
 }
 function bindInspector(d) {
   const on = (sel, ev, fn) => { const n = $(sel); if (n) n[ev] = fn; };
-  on("#cx", "onclick", () => { $("#insp").classList.remove("show"); });
+  const s = () => d.state;
+  on("#cx", "onclick", () => $("#insp").classList.remove("show"));
   on("#online", "onchange", e => patch(d, { online: e.target.checked }, { kind: "online", tone: e.target.checked ? "ok" : "ask", msg: `${d.name} ${e.target.checked ? "checking in again" : "stopped checking in"}.` }));
   document.querySelectorAll("#insp .seg").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => segClick(d, g, b.dataset.v)));
   const live = (id, fmt, commit) => { const n = $("#" + id); if (!n) return; n.oninput = () => { $("#" + id + "O").textContent = fmt(+n.value); }; n.onchange = () => commit(+n.value); };
@@ -546,34 +741,58 @@ function bindInspector(d) {
   live("temp", tOut, v => patchState(d, { temp: v }, { kind: "temp", tone: v <= 4 ? "ask" : "info", msg: `${d.name}: ${v} °C / ${F(v)} °F.` }));
   live("rh", v => v + " %", v => patchState(d, { rh: v }, { kind: "humidity", tone: v >= 65 ? "ask" : "info", msg: `${d.name}: humidity ${v} %.` }));
   live("bk", v => v + " %", v => patchState(d, { backup: v }));
-  for (let i = 0; i < 4; i++) live("pt" + i, tOut, v => { const ports = d.state.ports.map((p, j) => j === i ? { ...p, temp: v } : p);
-    patchState(d, { ports }, { kind: "pipe_temp", tone: v <= 4 ? "ask" : "info", msg: `${d.name} port ${i + 1} (${d.state.ports[i].label || "probe"}): ${v} °C.` }); });
+  live("hl", v => v, v => patchState(d, { health: v }, { kind: "health", tone: v < 75 ? "ask" : "info", msg: `${s().machine}: health ${v}.` }));
+  live("db", v => v + " dB", v => patchState(d, { db: v }));
+  live("vb", v => v + " mm/s", v => patchState(d, { vib: v }));
+  live("ct", tOut, v => patchState(d, { temp: v }, { kind: "cold", tone: v > s().limit ? "ask" : "info", msg: `${d.name}: ${v.toFixed(1)} °C (limit ${s().limit} °C).` }));
+  live("lim", v => v + " °C", v => patchState(d, { limit: v }));
+  for (let i = 0; i < 4; i++) live("pt" + i, tOut, v => { const ports = s().ports.map((p, j) => j === i ? { ...p, temp: v } : p);
+    patchState(d, { ports }, { kind: "pipe_temp", tone: v <= 4 ? "ask" : "info", msg: `${d.name} port ${i + 1} (${s().ports[i].label || "probe"}): ${v} °C.` }); });
   on("#motion", "onchange", e => patchState(d, { motion: e.target.checked }, e.target.checked ? { kind: "motion", msg: `Motion at ${d.name}.` } : null));
   on("#tamper", "onchange", e => patchState(d, { tamper: e.target.checked }, { kind: "tamper", tone: e.target.checked ? "ask" : "ok", msg: e.target.checked ? `${d.name} was lifted off the floor.` : `${d.name} is back in place.` }));
-  on("#tap", "onclick", () => log(d.id, "button", "info", `Someone tapped the drop on ${d.name}.`));
+  on("#tap", "onclick", () => tapReopen(d, "Three taps on"));
+  on("#press2", "onclick", () => tapReopen(d, "Two presses on"));
+  on("#unpause", "onclick", () => patchState(d, { pausedUntil: 0 }, { kind: "pause", msg: `${d.name}: pause ended.` }));
   on("#flip", "onclick", () => patchState(d, { water: 0, tamper: false }, { kind: "reset", tone: "restored", msg: `${d.name} flipped and reset. Dry.` }));
   on("#wifi", "onchange", e => patchState(d, { wifi: e.target.checked }, { kind: "wifi", tone: e.target.checked ? "restored" : "info", msg: e.target.checked ? "Internet is back." : "Internet down. Control Unit keeps protecting locally." }));
   on("#auto", "onchange", e => patchState(d, { auto: e.target.checked }, { kind: "auto", msg: `Automatic shutoff ${e.target.checked ? "on" : "off"}.` }));
   on("#siren", "onchange", e => patchState(d, { siren: e.target.checked }, { kind: "siren", tone: e.target.checked ? "alarm" : "info", msg: `Siren ${e.target.checked ? "on" : "off"}.` }));
+  on("#run", "onchange", e => patchState(d, { running: e.target.checked }, { kind: "running", msg: `${s().machine} ${e.target.checked ? "started" : "stopped"}.` }));
+  on("#rule", "onchange", e => patchState(d, { rule: e.target.checked }, { kind: "rule", msg: `Rule ${e.target.checked ? "on" : "off"}: close the valve if ${s().machine.toLowerCase()} fails.` }));
+  on("#mc", "onchange", e => { const v = e.target.value.trim().slice(0, 40); if (v) patchState(d, { machine: v }); });
+  on("#door", "onchange", e => patchState(d, { door: e.target.checked }, { kind: "door", tone: e.target.checked ? "ask" : "ok", msg: `${d.name}: door ${e.target.checked ? "open" : "closed"}.` }));
+  on("#defr", "onchange", e => patchState(d, { defrost: e.target.checked }, { kind: "defrost", msg: `${d.name}: defrost ${e.target.checked ? "started" : "done"}.` }));
+  on("#patrol", "onclick", () => patrol(d));
+  on("#dock", "onclick", () => patchState(d, { status: "docked" }, { kind: "scout", msg: "Scout is back at the dock and charging." }));
+  on("#addfb", "onclick", () => addFinding(d, $("#addf").value));
+  on("#clearf", "onclick", () => patchState(d, { findings: [] }, { kind: "scout", msg: "Scout findings cleared." }));
+  document.querySelectorAll("#insp [data-fd]").forEach(b => b.onclick = () => { const i = +b.dataset.fd, f = s().findings[i];
+    patchState(d, { findings: s().findings.map((x, j) => j === i ? { ...x, done: !x.done } : x) }, { kind: "finding", tone: f.done ? "ask" : "ok", msg: `${f.title}: ${f.done ? "reopened" : "done"}.` }); });
   document.querySelectorAll("#insp [data-vt]").forEach(b => b.onclick = () => valveToggle(d, +b.dataset.vt));
-  document.querySelectorAll("#insp [data-vf]").forEach(b => b.onclick = () => { const i = +b.dataset.vf, f = d.state.valves[i].state !== "fault";
-    patchState(d, { valves: d.state.valves.map((v, j) => j === i ? { ...v, state: f ? "fault" : "open" } : v) }, { kind: "valve_fault", tone: f ? "alarm" : "restored", msg: `${d.state.valves[i].label}: ${f ? "valve did not reach its position" : "fault cleared"}.` }); });
-  document.querySelectorAll("#insp [data-pt]").forEach(s => s.onchange = () => { const i = +s.dataset.pt;
-    const ports = d.state.ports.map((p, j) => j === i ? { type: s.value, label: s.value === "empty" ? "" : p.label || (s.value === "probe" ? "Pipe" : "Cable"), water: 0, temp: 14.5 } : p);
-    patchState(d, { ports }, { kind: "port", msg: `${d.name} port ${i + 1}: ${s.selectedOptions[0].textContent}.` }); });
+  document.querySelectorAll("#insp [data-vf]").forEach(b => b.onclick = () => { const i = +b.dataset.vf, f = s().valves[i].state !== "fault";
+    patchState(d, { valves: s().valves.map((v, j) => j === i ? { ...v, state: f ? "fault" : "open" } : v) }, { kind: "valve_fault", tone: f ? "alarm" : "restored", msg: `${s().valves[i].label}: ${f ? "valve did not reach its position" : "fault cleared"}.` }); });
+  document.querySelectorAll("#insp [data-pt]").forEach(x => x.onchange = () => { const i = +x.dataset.pt;
+    const ports = s().ports.map((p, j) => j === i ? { type: x.value, label: x.value === "empty" ? "" : x.value === p.type ? p.label : { probe: "Pipe", air: "Room", cable: "Cable" }[x.value], water: 0, temp: x.value === "air" ? 21 : 14.5 } : p);
+    patchState(d, { ports }, { kind: "port", msg: `${d.name} port ${i + 1}: ${x.selectedOptions[0].textContent}.` }); });
   const txt = (id, key) => on("#" + id, "onchange", e => { const v = e.target.value.trim().slice(0, 60); if (v) patch(d, { [key]: v }); });
   txt("nm", "name"); txt("rm", "room");
   on("#zn", "onchange", e => patch(d, { zone: e.target.value }, { kind: "zone", msg: `${d.name} now follows ${e.target.value} rules.` }));
+  on("#pair", "onclick", () => { patchState(d, { setupUntil: Date.now() + 8000 }, { kind: "pairing", msg: `${d.name} is pairing.` }); setTimeout(() => { renderDevices(); renderInspector(); }, 8500); });
   on("#del", "onclick", async () => { const { error } = await db.from("devices").delete().eq("id", d.id); if (error) return fail(error);
     S.devices = S.devices.filter(x => x !== d); S.sel = null; await log(null, "removed", "info", `${d.name} removed.`); renderAll(); });
 }
 function segClick(d, g, v) {
+  const s = d.state;
   if (g.classList.contains("water")) { const w = +v;
     return patchState(d, { water: w }, { kind: "water", tone: w >= 3 ? "alarm" : w && d.zone !== "Shower zone" ? "ask" : w ? "info" : "restored", msg: `${d.name} (${d.room}): ${LEVEL[w].toLowerCase()}${w >= 3 ? " water" : ""}.` }); }
-  if (g.dataset.pw != null) { const i = +g.dataset.pw, w = +v;
-    const ports = d.state.ports.map((p, j) => j === i ? { ...p, water: w } : p);
+  if (g.dataset.pw != null) { const i = +g.dataset.pw, w = +v, ports = s.ports.map((p, j) => j === i ? { ...p, water: w } : p);
     return patchState(d, { ports }, { kind: "water", tone: w ? "alarm" : "restored", msg: `${d.name} port ${i + 1} (${ports[i].label || "cable"}): ${w ? "water" : "dry"}.` }); }
-  if (v === "mains" || v === "battery") return patchState(d, { power: v }, { kind: "power", tone: v === "mains" ? "restored" : "info", msg: v === "mains" ? "Power is back." : `Power outage. Control Unit on battery (${d.state.backup} %).` });
+  if (g.dataset.pow) return patchState(d, { power: v }, { kind: "power", tone: v === "mains" ? "restored" : "info", msg: v === "mains" ? "Power is back." : `Power outage. Control Unit on battery (${s.backup} %).` });
+  if (g.dataset.pat) { const hp = { normal: Math.max(s.health, 90), changed: Math.min(s.health, 82), fault: Math.min(s.health, 55) }[v];
+    return patchState(d, { pattern: v, health: hp, db: v === "normal" ? 48 : v === "changed" ? 58 : 71, vib: v === "normal" ? 1.2 : v === "changed" ? 3.4 : 8.8 },
+      { kind: "pulse", tone: v === "fault" ? "alarm" : v === "changed" ? "ask" : "restored", msg: v === "normal" ? `${s.machine} sounds normal again.` : v === "changed" ? `${s.machine} sounds different from its normal hum. Health ${hp}.` : `${s.machine}: strong vibration, likely failing. Health ${hp}.` }); }
+  if (g.dataset.prof) return patchState(d, { profile: v }, { kind: "profile", msg: `${s.machine}: ${v} listening profile.` });
+  if (g.dataset.typ) return patchState(d, { type: v, limit: v === "freezer" ? -18 : 5, temp: v === "freezer" ? -19 : 3.5 });
   return patch(d, { signal: +v });
 }
 async function valveToggle(d, i) {
@@ -583,72 +802,150 @@ async function valveToggle(d, i) {
   setTimeout(() => patchStateRaw(d, { valves: d.state.valves.map((x, j) => j === i ? { ...x, state: to } : x), siren: to === "open" ? false : d.state.siren }), 1500);
 }
 
+/* ---------- Tap to reopen and pause (Rev C ch. 4) ----------
+   After a shutoff, three taps on the drop (Combo) or two presses (Extension Box) open the water again and pause
+   that sensor for 30 minutes. Damp and wet are ignored during the pause. Standing water still closes the valve. */
+const PAUSE = 30 * 60 * 1000;
+const paused = d => (d.state.pausedUntil || 0) > Date.now();
+async function tapReopen(d, how) {
+  await patchStateRaw(d, { pausedUntil: Date.now() + PAUSE });
+  const cus = byKind("control_unit", d.home_id).filter(c => c.state.valves.some(v => v.state === "closed"));
+  if (!cus.length) { await log(d.id, "pause", "info", `${how} ${d.name}: paused for 30 minutes.`); renderDevices(); return; }
+  for (const cu of cus) await patchStateRaw(cu, { siren: false, valves: cu.state.valves.map(v => v.state === "closed" ? { ...v, state: "open" } : v) });
+  await log(d.id, "reopen", "restored", `${how} ${d.name}: water opened again, sensor paused for 30 minutes.`);
+  setTimeout(firmware, 500);
+}
+
+/* ---------- Scout ---------- */
+function addFinding(d, key, extra = {}) {
+  const f = { ...FIND[key], ...extra, key, id: key + "-" + Date.now().toString(36), time: hhmm(), done: false };
+  return patchState(d, { findings: [f, ...(d.state.findings || [])].slice(0, 12) }, { kind: "finding", tone: f.tone === "alarm" ? "alarm" : f.tone === "ask" ? "ask" : "info", msg: `Scout: ${f.title}${f.where ? " · " + f.where : ""}.` });
+}
+async function patrol(d) {
+  await patchState(d, { status: "patrolling" }, { kind: "scout", msg: `Scout started round ${(d.state.round || 0) + 1}.` });
+  await wait(4000);
+  const found = [];
+  for (const x of inHome(d.home_id)) {
+    if (!x.online) continue;
+    if (x.kind === "temp_probe" && x.state.door) found.push(["door", { where: `${x.room}, ${x.name}` }]);
+    else if (x.kind === "temp_probe" && x.state.temp > x.state.limit) found.push(["warm", { where: `${x.room}, ${x.name}`, seen: `Air at ${x.state.temp.toFixed(1)} °C. Limit is ${x.state.limit} °C.` }]);
+    if (x.kind === "combo" && x.state.water >= 1) found.push(["puddle", { where: `${x.room}, ${x.name}` }]);
+    if (x.kind === "pulse" && x.state.pattern !== "normal") found.push(["machine", { title: `${x.state.machine} sounds different`, where: x.room }]);
+  }
+  const open = new Set((d.state.findings || []).filter(f => !f.done).map(f => f.title + f.where));
+  for (const [k, e] of found) if (!open.has((e.title || FIND[k].title) + e.where)) await addFinding(d, k, e);
+  if (!found.length) await addFinding(d, ["boxes", "cable", "exit"][(d.state.round || 0) % 3]);
+  await patchState(d, { status: "docked", round: (d.state.round || 0) + 1 }, null);
+  d.battery = Math.max(5, (d.battery ?? 100) - 6); await db.from("devices").update({ battery: d.battery }).eq("id", d.id);
+  await log(d.id, "scout", "ok", "Scout finished the round and is back at the dock.");
+}
+
+/* ---------- Event log ---------- */
 function renderLog() {
   const tone = t => ({ alarm: "err", closed: "err", ask: "warn", ok: "on", restored: "on" }[t] || "");
   const tm = s => new Date(s).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const where = e => { const h = home(e.home_id); return h && h.kind === "unit" ? h.unit : e.source; };
   $("#logCount").textContent = S.events.length ? S.events.length + " latest" : "";
-  $("#log").innerHTML = S.events.slice(0, 60).map(e => `<li><time>${tm(e.created_at)}</time><span class="dot ${tone(e.tone)}"></span><span>${esc(e.message)}</span><span class="src">${esc(e.source)}</span></li>`).join("") ||
+  $("#log").innerHTML = S.events.slice(0, 80).map(e => `<li><time>${tm(e.created_at)}</time><span class="dot ${tone(e.tone)}"></span><span>${esc(e.message)}</span><span class="src">${esc(where(e))}</span></li>`).join("") ||
     `<li><span></span><span></span><span class="muted">Nothing yet. Changes from the emulator and the app show up here.</span></li>`;
 }
 function renderLinks() {
-  const c = S.home?.code;
-  if (!c) { $("#links").innerHTML = `<p class="tiny">Open a home first.</p>`; return; }
-  const q = encodeURIComponent(c), L = [["Homeowner app (beta)", `/beta/?persona=owner&live=${q}`, "Anna"], ["Tenant app", `/beta/?persona=tenant&live=${q}`, "Maya"], ["Guest view", `/beta/?persona=guest&live=${q}`, "Sofia"], ["Property dashboard", `/beta/?persona=manager&live=${q}`, "Portal"]];
-  $("#links").innerHTML = L.map(([t, h, s]) => `<a href="${h}" target="_blank" rel="noopener">${t}<span>${s} ↗</span></a>`).join("");
+  if (!S.site) { $("#links").innerHTML = `<p class="tiny">Open a site first.</p>`; return; }
+  const q = encodeURIComponent, s = S.site, h = cur(), L = [];
+  if (s.kind === "home") L.push(["Homeowner app (beta)", `${APP}?persona=owner&live=${q(s.code)}`, "Anna"], ["Guest view", `${APP}?persona=guest&live=${q(s.code)}`, "Sofia"]);
+  if (s.kind === "mdu") { L.push(["Property dashboard", `${APP}?persona=manager&live=${q(s.code)}`, "Portal"]);
+    if (h.kind === "unit") L.push([`Tenant app · ${h.unit}`, `${APP}?persona=tenant&live=${q(h.code)}`, "Maya"], [`Student app · ${h.unit}`, `${APP}?persona=student&live=${q(h.code)}`, "Jonas"]);
+    else L.push(["Tenant app", "", "pick a unit"]); }
+  if (s.kind === "store") L.push(["Scout portal", `${APP}?persona=store&live=${q(s.code)}`, "Lena"]);
+  $("#links").innerHTML = L.map(([t, href, sub]) => href ? `<a href="${href}" target="_blank" rel="noopener">${t}<span>${sub} ↗</span></a>` : `<a aria-disabled="true">${t}<span>${sub}</span></a>`).join("");
 }
 
-/* ---------- Whole-home moments ---------- */
-const pick = (zone, fallback = true) => byKind("combo").find(d => d.zone === zone) || (fallback ? byKind("combo")[0] : null);
-const MOMENTS = [
-  ["All dry", "g", async () => { await resetAll(); }],
-  ["Shower running", "", async () => { const d = pick("Shower zone"); if (d) await patchState(d, { water: 2, temp: 33, rh: 78 }, { kind: "water", msg: `${d.name}: wet and warm. Someone is showering.` }); }],
-  ["Drip under sink", "a", async () => { const d = pick("Dry zone"); if (d) await patchState(d, { water: 1, temp: 19.5 }, { kind: "water", tone: "ask", msg: `${d.name} (${d.room}): damp, cold water.` }); }],
-  ["Overflow", "r", async () => { const d = pick("Shower zone"); if (d) await patchState(d, { water: 3, temp: 36 }, { kind: "water", tone: "alarm", msg: `${d.name} (${d.room}): standing water, rising.` }); }],
-  ["Freeze risk", "a", async () => { const d = pick("Technical"); if (d) await patchState(d, { temp: 3 }, { kind: "temp", tone: "ask", msg: `${d.name}: 3 °C / 37 °F and dropping.` }); }],
-  ["High humidity", "a", async () => { const d = pick("Climate"); if (d) await patchState(d, { rh: 70 }, { kind: "humidity", tone: "ask", msg: `${d.name}: humidity 70 %.` }); }],
-  ["Low battery", "a", async () => { const d = byKind("combo").at(-1); if (d) await patch(d, { battery: 9 }, { kind: "battery", tone: "ask", msg: `${d.name} battery at 9 %.` }); }],
-  ["Sensor offline", "a", async () => { const d = byKind("combo").at(-1); if (d) await patch(d, { online: false }, { kind: "online", tone: "ask", msg: `${d.name} stopped checking in.` }); }],
-  ["Wi-Fi down", "", async () => { const cu = byKind("control_unit")[0]; if (cu) await patchState(cu, { wifi: false }, { kind: "wifi", msg: "Internet down. Control Unit keeps protecting locally." }); }],
-  ["Power outage", "", async () => { const cu = byKind("control_unit")[0]; if (cu) await patchState(cu, { power: "battery", backup: 82 }, { kind: "power", msg: "Power outage. Control Unit on battery (82 %)." }); }],
-];
+/* ---------- Moments ---------- */
+const anyIn = (k, f, hid) => (hid ? byKind(k, hid) : S.devices.filter(d => d.kind === k)).filter(f || (() => true));
+const pickUnit = (minFloor = 1) => { const us = units().filter(u => u.floor >= minFloor); return us[Math.floor(Math.random() * us.length)]; };
+const goTo = hid => { if (S.cur !== hid) { S.cur = hid; S.sel = null; renderAll(); } };
+const M = {
+  home: [
+    ["All dry", "g", () => resetAll()],
+    ["Shower running", "", async () => { const d = anyIn("combo", x => x.zone === "Shower zone", S.cur)[0]; if (d) await patchState(d, { water: 2, temp: 33, rh: 78 }, { kind: "water", msg: `${d.name}: wet and warm. Someone is showering.` }); }],
+    ["Drip under sink", "a", async () => { const d = anyIn("combo", x => x.zone === "Dry zone", S.cur)[0]; if (d) await patchState(d, { water: 1, temp: 19.5 }, { kind: "water", tone: "ask", msg: `${d.name} (${d.room}): damp, cold water.` }); }],
+    ["Overflow", "r", async () => { const d = anyIn("combo", x => x.zone === "Shower zone", S.cur)[0] || byKind("combo")[0]; if (d) await patchState(d, { water: 3, temp: 36 }, { kind: "water", tone: "alarm", msg: `${d.name} (${d.room}): standing water, rising.` }); }],
+    ["Freeze risk", "a", async () => { const d = anyIn("combo", x => x.zone === "Technical", S.cur)[0] || byKind("combo")[0]; if (d) await patchState(d, { temp: 3 }, { kind: "temp", tone: "ask", msg: `${d.name}: 3 °C / 37 °F and dropping.` }); }],
+    ["High humidity", "a", async () => { const d = anyIn("combo", x => x.zone === "Climate", S.cur)[0] || byKind("combo")[0]; if (d) await patchState(d, { rh: 70 }, { kind: "humidity", tone: "ask", msg: `${d.name}: humidity 70 %.` }); }],
+    ["Water heater sounds wrong", "a", async () => { const d = byKind("pulse")[0]; if (d) await segClick(d, { dataset: { pat: 1 }, classList: { contains: () => false } }, "changed"); }],
+    ["Low battery", "a", async () => { const d = byKind("combo").at(-1); if (d) await patch(d, { battery: 9 }, { kind: "battery", tone: "ask", msg: `${d.name} battery at 9 %.` }); }],
+    ["Sensor offline", "a", async () => { const d = byKind("combo").at(-1); if (d) await patch(d, { online: false }, { kind: "online", tone: "ask", msg: `${d.name} stopped checking in.` }); }],
+    ["Wi-Fi down", "", async () => { const cu = byKind("control_unit")[0]; if (cu) await patchState(cu, { wifi: false }, { kind: "wifi", msg: "Internet down. Control Unit keeps protecting locally." }); }],
+    ["Power outage", "", async () => { const cu = byKind("control_unit")[0]; if (cu) await patchState(cu, { power: "battery", backup: 82 }, { kind: "power", msg: "Power outage. Control Unit on battery (82 %)." }); }],
+  ],
+  mdu: [
+    ["All dry", "g", () => resetAll()],
+    ["Water through ceiling", "r", async () => { const u = pickUnit(2); if (!u) return; goTo(u.id); const d = anyIn("combo", x => x.zone === "Shower zone", u.id)[0] || byKind("combo", u.id)[0]; if (d) await patchState(d, { water: 3, temp: 37 }, { kind: "water", tone: "alarm", msg: `${d.name} (${d.room}): standing water, rising.` }); }],
+    ["Drip in a unit", "a", async () => { const u = pickUnit(1); if (!u) return; goTo(u.id); const d = anyIn("combo", x => x.zone === "Dry zone", u.id)[0] || byKind("combo", u.id)[0]; if (d) await patchState(d, { water: 1, temp: 19 }, { kind: "water", tone: "ask", msg: `${d.name} (${d.room}): damp, cold water.` }); }],
+    ["Riser leak", "r", async () => { goTo(S.site.id); const x = byKind("extension")[0]; if (x) await segClick(x, { dataset: { pw: 0 }, classList: { contains: () => false } }, "1"); }],
+    ["Pump sounds wrong", "a", async () => { goTo(S.site.id); const p = byKind("pulse")[0]; if (p) await segClick(p, { dataset: { pat: 1 }, classList: { contains: () => false } }, "changed"); }],
+    ["Pump failing", "r", async () => { goTo(S.site.id); const p = byKind("pulse")[0]; if (p) await segClick(p, { dataset: { pat: 1 }, classList: { contains: () => false } }, "fault"); }],
+    ["Unit offline", "a", async () => { const u = pickUnit(1); if (!u) return; goTo(u.id); const cu = byKind("control_unit", u.id)[0]; if (cu) await patch(cu, { online: false }, { kind: "online", tone: "ask", msg: `Unit ${u.unit}: Control Unit stopped checking in.` }); }],
+    ["Power outage", "", async () => { for (const cu of S.devices.filter(d => d.kind === "control_unit")) await patchStateRaw(cu, { power: "battery", backup: 80 }); await log(null, "power", "info", "Power outage in the building. All Control Units on battery.", {}, S.site.id); }],
+  ],
+  store: [
+    ["All good", "g", () => resetAll()],
+    ["Freezer door open", "a", async () => { const d = anyIn("temp_probe", x => x.state.type === "freezer")[0]; if (d) await patchState(d, { door: true, temp: -9.2 }, { kind: "door", tone: "ask", msg: `${d.name}: door ajar, air at −9 °C.` }); }],
+    ["Freezer failing", "r", async () => { const d = anyIn("temp_probe", x => x.state.type === "freezer")[1] || anyIn("temp_probe")[0]; if (d) await patchState(d, { temp: d.state.limit + 9, door: false }, { kind: "cold", tone: "alarm", msg: `${d.name}: ${d.state.limit + 9} °C and rising. Compressor not keeping up.` }); }],
+    ["Defrost cycle", "", async () => { const d = anyIn("temp_probe", x => x.state.type === "freezer").at(-1); if (d) await patchState(d, { defrost: true, temp: d.state.limit + 3 }, { kind: "defrost", msg: `${d.name}: defrost cycle. Warmer air is expected for 20 minutes.` }); }],
+    ["Leak under prep sink", "a", async () => { const d = anyIn("combo", x => x.room === "Deli prep")[0] || anyIn("combo")[0]; if (d) await patchState(d, { water: 1 }, { kind: "water", tone: "ask", msg: `${d.name}: slow drip, damp floor.` }); }],
+    ["Coffee machine leak", "r", async () => { const d = anyIn("combo", x => x.room === "Café")[0] || anyIn("combo")[0]; if (d) await patchState(d, { water: 3 }, { kind: "water", tone: "alarm", msg: `${d.name}: standing water by the coffee machine.` }); }],
+    ["Compressor sounds wrong", "a", async () => { const p = anyIn("pulse")[0]; if (p) await segClick(p, { dataset: { pat: 1 }, classList: { contains: () => false } }, "changed"); }],
+    ["Scout night patrol", "", async () => { const sc = anyIn("scout")[0]; if (sc) { S.sel = sc.id; renderInspector(); await patrol(sc); } }],
+    ["Blocked exit", "r", async () => { const sc = anyIn("scout")[0]; if (sc) await addFinding(sc, "exit"); }],
+  ],
+};
+M.unit = M.mdu;
 function renderMoments() {
-  $("#moments").innerHTML = MOMENTS.map(([t, c], i) => `<button data-m="${i}" ${S.home ? "" : "disabled"}><i class="${c}"></i>${t}</button>`).join("");
-  $("#moments").querySelectorAll("button").forEach(b => b.onclick = () => MOMENTS[+b.dataset.m][2]());
+  const list = S.site ? M[S.site.kind] || M.home : M.home;
+  $("#moments").innerHTML = list.map(([t, c], i) => `<button data-m="${i}" ${S.site ? "" : "disabled"}><i class="${c}"></i>${t}</button>`).join("");
+  $("#moments").querySelectorAll("button").forEach(b => b.onclick = () => list[+b.dataset.m][2]());
 }
 async function resetAll() {
-  if (!S.home) return;
+  if (!S.site) return;
   const fw = $("#fw").checked; $("#fw").checked = false;
   for (const d of S.devices) {
-    const fresh = newDevice(d.kind, d.sort);
-    const fields = { online: true, signal: 4, battery: fresh.battery, state: d.kind === "combo" ? { ...d.state, water: 0, motion: false, tamper: false, temp: fresh.state.temp, rh: fresh.state.rh }
-      : d.kind === "extension" ? { ports: d.state.ports.map(p => ({ ...p, water: 0, temp: p.type === "probe" ? 14.5 : p.temp })) }
-      : { ...d.state, valves: d.state.valves.map(v => ({ ...v, state: "open" })), power: "mains", backup: 100, wifi: true, siren: false } };
-    Object.assign(d, fields);
-    await db.from("devices").update(fields).eq("id", d.id);
+    const h = home(d.home_id), fresh = newDevice(d.kind, d.sort, h), s = d.state;
+    const state = d.kind === "combo" ? { ...s, water: 0, motion: false, tamper: false, temp: fresh.state.temp, rh: fresh.state.rh }
+      : d.kind === "extension" ? { ports: s.ports.map(p => ({ ...p, water: 0, temp: p.type === "probe" || p.type === "air" ? (PORTS[ctx(h)].find(x => x.label === p.label)?.temp ?? 14.5) : p.temp })) }
+      : d.kind === "pulse" ? { ...s, pattern: "normal", health: fresh.state.health, db: 48, vib: 1.2, running: true }
+      : d.kind === "temp_probe" ? { ...s, temp: fresh.state.temp, door: false, defrost: false }
+      : d.kind === "scout" ? { ...s, status: "docked", findings: [] }
+      : { ...s, valves: s.valves.map(v => ({ ...v, state: "open" })), power: "mains", backup: 100, wifi: true, siren: false };
+    delete state.setupUntil; delete state.pausedUntil;
+    Object.assign(d, { online: true, signal: 4, battery: fresh.battery, state });
   }
-  if (S.home.away) { await db.from("homes").update({ away: false }).eq("id", S.home.id); S.home.away = false; }
-  await log(null, "reset", "restored", "Everything reset: all dry, water on, power and internet normal.");
+  for (const k of ["combo", "extension", "control_unit", "pulse", "temp_probe", "scout"]) for (const d of S.devices.filter(x => x.kind === k)) await db.from("devices").update({ online: true, signal: 4, battery: d.battery, state: d.state }).eq("id", d.id);
+  for (const h of S.homes.filter(h => h.away)) { await db.from("homes").update({ away: false }).eq("id", h.id); h.away = false; }
+  S.notified = new Set();
+  await log(null, "reset", "restored", "Everything reset: all dry, water on, machines normal, power and internet normal.", {}, S.site.id);
   $("#fw").checked = fw; renderAll();
 }
 
 /* ---------- Drift ---------- */
 setInterval(async () => {
-  if (!$("#drift").checked || !S.home) return;
-  for (const d of byKind("combo")) {
+  if (!$("#drift").checked || !S.site) return;
+  for (const d of S.devices) {
     if (!d.online) continue;
-    const s = d.state, temp = Math.round((s.temp + (Math.random() - .5) * .6) * 10) / 10, rh = Math.max(0, Math.min(100, s.rh + Math.round((Math.random() - .5) * 3)));
-    d.state = { ...s, temp, rh };
+    if (d.kind === "combo") d.state = { ...d.state, temp: Math.round((d.state.temp + (Math.random() - .5) * .6) * 10) / 10, rh: Math.max(0, Math.min(100, d.state.rh + Math.round((Math.random() - .5) * 3))) };
+    else if (d.kind === "temp_probe" && !d.state.door && !d.state.defrost) d.state = { ...d.state, temp: Math.round((d.state.temp + (Math.random() - .5) * .4) * 10) / 10 };
+    else continue;
     await db.from("devices").update({ state: d.state }).eq("id", d.id);
   }
   renderDevices(); renderInspector();
 }, 20000);
+setInterval(() => { if (S.devices.some(d => (d.state.setupUntil || 0) > Date.now() - 1500)) { renderDevices(); renderBuilding(); } }, 1500);
 
 $("#fw").onchange = () => firmware();
 
 /* ---------- Start ---------- */
-renderAll();
 const startCode = new URLSearchParams(location.search).get("home") || store.get("vaylo.emu-beta.home");
-if (startCode) openHome(startCode, false); else { $("#homeBox").innerHTML = homeForm(); bindHomeForm(); setConn("", "No home open"); }
+if (startCode) openSite(startCode); else siteForm();
 }
 </script>
 </body>
