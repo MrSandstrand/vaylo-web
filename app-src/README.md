@@ -25,6 +25,17 @@ All data is demo data. Nothing is connected to real hardware yet.
 
 Inside the app, tap the place label (HOME) at the top right of the home screen to play any scenario or switch person.
 
+## Beta first, then /app
+
+New design work goes to **https://getvaylo.io/beta** first. When a round is approved, it is promoted to /app.
+
+```bash
+npm run build:beta   # builds into ../beta  (getvaylo.io/beta)
+npm run promote      # builds into ../app   (getvaylo.io/app)
+```
+
+On a computer the app is shown inside a phone at real size, scaled to fit the window. Pick the phone model at the top (iPhone Pro, Pro Max, iPhone, SE, Pixel, Galaxy S), or link straight to one with `&device=iphone-se`. On a real phone the app fills the screen.
+
 ## Develop
 
 ```bash
