@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaylo Emulator beta</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Vaylo hardware emulator: same white ground, navy ink and one water-blue accent as the app.
+   Left: test home, device counts, whole-home moments. Middle: the devices, drawn as products.
+   Right: the selected device (bottom sheet on phones). Bottom: live event log from the cloud. */
+:root{--bg:#fff;--soft:#F5F7FA;--ink:#11202B;--ink2:#4A5866;--ink3:#687480;--hair:rgba(17,32,43,.09);--line:#E3E7EC;--blue:#2369BA;--blue-soft:#E8F1FB;--amber:#E2A11B;--red:#D24A33;--green:#2F9A6A;--f-d:"Plus Jakarta Sans",Inter,system-ui,sans-serif;--f-b:Inter,-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--f-b);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-d);letter-spacing:-.02em;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #8DB9EC;outline-offset:2px;border-radius:10px}
+.muted{color:var(--ink2)}.tiny{font-size:13px;color:var(--ink3)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{display:flex;align-items:center;gap:16px;padding:18px clamp(16px,3vw,32px);border-bottom:1px solid var(--hair);flex-wrap:wrap}
+header svg{height:22px;width:auto;color:var(--ink)}
+header .tag{font:600 13px/1 var(--f-b);color:var(--ink3);padding-left:14px;border-left:1px solid var(--line)}
+.conn{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ink3);flex:none}
+.dot.on{background:var(--green)}.dot.warn{background:var(--amber)}.dot.err{background:var(--red)}
+
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr) 360px;min-height:calc(100vh - 61px)}
+aside.left{border-right:1px solid var(--hair);padding:22px 22px 40px}
+main{padding:22px clamp(16px,3vw,32px) 40px}
+aside.right{border-left:1px solid var(--hair);padding:22px 22px 40px;background:var(--bg)}
+section+section{margin-top:30px}
+.sh{font:700 15px/1.2 var(--f-d);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sh .end{margin-left:auto;font:500 13px var(--f-b);color:var(--ink3)}
+
+.pill{border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--ink);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pill.ghost{background:var(--soft);color:var(--ink)}
+.pill.blue{background:var(--blue)}
+.pill.red{background:var(--red)}
+.pill.sm{min-height:36px;padding:0 14px;font-size:14px}
+.pill:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text],select{height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font-size:16px;width:100%}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:14px 0 6px}
+</style>
+</head>
+<body>
+
+<header>
+  <svg viewBox="23 26 1428 415" role="img" aria-label="Vaylo"><path fill="currentColor" fill-rule="evenodd" d="M774 437C773 436 774 434 779 427C782 422 786 417 788 415C797 404 813 381 813 378C813 377 803 357 797 345C795 343 793 339 792 337C783 320 779 311 778 310C778 310 775 306 773 302C769 295 767 290 758 274C756 270 754 266 753 264C751 261 748 255 745 248C741 242 738 237 738 236C737 235 734 229 725 212C721 205 718 200 718 200C718 199 714 193 711 187C708 180 702 170 698 163C695 157 692 152 692 151C692 151 691 150 690 148C687 144 687 142 692 138C699 131 708 129 720 129C728 129 733 129 737 130C742 132 747 135 747 137C747 138 748 141 750 145C755 153 766 176 770 184C772 187 776 194 780 200C783 207 786 213 788 216C789 218 791 222 792 224C794 226 796 232 799 236C801 240 805 248 808 252C810 257 814 265 816 268C818 272 820 275 820 275C820 276 831 296 833 299C834 301 839 311 842 316C845 321 847 321 850 315C851 313 854 308 855 305C857 302 858 299 859 298C862 293 870 279 880 260C888 244 893 235 898 226C902 220 904 216 904 215C904 215 906 211 909 207C911 202 914 196 916 194C917 192 918 189 919 188C922 183 933 163 940 149C951 129 951 128 974 129C990 129 998 130 1005 135C1009 138 1009 140 1004 147C1002 151 999 155 999 156C998 158 997 161 995 163C994 165 991 170 989 174C987 178 985 182 983 184C982 187 981 189 980 190C980 191 977 196 973 202C970 209 965 217 963 222C953 240 951 243 944 256C939 264 935 271 935 272C934 274 933 277 931 279C930 281 927 286 925 290C923 294 922 297 921 298C920 300 907 323 904 328C903 330 901 334 899 336C898 339 897 341 896 342C896 343 894 347 891 351C889 355 885 362 883 366C860 410 846 428 834 435L828 438L802 438C787 438 775 437 774 437ZM1280 391C1219 386 1167 346 1154 294C1149 276 1149 271 1149 254C1150 246 1150 236 1151 232C1152 226 1157 211 1158 208C1159 207 1160 203 1162 200C1173 175 1197 152 1226 139C1233 136 1254 129 1264 127C1283 122 1322 122 1340 127C1374 135 1396 146 1417 167C1424 173 1436 188 1436 190C1436 191 1437 192 1438 194C1439 195 1441 200 1442 204C1444 207 1446 211 1447 211C1449 212 1449 299 1447 301C1446 302 1444 306 1442 310C1432 337 1404 365 1374 378C1362 383 1358 384 1356 384C1355 384 1353 384 1352 385C1346 388 1325 391 1305 391C1294 392 1282 392 1280 391ZM508 386C507 386 501 386 494 385C453 381 422 364 409 337C406 332 404 327 404 326C404 325 403 321 402 318C399 307 402 287 409 275C420 255 440 242 473 235C492 231 544 230 554 234C555 235 558 236 561 236C566 237 572 241 573 245C576 252 567 264 555 270C544 276 542 276 521 277C485 279 475 281 464 291C455 300 457 317 468 325C481 334 499 338 532 338C580 338 609 327 617 305C619 300 619 297 619 267C619 237 619 235 617 228C609 200 588 187 546 184C521 182 494 187 473 196C466 200 464 200 457 196C441 189 430 179 431 174C433 169 450 152 453 152C454 152 455 151 456 151C459 148 474 143 486 140C513 133 559 132 582 139C638 153 667 181 672 228C675 246 675 302 672 314C670 328 662 342 652 352C646 357 637 364 636 364C635 364 634 365 633 365C632 366 629 368 625 369C621 371 617 373 616 373C607 378 585 383 562 385C546 387 516 388 508 386ZM222 384C209 382 207 380 196 358C188 342 181 329 176 322C175 319 172 314 170 310C169 307 166 301 164 298C162 295 159 288 156 283C153 278 149 270 146 266C144 261 140 254 138 250C135 243 129 233 122 218C119 214 115 206 113 202C111 198 107 191 104 187C102 183 100 179 100 179C100 178 97 173 94 168C91 162 88 157 88 157C88 156 85 152 82 146C79 140 76 135 76 134C75 133 73 129 71 124C68 120 64 112 62 108C55 96 48 83 47 81C46 80 45 78 44 76C44 75 42 72 40 70C39 67 37 62 35 59C33 55 30 51 30 50C29 49 28 47 28 46L28 44L56 44C71 44 85 44 86 44C92 46 98 53 103 64C106 70 110 77 111 79C115 85 117 89 125 106C134 122 138 129 143 138C146 145 153 158 165 181C169 188 173 195 173 196C174 197 181 210 189 226C193 232 198 244 202 251C213 272 221 287 227 299C233 311 235 312 238 306C239 303 243 297 246 292C251 283 259 268 264 258C265 256 266 254 267 253C269 250 280 230 280 229C280 229 285 221 290 211C296 201 301 193 301 192C302 190 303 188 304 186C306 183 307 181 308 180C308 178 313 170 318 161C324 151 328 144 328 143C328 143 340 121 342 118C343 117 344 115 344 114C345 112 347 109 348 106C350 104 352 101 352 100C353 98 354 96 355 95C356 93 364 78 368 72C378 53 380 49 388 45C393 43 394 43 422 43C440 43 450 43 451 44C451 45 450 47 448 50C445 55 367 191 357 208C353 215 339 240 338 242C337 243 336 245 336 246C335 248 333 251 332 254C330 256 328 259 328 260C327 262 325 265 324 268C322 270 320 273 320 274C319 276 317 279 316 282C314 284 312 287 312 288C311 290 309 293 308 296C306 298 304 302 302 306C300 309 298 313 297 313C297 314 296 315 296 315C296 316 294 320 291 324C289 329 286 335 284 337C283 339 282 342 281 343C278 348 268 366 268 367C268 367 266 370 265 373C260 380 255 382 244 385C234 386 232 386 222 384ZM1044 384C1042 383 1042 374 1042 213C1042 24 1041 40 1050 36C1062 29 1081 28 1090 34C1091 35 1093 36 1094 36C1099 36 1099 27 1099 211C1099 382 1099 382 1097 384C1094 385 1047 386 1044 384ZM1329 338C1363 329 1385 310 1394 278C1397 267 1397 248 1394 236C1387 212 1371 193 1347 183C1335 177 1314 173 1302 173C1285 173 1260 179 1250 185C1249 186 1247 187 1246 188C1234 194 1222 207 1214 221C1211 226 1208 239 1207 250C1202 296 1232 332 1284 340C1293 342 1320 340 1329 338Z"/></svg>
+  <span class="tag">Hardware emulator · beta</span>
+  <div class="conn"><span class="dot" id="connDot"></span><span id="connText">Connecting…</span></div>
+</header>
+
+<div class="wrap">
+<style>
+.code{display:flex;align-items:baseline;gap:10px;margin:2px 0 6px}
+.code b{font:800 28px/1 var(--f-d);letter-spacing:-.01em}
+.stepper{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.stepper:first-child{padding-top:0}
+.stepper .t{font-weight:600}.stepper .s{font-size:13px;color:var(--ink3)}
+.num{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.num button{width:40px;height:40px;border:0;background:#fff;font-size:20px;line-height:1}
+.num button:hover{background:var(--soft)}
+.num output{min-width:34px;text-align:center;font:700 16px var(--f-d)}
+.moments{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.moments button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;text-align:left;min-height:56px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:flex-start}
+.moments button:hover{border-color:var(--blue)}
+.moments i{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none;background:var(--blue)}
+.moments i.a{background:var(--amber)}.moments i.r{background:var(--red)}.moments i.g{background:var(--green)}
+.open a{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none;font-weight:600}
+.open a span{font-weight:400;font-size:13px;color:var(--ink3)}
+.open a:hover{color:var(--blue)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.sw input{appearance:none;width:48px;height:28px;border-radius:99px;background:#D5DBE2;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sw input:checked{background:var(--blue)}.sw input:checked::after{transform:translateX(20px)}
+</style>
+<aside class="left">
+  <section id="homeSec">
+    <div class="sh">Test home</div>
+    <div id="homeBox"><p class="muted">Loading…</p></div>
+  </section>
+
+  <section>
+    <div class="sh">Devices <span class="end">add or remove</span></div>
+    <div id="counts"></div>
+  </section>
+
+  <section>
+    <div class="sh">Play a moment</div>
+    <div class="moments" id="moments"></div>
+  </section>
+
+  <section>
+    <div class="sh">Control Unit logic</div>
+    <label class="sw"><span>Run firmware rules here<br><span class="tiny">Closes the valve on standing water, water in technical zones, any water when away, and freeze risk</span></span><input type="checkbox" id="fw" checked></label>
+    <label class="sw"><span>Live sensor drift<br><span class="tiny">Small temperature and humidity changes every 20 s</span></span><input type="checkbox" id="drift"></label>
+  </section>
+
+  <section class="open">
+    <div class="sh">Open with this home</div>
+    <div id="links"></div>
+  </section>
+</aside>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+.dev{position:relative;border:1px solid var(--line);border-radius:22px;background:#fff;padding:14px 14px 12px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:border-color .2s,box-shadow .2s}
+.dev:hover{border-color:#B9CDE4}
+.dev[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.dev.off{opacity:.55}
+.dev svg{width:100%;height:110px;display:block}
+.dev .n{font-weight:700;font-size:14px;line-height:1.25}
+.dev .r{font-size:13px;color:var(--ink3)}
+.dev .st{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.dev .st .dot{width:8px;height:8px}
+.kindh{font:700 13px var(--f-b);color:var(--ink3);margin:26px 0 12px;display:flex;gap:8px}
+.kindh:first-child{margin-top:0}
+.empty{border:1px dashed var(--line);border-radius:22px;padding:40px 24px;text-align:center;color:var(--ink2)}
+.pulse{animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{50%{opacity:.35}}
+.log{margin-top:34px}
+.log ol{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;border-top:1px solid var(--hair)}
+.log li{display:grid;grid-template-columns:62px 10px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.log li time{color:var(--ink3);font-variant-numeric:tabular-nums;font-size:13px}
+.log li .src{font-size:12px;color:var(--ink3)}
+.log li .dot{width:8px;height:8px;align-self:center}
+</style>
+<main>
+  <div class="sh" style="font-size:20px;margin-bottom:4px">Devices in this home</div>
+  <p class="muted" style="margin:0 0 20px">Click a device to set its state. Every change goes to the cloud, and the app updates within a second.</p>
+  <div id="devs"></div>
+  <div class="log">
+    <div class="sh">Event log <span class="end" id="logCount"></span></div>
+    <ol id="log"></ol>
+  </div>
+</main>
+
+<style>
+.insp-empty{color:var(--ink2);padding-top:6px}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;min-height:38px;font-size:13px;font-weight:600;color:var(--ink2);padding:0 6px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(17,32,43,.15)}
+.seg.water button[aria-pressed=true][data-v="1"]{color:#9A6B08}
+.seg.water button[aria-pressed=true][data-v="2"]{color:var(--blue)}
+.seg.water button[aria-pressed=true][data-v="3"]{color:var(--red)}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:12px}
+.rng input{width:100%;accent-color:var(--blue);height:28px}
+.rng output{text-align:right;font:700 15px var(--f-d);font-variant-numeric:tabular-nums;white-space:nowrap}
+.port{padding:14px 0;border-bottom:1px solid var(--hair)}
+.port .h{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-weight:700}
+.valve{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
+.valve .v{font-weight:700}.valve .s{font-size:13px;color:var(--ink3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.closex{display:none}
+@media (max-width:1180px){.wrap{grid-template-columns:280px minmax(0,1fr)}
+  aside.right{position:fixed;right:0;top:0;bottom:0;width:min(380px,100%);z-index:30;box-shadow:-20px 0 50px -20px rgba(17,32,43,.35);overflow:auto;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+  aside.right.show{transform:none}.closex{display:inline-flex}}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}aside.left{border-right:0;border-bottom:1px solid var(--hair)}
+  aside.right{top:auto;width:100%;max-height:82vh;border-radius:24px 24px 0 0;transform:translateY(105%)}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+</style>
+<aside class="right" id="insp" aria-label="Selected device">
+  <p class="insp-empty">Pick a device to change its state.</p>
+</aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const SUPA_URL = "https://sikriqmzltsymwbwkccr.supabase.co";
+const SUPA_KEY = "sb_publishable_8nkfaakgLlMD5VjRMLekbg_k09W9e0N";
+const db = window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: false } });
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const F = c => Math.round(c * 9 / 5 + 32);
+const LEVEL = ["Dry", "Damp", "Wet", "Standing"];
+const ZONES = ["Shower zone", "Dry zone", "Technical", "Climate"];
+
+const COMBO_SLOTS = [
+  ["Shower floor", "Upstairs bath", "Shower zone"], ["Under sink", "Kitchen", "Dry zone"], ["Under washer", "Laundry", "Dry zone"],
+  ["AC drain pan", "Garage", "Technical"], ["Living room", "Living room", "Climate"], ["Behind toilet", "Upstairs bath", "Shower zone"],
+  ["Behind fridge", "Kitchen", "Dry zone"], ["Water heater pan", "Garage", "Technical"], ["Dishwasher", "Kitchen", "Dry zone"],
+  ["Shower floor", "Primary bath", "Shower zone"], ["Crawl space", "Crawl space", "Technical"], ["Attic", "Attic", "Climate"]];
+const KINDS = {
+  combo: { label: "Combo Sensor", plural: "Combo Sensors", sub: "Water in 3 levels, temperature, humidity, motion", max: 24 },
+  extension: { label: "Extension Box", plural: "Extension Boxes", sub: "4 jack ports: water cables and pipe probe", max: 4 },
+  control_unit: { label: "Control Unit", plural: "Control Units", sub: "2 valve outputs, siren, Wi-Fi and Thread", max: 2 },
+};
+
+const S = { home: null, devices: [], events: [], sel: null, chan: null };
+const byKind = k => S.devices.filter(d => d.kind === k).sort((a, b) => a.sort - b.sort);
+const dev = id => S.devices.find(d => d.id === id);
+
+function setConn(cls, text) { $("#connDot").className = "dot " + cls; $("#connText").textContent = text; }
+
+/* ---------- Home: create, join, remember ---------- */
+const randCode = () => "test-" + Math.random().toString(36).slice(2, 6);
+async function openHome(code, create) {
+  code = (code || "").trim().toLowerCase();
+  if (!/^[a-z0-9-]{3,32}$/.test(code)) return toastHome("Use 3–32 letters, digits or hyphens.");
+  setConn("warn", "Opening " + code + "…");
+  let { data, error } = await db.from("homes").select("*").eq("code", code).maybeSingle();
+  if (error) return fail(error);
+  if (!data) {
+    if (!create) return toastHome(`No home called "${code}". Create it instead?`, code);
+    const r = await db.from("homes").insert({ code, name: "Test home " + code, simulated: true }).select().single();
+    if (r.error) return fail(r.error);
+    data = r.data;
+    S.home = data; S.devices = []; S.events = [];
+    await setCount("combo", 3, true); await setCount("control_unit", 1, true);
+    await log(null, "home", "info", `Test home ${code} created with 3 Combo Sensors and 1 Control Unit.`);
+  }
+  S.home = data; store.set("vaylo.emu-beta.home", code);
+  history.replaceState(null, "", "?home=" + encodeURIComponent(code));
+  await loadAll(); subscribe(); renderAll();
+}
+function toastHome(msg, createCode) {
+  setConn("warn", "Not connected");
+  $("#homeBox").innerHTML = homeForm() + `<p class="tiny" style="margin-top:10px">${esc(msg)}</p>` +
+    (createCode ? `<button class="pill blue sm" id="mk" style="margin-top:6px">Create "${esc(createCode)}"</button>` : "");
+  bindHomeForm();
+  if (createCode) $("#mk").onclick = () => openHome(createCode, true);
+}
+function fail(e) { console.error(e); setConn("err", "Cloud error: " + (e.message || e)); }
+const homeForm = () => `<label class="f" for="codeIn">Home code</label><div class="row"><input type="text" id="codeIn" placeholder="test-xxxx" autocomplete="off" style="flex:1"><button class="pill sm" id="go">Open</button></div>
+  <button class="pill ghost sm" id="newHome" style="margin-top:10px;width:100%">New test home</button>`;
+function bindHomeForm() {
+  $("#go").onclick = () => openHome($("#codeIn").value, false);
+  $("#codeIn").onkeydown = e => { if (e.key === "Enter") openHome($("#codeIn").value, false); };
+  $("#newHome").onclick = () => openHome(randCode(), true);
+}
+function renderHome() {
+  const h = S.home;
+  $("#homeBox").innerHTML = `<div class="code"><b>${esc(h.code)}</b><span class="tiny">${S.devices.length} devices</span></div>
+    <p class="tiny" style="margin:0 0 10px">Anyone with this code sees the same home. Use it in the app links below.</p>
+    <label class="sw"><span>Away mode</span><input type="checkbox" id="away" ${h.away ? "checked" : ""}></label>
+    <div class="two" style="margin-top:12px"><button class="pill ghost sm" id="switchHome">Switch home</button><button class="pill ghost sm" id="resetAll">Reset all</button></div>`;
+  $("#away").onchange = async e => { await db.from("homes").update({ away: e.target.checked }).eq("id", h.id); S.home.away = e.target.checked;
+    await log(null, "away", "info", e.target.checked ? "Away mode on." : "Away mode off."); firmware(); };
+  $("#switchHome").onclick = () => { unsubscribe(); S.home = null; $("#homeBox").innerHTML = homeForm(); bindHomeForm(); setConn("", "No home open"); renderAll(); };
+  $("#resetAll").onclick = resetAll;
+}
+
+/* ---------- Load + realtime ---------- */
+async function loadAll() {
+  const [d, e] = await Promise.all([
+    db.from("devices").select("*").eq("home_id", S.home.id).order("sort"),
+    db.from("device_events").select("*").eq("home_id", S.home.id).order("created_at", { ascending: false }).limit(60)]);
+  if (d.error) return fail(d.error);
+  S.devices = d.data; S.events = e.data || [];
+}
+function unsubscribe() { if (S.chan) { db.removeChannel(S.chan); S.chan = null; } }
+function subscribe() {
+  unsubscribe();
+  const f = `home_id=eq.${S.home.id}`;
+  S.chan = db.channel("emu-" + S.home.id)
+    .on("postgres_changes", { event: "*", schema: "public", table: "devices", filter: f }, p => {
+      if (p.eventType === "DELETE") S.devices = S.devices.filter(x => x.id !== p.old.id);
+      else { const i = S.devices.findIndex(x => x.id === p.new.id); if (i >= 0) S.devices[i] = p.new; else S.devices.push(p.new); }
+      renderDevices(); renderInspector(); renderCounts();
+    })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "device_events", filter: f }, p => {
+      if (!S.events.some(x => x.id === p.new.id)) S.events.unshift(p.new); renderLog();
+    })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "homes", filter: `id=eq.${S.home.id}` }, p => { S.home = p.new; renderHome(); })
+    .subscribe(st => {
+      if (st === "SUBSCRIBED") setConn("on", "Live · " + S.home.code);
+      else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") setConn("err", "Realtime lost, retrying…");
+    });
+}
+
+/* ---------- Writes ---------- */
+async function log(deviceId, kind, tone, message, payload = {}) {
+  if (!S.home) return;
+  const { data } = await db.from("device_events").insert({ home_id: S.home.id, device_id: deviceId, source: "emulator", kind, tone, message, payload }).select().single();
+  if (data && !S.events.some(x => x.id === data.id)) { S.events.unshift(data); renderLog(); }
+}
+async function patch(d, fields, note) {
+  Object.assign(d, fields); renderDevices(); renderInspector();
+  const { error } = await db.from("devices").update(fields).eq("id", d.id);
+  if (error) return fail(error);
+  if (note) await log(d.id, note.kind, note.tone || "info", note.msg);
+  firmware();
+}
+const patchState = (d, statePatch, note) => patch(d, { state: { ...d.state, ...statePatch } }, note);
+
+function newDevice(kind, n) {
+  const base = { home_id: S.home.id, kind, sort: n, simulated: true, online: true, signal: 4 };
+  if (kind === "combo") {
+    const [name, room, zone] = COMBO_SLOTS[n % COMBO_SLOTS.length];
+    const extra = n >= COMBO_SLOTS.length ? " " + (Math.floor(n / COMBO_SLOTS.length) + 1) : "";
+    return { ...base, name: name + extra, room, zone, battery: 96 - (n * 3) % 20,
+      state: { water: 0, temp: +(21.5 + (n % 5) * .6).toFixed(1), rh: 48 + (n * 4) % 14, motion: false, tamper: false } };
+  }
+  if (kind === "extension") return { ...base, name: "Extension Box" + (n ? " " + (n + 1) : ""), room: "Garage", zone: "Technical", battery: null,
+    state: { ports: [{ type: "cable", label: "Water heater", water: 0 }, { type: "cable", label: "Dishwasher", water: 0 }, { type: "probe", label: "Main pipe", temp: 14.5 }, { type: "empty", label: "" }] } };
+  return { ...base, name: "Control Unit" + (n ? " " + (n + 1) : ""), room: "Garage", zone: "Technical", battery: null,
+    state: { valves: [{ label: "Main water", state: "open", count: 1 }, { label: "Water heater", state: "open", count: 1 }], power: "mains", backup: 100, wifi: true, siren: false, auto: true } };
+}
+async function setCount(kind, n, quiet) {
+  const list = byKind(kind);
+  if (n > list.length) {
+    const used = new Set(list.map(d => d.sort));
+    const rows = []; let i = 0;
+    while (rows.length < n - list.length) { if (!used.has(i)) rows.push(newDevice(kind, i)); i++; }
+    const { data, error } = await db.from("devices").insert(rows).select();
+    if (error) return fail(error);
+    for (const r of data) if (!S.devices.some(x => x.id === r.id)) S.devices.push(r);
+    if (!quiet) await log(null, "paired", "ok", `${rows.length} ${rows.length > 1 ? KINDS[kind].plural : KINDS[kind].label} paired.`);
+  } else if (n < list.length) {
+    const gone = list.slice(n);
+    const { error } = await db.from("devices").delete().in("id", gone.map(d => d.id));
+    if (error) return fail(error);
+    S.devices = S.devices.filter(d => !gone.includes(d));
+    if (S.sel && gone.some(d => d.id === S.sel)) S.sel = null;
+    if (!quiet) await log(null, "removed", "info", `${gone.length} ${gone.length > 1 ? KINDS[kind].plural : KINDS[kind].label} removed.`);
+  }
+  renderAll();
+}
+
+/* ---------- Control Unit firmware (runs where the emulator is open) ---------- */
+let fwBusy = false;
+function triggers() {
+  const out = [], away = S.home?.away;
+  for (const d of S.devices) {
+    if (!d.online) continue;
+    if (d.kind === "combo") {
+      const w = d.state.water || 0;
+      if (w >= 3) out.push(`standing water at ${d.name} (${d.room})`);
+      else if (w >= 1 && d.zone === "Technical") out.push(`water at ${d.name} (${d.room})`);
+      else if (w >= 1 && away) out.push(`water at ${d.name} while away`);
+      if (d.state.temp <= 2) out.push(`freeze risk at ${d.name} (${d.state.temp} °C)`);
+    }
+    if (d.kind === "extension") for (const p of d.state.ports || []) {
+      if (p.type === "cable" && (p.water || 0) >= 1) out.push(`water on cable ${p.label || ""} (${d.name})`);
+      if (p.type === "probe" && p.temp <= 2) out.push(`freeze risk on ${p.label || "pipe"} (${p.temp} °C)`);
+    }
+  }
+  return out;
+}
+async function firmware() {
+  if (!$("#fw").checked || fwBusy || !S.home) return;
+  const why = triggers();
+  for (const cu of byKind("control_unit")) {
+    if (!cu.state.auto) continue;
+    const open = cu.state.valves.some(v => v.state === "open");
+    if (why.length && open) {
+      fwBusy = true;
+      await patchStateRaw(cu, { siren: true, valves: cu.state.valves.map(v => ({ ...v, state: v.state === "fault" ? "fault" : "moving" })) });
+      await log(cu.id, "shutoff", "alarm", `Closing water: ${why[0]}.`, { reasons: why });
+      setTimeout(async () => {
+        await patchStateRaw(cu, { valves: cu.state.valves.map(v => ({ ...v, state: v.state === "fault" ? "fault" : "closed" })) });
+        await log(cu.id, "valve", "closed", "Valves closed automatically. Water is off.");
+        fwBusy = false;
+      }, 2500);
+      return;
+    }
+    if (!why.length && cu.state.siren) { await patchStateRaw(cu, { siren: false }); await log(cu.id, "clear", "restored", "All sensors dry again. Siren off. Water stays off until someone opens it."); }
+  }
+}
+async function patchStateRaw(d, sp) {
+  d.state = { ...d.state, ...sp }; renderDevices(); renderInspector();
+  const { error } = await db.from("devices").update({ state: d.state }).eq("id", d.id); if (error) fail(error);
+}
+
+/* ---------- Status helpers ---------- */
+function status(d) {
+  if (!d.online) return ["", "Offline"];
+  if (d.kind === "combo") {
+    const s = d.state, w = s.water || 0;
+    if (w >= 3) return ["err", "Standing water"];
+    if (w === 2) return d.zone === "Shower zone" ? ["on", "Wet · shower"] : ["warn", "Wet"];
+    if (w === 1) return ["warn", "Damp"];
+    if (s.temp <= 4) return ["warn", "Freeze risk"];
+    if (s.rh >= 65) return ["warn", "Humid " + s.rh + " %"];
+    if (d.battery != null && d.battery < 15) return ["warn", "Battery " + d.battery + " %"];
+    return ["on", "Dry · " + F(s.temp) + " °F"];
+  }
+  if (d.kind === "extension") {
+    const wet = (d.state.ports || []).filter(p => p.type === "cable" && p.water >= 1);
+    if (wet.length) return ["err", "Water on " + (wet[0].label || "cable")];
+    const pr = (d.state.ports || []).find(p => p.type === "probe");
+    return ["on", pr ? `Dry · pipe ${F(pr.temp)} °F` : "Dry"];
+  }
+  const s = d.state;
+  if (s.valves.some(v => v.state === "fault")) return ["err", "Valve fault"];
+  if (s.valves.some(v => v.state === "moving")) return ["warn", "Valve moving"];
+  if (s.valves.some(v => v.state === "closed")) return ["err", "Water off"];
+  if (s.power !== "mains") return ["warn", "On battery " + s.backup + " %"];
+  if (!s.wifi) return ["warn", "Wi-Fi down"];
+  return ["on", "Water on"];
+}
+const ledColor = c => ({ on: "#2369BA", warn: "#E2A11B", err: "#D24A33" }[c] || "#C9D1DA");
+
+/* ---------- Drawings ---------- */
+function drawCombo(d) {
+  const [c] = status(d), w = d.online ? d.state.water || 0 : 0, col = ledColor(c);
+  const pool = w ? `<ellipse cx="80" cy="96" rx="${22 + w * 14}" ry="${4 + w * 2}" fill="#2369BA" opacity="${.14 + w * .08}"/>` : "";
+  return `<svg viewBox="0 0 160 110" aria-hidden="true">${pool}
+    <ellipse cx="80" cy="92" rx="44" ry="7" fill="#11202B" opacity=".08"/>
+    <path d="M38 62 v14 a42 14 0 0 0 84 0 v-14" fill="#E9EDF2"/>
+    <ellipse cx="80" cy="62" rx="42" ry="14" fill="#fff" stroke="#D5DBE2"/>
+    <ellipse cx="80" cy="62" rx="33" ry="10.5" fill="none" stroke="${col}" stroke-width="3" opacity="${d.online ? 1 : .3}" ${c === "err" ? 'class="pulse"' : ""}/>
+    <path d="M80 52 c-4 6 -6 8.5 -6 11 a6 6 0 0 0 12 0 c0 -2.5 -2 -5 -6 -11z" fill="${c === "err" ? "#D24A33" : "#11202B"}" opacity=".85"/>
+    ${d.state.motion ? '<path d="M124 40 q8 8 0 16 M130 34 q14 14 0 28" fill="none" stroke="#2369BA" stroke-width="2.5" stroke-linecap="round"/>' : ""}</svg>`;
+}
+function drawExt(d) {
+  const ports = d.state.ports || [];
+  const jack = (p, i) => { const x = 40 + i * 27, wet = p.type === "cable" && p.water >= 1, col = p.type === "empty" ? "#fff" : wet ? "#D24A33" : p.type === "probe" ? "#B08D57" : "#2369BA";
+    return `<circle cx="${x}" cy="72" r="7" fill="${col}" stroke="#AEB8C3"/>${p.type !== "empty" ? `<path d="M${x} 79 q0 18 ${i % 2 ? 10 : -10} 24" fill="none" stroke="#687480" stroke-width="2.5"/>` : ""}`; };
+  return `<svg viewBox="0 0 160 110" aria-hidden="true"><rect x="26" y="40" width="108" height="46" rx="12" fill="#E9EDF2" transform="translate(0 5)" opacity=".7"/>
+    <rect x="26" y="36" width="108" height="46" rx="12" fill="#fff" stroke="#D5DBE2"/>
+    <circle cx="122" cy="48" r="3" fill="${d.online ? "#2369BA" : "#C9D1DA"}"/>${ports.map(jack).join("")}</svg>`;
+}
+function drawCU(d) {
+  const s = d.state, vcol = v => ({ open: "#2369BA", closed: "#D24A33", moving: "#E2A11B", fault: "#D24A33" }[v.state]);
+  const valve = (v, i) => { const x = 46 + i * 68; return `<line x1="${x}" y1="66" x2="${x}" y2="86" stroke="#AEB8C3" stroke-width="3"/>
+    <rect x="${x - 18}" y="86" width="36" height="14" rx="7" fill="#fff" stroke="#D5DBE2"/>
+    <line x1="${x - 9}" y1="93" x2="${x + 9}" y2="93" stroke="${vcol(v)}" stroke-width="3.5" stroke-linecap="round" ${v.state === "closed" || v.state === "fault" ? "" : `transform="rotate(${v.state === "moving" ? 45 : 90} ${x} 93)"`} ${v.state === "moving" ? 'class="pulse"' : ""}/>`; };
+  return `<svg viewBox="0 0 160 110" aria-hidden="true">${s.valves.map(valve).join("")}
+    <rect x="24" y="12" width="112" height="56" rx="14" fill="#fff" stroke="#D5DBE2"/>
+    <circle cx="80" cy="40" r="13" fill="none" stroke="${s.siren ? "#D24A33" : d.online ? "#2369BA" : "#C9D1DA"}" stroke-width="3" ${s.siren ? 'class="pulse"' : ""}/>
+    <text x="36" y="30" font-size="9" font-family="Inter" fill="${s.wifi && d.online ? "#2369BA" : "#AEB8C3"}">Wi-Fi</text>
+    <text x="104" y="30" font-size="9" font-family="Inter" fill="${s.power === "mains" ? "#2F9A6A" : "#E2A11B"}">${s.power === "mains" ? "24 V" : "BATT"}</text></svg>`;
+}
+
+/* ---------- Render ---------- */
+function renderAll() { if (S.home) renderHome(); renderCounts(); renderMoments(); renderDevices(); renderInspector(); renderLog(); renderLinks(); }
+function renderCounts() {
+  const on = !!S.home;
+  $("#counts").innerHTML = Object.entries(KINDS).map(([k, v]) => `<div class="stepper"><div><div class="t">${v.plural}</div><div class="s">${v.sub}</div></div>
+    <div class="num"><button data-k="${k}" data-d="-1" aria-label="Remove one ${v.label}" ${on ? "" : "disabled"}>−</button><output>${byKind(k).length}</output><button data-k="${k}" data-d="1" aria-label="Add one ${v.label}" ${on ? "" : "disabled"}>+</button></div></div>`).join("");
+  $("#counts").querySelectorAll("button").forEach(b => b.onclick = () => { const k = b.dataset.k, n = Math.max(0, Math.min(KINDS[k].max, byKind(k).length + +b.dataset.d)); setCount(k, n); });
+}
+function renderDevices() {
+  if (!S.home) { $("#devs").innerHTML = `<div class="empty">Open a test home or create a new one to start.</div>`; return; }
+  if (!S.devices.length) { $("#devs").innerHTML = `<div class="empty">No devices yet. Use + on the left to pair some.</div>`; return; }
+  const draw = { combo: drawCombo, extension: drawExt, control_unit: drawCU };
+  $("#devs").innerHTML = ["control_unit", "combo", "extension"].filter(k => byKind(k).length).map(k => `<div class="kindh">${KINDS[k].plural} · ${byKind(k).length}</div><div class="grid">` +
+    byKind(k).map(d => { const [c, t] = status(d); return `<button class="dev ${d.online ? "" : "off"}" data-id="${d.id}" aria-pressed="${S.sel === d.id}">${draw[k](d)}
+      <span class="n">${esc(d.name)}</span><span class="r">${esc(d.room)} · ${esc(d.zone)}</span><span class="st"><span class="dot ${c}"></span>${esc(t)}</span></button>`; }).join("") + `</div>`).join("");
+  $("#devs").querySelectorAll(".dev").forEach(b => b.onclick = () => { S.sel = b.dataset.id; $("#insp").classList.add("show"); renderDevices(); renderInspector(); });
+}
+
+const seg = (vals, cur, cls = "") => `<div class="seg ${cls}">${vals.map(([v, t]) => `<button data-v="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join("")}</div>`;
+const rng = (id, min, max, step, val, out) => `<div class="rng"><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output id="${id}O">${out}</output></div>`;
+const sw = (id, t, on) => `<label class="sw"><span>${t}</span><input type="checkbox" id="${id}" ${on ? "checked" : ""}></label>`;
+const tOut = c => `${(+c).toFixed(1)} °C · ${F(c)} °F`;
+
+function renderInspector() {
+  const el = $("#insp"), d = S.sel && dev(S.sel);
+  if (!d) { el.innerHTML = `<p class="insp-empty">Pick a device to change its state.</p>`; el.classList.remove("show"); return; }
+  if (el.contains(document.activeElement) && document.activeElement.type === "text") return; // don't interrupt typing
+  const head = `<div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="tiny">${KINDS[d.kind].label}</span><button class="pill ghost sm closex" id="cx">Close</button></div>
+    <h2 style="font-size:22px">${esc(d.name)}</h2><p class="tiny" style="margin:2px 0 0">${esc(d.room)} · ${esc(d.zone)}</p>`;
+  const common = `<section><div class="sh">Device</div>${sw("online", "Online (checking in)", d.online)}
+    <label class="f">Signal</label>${seg([[0, "None"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]], d.signal)}
+    ${d.battery != null ? `<label class="f">Battery</label>${rng("batt", 0, 100, 1, d.battery, d.battery + " %")}` : ""}
+    <label class="f" for="nm">Name</label><input type="text" id="nm" value="${esc(d.name)}" maxlength="60">
+    <label class="f" for="rm">Room</label><input type="text" id="rm" value="${esc(d.room)}" maxlength="60">
+    <label class="f" for="zn">Zone rules</label><select id="zn">${ZONES.map(z => `<option ${z === d.zone ? "selected" : ""}>${z}</option>`).join("")}</select>
+    <button class="pill ghost sm" id="del" style="margin-top:16px;width:100%">Remove this device</button></section>`;
+  let body = "";
+  if (d.kind === "combo") {
+    const s = d.state;
+    body = `<section style="margin-top:22px"><div class="sh">Water</div>${seg(LEVEL.map((t, i) => [i, t]), s.water, "water")}
+      <label class="f">Temperature</label>${rng("temp", -10, 45, .5, s.temp, tOut(s.temp))}
+      <label class="f">Humidity</label>${rng("rh", 0, 100, 1, s.rh, s.rh + " %")}
+      ${sw("motion", "Motion", s.motion)}${sw("tamper", "Lifted off the floor", s.tamper)}
+      <div class="two" style="margin-top:14px"><button class="pill ghost sm" id="tap">Tap the drop</button><button class="pill ghost sm" id="flip">Flip to reset</button></div></section>`;
+  } else if (d.kind === "extension") {
+    body = `<section style="margin-top:22px"><div class="sh">Jack ports</div>` + d.state.ports.map((p, i) => `<div class="port"><div class="h">Port ${i + 1}
+      <select data-pt="${i}" style="height:36px;margin-left:auto;width:auto;font-size:14px"><option value="cable" ${p.type === "cable" ? "selected" : ""}>Water cable</option><option value="probe" ${p.type === "probe" ? "selected" : ""}>Pipe probe</option><option value="empty" ${p.type === "empty" ? "selected" : ""}>Empty</option></select></div>
+      ${p.type === "cable" ? seg([[0, "Dry"], [1, "Water"]], (p.water || 0) >= 1 ? 1 : 0).replace('class="seg ', `data-pw="${i}" class="seg `) : ""}
+      ${p.type === "probe" ? rng("pt" + i, -10, 40, .5, p.temp ?? 14, tOut(p.temp ?? 14)) : ""}</div>`).join("") + `</section>`;
+  } else {
+    const s = d.state;
+    body = `<section style="margin-top:22px"><div class="sh">Valve outputs</div>` + s.valves.map((v, i) => `<div class="valve"><div><div class="v">${esc(v.label)}</div><div class="s">${v.count} valve${v.count > 1 ? "s" : ""} · ${v.state}</div></div>
+      <div class="row"><button class="pill sm ${v.state === "open" ? "red" : "blue"}" data-vt="${i}">${v.state === "open" ? "Close" : "Open"}</button><button class="pill ghost sm" data-vf="${i}" aria-label="Toggle fault">${v.state === "fault" ? "Clear fault" : "Fault"}</button></div></div>`).join("") + `
+      <label class="f">Power</label>${seg([["mains", "24 V mains"], ["battery", "Battery backup"]], s.power)}
+      ${s.power === "battery" ? `<label class="f">Backup left</label>${rng("bk", 0, 100, 1, s.backup, s.backup + " %")}` : ""}
+      ${sw("wifi", "Wi-Fi / internet", s.wifi)}${sw("auto", "Automatic shutoff", s.auto)}${sw("siren", "Siren and red light", s.siren)}</section>`;
+  }
+  el.innerHTML = head + body + `<div style="margin-top:22px"></div>` + common;
+  bindInspector(d);
+}
+function bindInspector(d) {
+  const on = (sel, ev, fn) => { const n = $(sel); if (n) n[ev] = fn; };
+  on("#cx", "onclick", () => { $("#insp").classList.remove("show"); });
+  on("#online", "onchange", e => patch(d, { online: e.target.checked }, { kind: "online", tone: e.target.checked ? "ok" : "ask", msg: `${d.name} ${e.target.checked ? "checking in again" : "stopped checking in"}.` }));
+  document.querySelectorAll("#insp .seg").forEach(g => g.querySelectorAll("button").forEach(b => b.onclick = () => segClick(d, g, b.dataset.v)));
+  const live = (id, fmt, commit) => { const n = $("#" + id); if (!n) return; n.oninput = () => { $("#" + id + "O").textContent = fmt(+n.value); }; n.onchange = () => commit(+n.value); };
+  live("batt", v => v + " %", v => patch(d, { battery: v }, v < 15 ? { kind: "battery", tone: "ask", msg: `${d.name} battery at ${v} %.` } : null));
+  live("temp", tOut, v => patchState(d, { temp: v }, { kind: "temp", tone: v <= 4 ? "ask" : "info", msg: `${d.name}: ${v} °C / ${F(v)} °F.` }));
+  live("rh", v => v + " %", v => patchState(d, { rh: v }, { kind: "humidity", tone: v >= 65 ? "ask" : "info", msg: `${d.name}: humidity ${v} %.` }));
+  live("bk", v => v + " %", v => patchState(d, { backup: v }));
+  for (let i = 0; i < 4; i++) live("pt" + i, tOut, v => { const ports = d.state.ports.map((p, j) => j === i ? { ...p, temp: v } : p);
+    patchState(d, { ports }, { kind: "pipe_temp", tone: v <= 4 ? "ask" : "info", msg: `${d.name} port ${i + 1} (${d.state.ports[i].label || "probe"}): ${v} °C.` }); });
+  on("#motion", "onchange", e => patchState(d, { motion: e.target.checked }, e.target.checked ? { kind: "motion", msg: `Motion at ${d.name}.` } : null));
+  on("#tamper", "onchange", e => patchState(d, { tamper: e.target.checked }, { kind: "tamper", tone: e.target.checked ? "ask" : "ok", msg: e.target.checked ? `${d.name} was lifted off the floor.` : `${d.name} is back in place.` }));
+  on("#tap", "onclick", () => log(d.id, "button", "info", `Someone tapped the drop on ${d.name}.`));
+  on("#flip", "onclick", () => patchState(d, { water: 0, tamper: false }, { kind: "reset", tone: "restored", msg: `${d.name} flipped and reset. Dry.` }));
+  on("#wifi", "onchange", e => patchState(d, { wifi: e.target.checked }, { kind: "wifi", tone: e.target.checked ? "restored" : "info", msg: e.target.checked ? "Internet is back." : "Internet down. Control Unit keeps protecting locally." }));
+  on("#auto", "onchange", e => patchState(d, { auto: e.target.checked }, { kind: "auto", msg: `Automatic shutoff ${e.target.checked ? "on" : "off"}.` }));
+  on("#siren", "onchange", e => patchState(d, { siren: e.target.checked }, { kind: "siren", tone: e.target.checked ? "alarm" : "info", msg: `Siren ${e.target.checked ? "on" : "off"}.` }));
+  document.querySelectorAll("#insp [data-vt]").forEach(b => b.onclick = () => valveToggle(d, +b.dataset.vt));
+  document.querySelectorAll("#insp [data-vf]").forEach(b => b.onclick = () => { const i = +b.dataset.vf, f = d.state.valves[i].state !== "fault";
+    patchState(d, { valves: d.state.valves.map((v, j) => j === i ? { ...v, state: f ? "fault" : "open" } : v) }, { kind: "valve_fault", tone: f ? "alarm" : "restored", msg: `${d.state.valves[i].label}: ${f ? "valve did not reach its position" : "fault cleared"}.` }); });
+  document.querySelectorAll("#insp [data-pt]").forEach(s => s.onchange = () => { const i = +s.dataset.pt;
+    const ports = d.state.ports.map((p, j) => j === i ? { type: s.value, label: s.value === "empty" ? "" : p.label || (s.value === "probe" ? "Pipe" : "Cable"), water: 0, temp: 14.5 } : p);
+    patchState(d, { ports }, { kind: "port", msg: `${d.name} port ${i + 1}: ${s.selectedOptions[0].textContent}.` }); });
+  const txt = (id, key) => on("#" + id, "onchange", e => { const v = e.target.value.trim().slice(0, 60); if (v) patch(d, { [key]: v }); });
+  txt("nm", "name"); txt("rm", "room");
+  on("#zn", "onchange", e => patch(d, { zone: e.target.value }, { kind: "zone", msg: `${d.name} now follows ${e.target.value} rules.` }));
+  on("#del", "onclick", async () => { const { error } = await db.from("devices").delete().eq("id", d.id); if (error) return fail(error);
+    S.devices = S.devices.filter(x => x !== d); S.sel = null; await log(null, "removed", "info", `${d.name} removed.`); renderAll(); });
+}
+function segClick(d, g, v) {
+  if (g.classList.contains("water")) { const w = +v;
+    return patchState(d, { water: w }, { kind: "water", tone: w >= 3 ? "alarm" : w && d.zone !== "Shower zone" ? "ask" : w ? "info" : "restored", msg: `${d.name} (${d.room}): ${LEVEL[w].toLowerCase()}${w >= 3 ? " water" : ""}.` }); }
+  if (g.dataset.pw != null) { const i = +g.dataset.pw, w = +v;
+    const ports = d.state.ports.map((p, j) => j === i ? { ...p, water: w } : p);
+    return patchState(d, { ports }, { kind: "water", tone: w ? "alarm" : "restored", msg: `${d.name} port ${i + 1} (${ports[i].label || "cable"}): ${w ? "water" : "dry"}.` }); }
+  if (v === "mains" || v === "battery") return patchState(d, { power: v }, { kind: "power", tone: v === "mains" ? "restored" : "info", msg: v === "mains" ? "Power is back." : `Power outage. Control Unit on battery (${d.state.backup} %).` });
+  return patch(d, { signal: +v });
+}
+async function valveToggle(d, i) {
+  const v = d.state.valves[i], to = v.state === "open" ? "closed" : "open";
+  await patchStateRaw(d, { valves: d.state.valves.map((x, j) => j === i ? { ...x, state: "moving" } : x) });
+  await log(d.id, "valve", to === "closed" ? "closed" : "restored", `${v.label}: ${to === "closed" ? "closed by hand on the Control Unit" : "opened by hand on the Control Unit"}.`);
+  setTimeout(() => patchStateRaw(d, { valves: d.state.valves.map((x, j) => j === i ? { ...x, state: to } : x), siren: to === "open" ? false : d.state.siren }), 1500);
+}
+
+function renderLog() {
+  const tone = t => ({ alarm: "err", closed: "err", ask: "warn", ok: "on", restored: "on" }[t] || "");
+  const tm = s => new Date(s).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  $("#logCount").textContent = S.events.length ? S.events.length + " latest" : "";
+  $("#log").innerHTML = S.events.slice(0, 60).map(e => `<li><time>${tm(e.created_at)}</time><span class="dot ${tone(e.tone)}"></span><span>${esc(e.message)}</span><span class="src">${esc(e.source)}</span></li>`).join("") ||
+    `<li><span></span><span></span><span class="muted">Nothing yet. Changes from the emulator and the app show up here.</span></li>`;
+}
+function renderLinks() {
+  const c = S.home?.code;
+  if (!c) { $("#links").innerHTML = `<p class="tiny">Open a home first.</p>`; return; }
+  const q = encodeURIComponent(c), L = [["Homeowner app (beta)", `/beta/?persona=owner&live=${q}`, "Anna"], ["Tenant app", `/beta/?persona=tenant&live=${q}`, "Maya"], ["Guest view", `/beta/?persona=guest&live=${q}`, "Sofia"], ["Property dashboard", `/beta/?persona=manager&live=${q}`, "Portal"]];
+  $("#links").innerHTML = L.map(([t, h, s]) => `<a href="${h}" target="_blank" rel="noopener">${t}<span>${s} ↗</span></a>`).join("");
+}
+
+/* ---------- Whole-home moments ---------- */
+const pick = (zone, fallback = true) => byKind("combo").find(d => d.zone === zone) || (fallback ? byKind("combo")[0] : null);
+const MOMENTS = [
+  ["All dry", "g", async () => { await resetAll(); }],
+  ["Shower running", "", async () => { const d = pick("Shower zone"); if (d) await patchState(d, { water: 2, temp: 33, rh: 78 }, { kind: "water", msg: `${d.name}: wet and warm. Someone is showering.` }); }],
+  ["Drip under sink", "a", async () => { const d = pick("Dry zone"); if (d) await patchState(d, { water: 1, temp: 19.5 }, { kind: "water", tone: "ask", msg: `${d.name} (${d.room}): damp, cold water.` }); }],
+  ["Overflow", "r", async () => { const d = pick("Shower zone"); if (d) await patchState(d, { water: 3, temp: 36 }, { kind: "water", tone: "alarm", msg: `${d.name} (${d.room}): standing water, rising.` }); }],
+  ["Freeze risk", "a", async () => { const d = pick("Technical"); if (d) await patchState(d, { temp: 3 }, { kind: "temp", tone: "ask", msg: `${d.name}: 3 °C / 37 °F and dropping.` }); }],
+  ["High humidity", "a", async () => { const d = pick("Climate"); if (d) await patchState(d, { rh: 70 }, { kind: "humidity", tone: "ask", msg: `${d.name}: humidity 70 %.` }); }],
+  ["Low battery", "a", async () => { const d = byKind("combo").at(-1); if (d) await patch(d, { battery: 9 }, { kind: "battery", tone: "ask", msg: `${d.name} battery at 9 %.` }); }],
+  ["Sensor offline", "a", async () => { const d = byKind("combo").at(-1); if (d) await patch(d, { online: false }, { kind: "online", tone: "ask", msg: `${d.name} stopped checking in.` }); }],
+  ["Wi-Fi down", "", async () => { const cu = byKind("control_unit")[0]; if (cu) await patchState(cu, { wifi: false }, { kind: "wifi", msg: "Internet down. Control Unit keeps protecting locally." }); }],
+  ["Power outage", "", async () => { const cu = byKind("control_unit")[0]; if (cu) await patchState(cu, { power: "battery", backup: 82 }, { kind: "power", msg: "Power outage. Control Unit on battery (82 %)." }); }],
+];
+function renderMoments() {
+  $("#moments").innerHTML = MOMENTS.map(([t, c], i) => `<button data-m="${i}" ${S.home ? "" : "disabled"}><i class="${c}"></i>${t}</button>`).join("");
+  $("#moments").querySelectorAll("button").forEach(b => b.onclick = () => MOMENTS[+b.dataset.m][2]());
+}
+async function resetAll() {
+  if (!S.home) return;
+  const fw = $("#fw").checked; $("#fw").checked = false;
+  for (const d of S.devices) {
+    const fresh = newDevice(d.kind, d.sort);
+    const fields = { online: true, signal: 4, battery: fresh.battery, state: d.kind === "combo" ? { ...d.state, water: 0, motion: false, tamper: false, temp: fresh.state.temp, rh: fresh.state.rh }
+      : d.kind === "extension" ? { ports: d.state.ports.map(p => ({ ...p, water: 0, temp: p.type === "probe" ? 14.5 : p.temp })) }
+      : { ...d.state, valves: d.state.valves.map(v => ({ ...v, state: "open" })), power: "mains", backup: 100, wifi: true, siren: false } };
+    Object.assign(d, fields);
+    await db.from("devices").update(fields).eq("id", d.id);
+  }
+  if (S.home.away) { await db.from("homes").update({ away: false }).eq("id", S.home.id); S.home.away = false; }
+  await log(null, "reset", "restored", "Everything reset: all dry, water on, power and internet normal.");
+  $("#fw").checked = fw; renderAll();
+}
+
+/* ---------- Drift ---------- */
+setInterval(async () => {
+  if (!$("#drift").checked || !S.home) return;
+  for (const d of byKind("combo")) {
+    if (!d.online) continue;
+    const s = d.state, temp = Math.round((s.temp + (Math.random() - .5) * .6) * 10) / 10, rh = Math.max(0, Math.min(100, s.rh + Math.round((Math.random() - .5) * 3)));
+    d.state = { ...s, temp, rh };
+    await db.from("devices").update({ state: d.state }).eq("id", d.id);
+  }
+  renderDevices(); renderInspector();
+}, 20000);
+
+$("#fw").onchange = () => firmware();
+
+/* ---------- Start ---------- */
+renderAll();
+const startCode = new URLSearchParams(location.search).get("home") || store.get("vaylo.emu-beta.home");
+if (startCode) openHome(startCode, false); else { $("#homeBox").innerHTML = homeForm(); bindHomeForm(); setConn("", "No home open"); }
+}
+</script>
+</body>
+</html>

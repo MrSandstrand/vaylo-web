@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useReducer } from "react";
+import { createContext, useCallback, useContext, useEffect, useReducer, useRef } from "react";
+import { connect, derive, liveCode } from "./live.js";
 import { ROOMS, CHANNELS, MEMBERS, PERSONAS } from "./data.js";
 
 const Ctx = createContext(null);
@@ -32,6 +33,9 @@ function init() {
     toast: null,
     tvPreview: null,
     learned: [],
+    live: null,            // { code, status } when opened with ?live=<home code>
+    liveDerived: null,     // devices from the cloud, translated for the screens
+    acks: [],              // live conditions the person has already answered
   };
 }
 
@@ -95,10 +99,36 @@ function applyScenario(st, id) {
   return s;
 }
 
+// Live mode: the cloud decides rooms, valve, alerts and banners. Answered conditions stay quiet until they change.
+function applyLive(st, d) {
+  if (!d) return st;
+  const place = !st.persona || st.persona.place === "portal" ? "home" : st.persona.place;
+  const keys = new Set(d.conds.map(c => c.key));
+  const acks = st.acks.filter(k => keys.has(k));
+  const open = d.conds.filter(c => !acks.includes(c.key));
+  const al = open.find(c => c.tone === "alarm");
+  const rank = { ask: 0, info: 1, ok: 2 };
+  const bn = open.filter(c => c.tone !== "alarm").sort((a, b) => rank[a.tone] - rank[b.tone])[0];
+  const alert = al ? { tone: "alarm", key: al.key, title: al.title, sub: al.sub, where: al.where, countdown: 45, auto: d.auto, closed: d.valve === "closed" } : st.alert?.sos ? st.alert : null;
+  const banner = bn ? { tone: bn.tone, key: bn.key, title: bn.title, sub: bn.sub, where: bn.where, action: bn.action, timer: bn.timer } : null;
+  return { ...st, acks, alert, banner, scenario: bn?.kind || "live", rooms: { ...st.rooms, [place]: d.rooms }, valve: d.valve, online: d.online, power: d.power, away: d.away, feed: d.feed.length ? d.feed : st.feed, liveDerived: d };
+}
+
 function reducer(st, a) {
+  const next = baseReducer(st, a);
+  if (!next.live || !next.liveDerived) return next;
+  if (a.type === "dismissAlert") return applyLive({ ...next, acks: [...next.acks, st.alert?.key].filter(Boolean) }, next.liveDerived);
+  if (a.type === "gotThis" || a.type === "resolve") return applyLive({ ...next, acks: [...next.acks, st.alert?.key, st.banner?.key].filter(Boolean) }, next.liveDerived);
+  if (["login", "scenario", "logout"].includes(a.type)) return applyLive(next, next.liveDerived);
+  return next;
+}
+
+function baseReducer(st, a) {
   switch (a.type) {
     case "login": return applyScenario({ ...st, persona: a.persona }, "ok");
-    case "logout": return { ...init(), settings: st.settings, channels: st.channels };
+    case "logout": return { ...init(), settings: st.settings, channels: st.channels, live: st.live, liveDerived: st.liveDerived };
+    case "liveStatus": return { ...st, live: { code: a.code, status: a.status } };
+    case "liveData": return applyLive(st, a.derived);
     case "scenario": return applyScenario(st, a.id);
     case "valve": {
       const closing = a.to === "closed";
@@ -123,7 +153,33 @@ function reducer(st, a) {
 }
 
 export function AppProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, undefined, init);
+  const [state, rawDispatch] = useReducer(reducer, undefined, init);
+  const conn = useRef(null);
+  const who = useRef("you");
+  who.current = state.persona?.name || "you";
+  // In live mode, water and away mode go to the cloud; the change comes back through realtime.
+  const dispatch = useCallback(a => {
+    const c = conn.current;
+    if (c && a.type === "valve") { c.setValve(a.to, a.by || who.current); return; }
+    if (c && a.type === "autoClose") { c.setValve("closed", "Vaylo (no reply in 45 s)"); return; }
+    if (c && a.type === "away") { c.setAway(a.on, who.current); return; }
+    if (c && a.type === "gotThis") c.log("ack", "ok", `${who.current} paused the alert: ${a.reason}.`);
+    if (c && a.type === "resolve") c.log("ack", "ok", `${who.current}: ${a.log || "marked as handled"}`);
+    rawDispatch(a);
+  }, []);
+  useEffect(() => {
+    const code = liveCode();
+    if (!code) return;
+    let first = true;
+    conn.current = connect(code,
+      data => rawDispatch({ type: "liveData", derived: derive(data) }),
+      status => {
+        rawDispatch({ type: "liveStatus", code, status });
+        if (status === "live" && first) { first = false; rawDispatch({ type: "toast", toast: `Live: test home ${code}` }); }
+        if (status === "missing") rawDispatch({ type: "toast", toast: `No test home called ${code}` });
+      });
+    return () => { conn.current?.stop(); conn.current = null; };
+  }, []);
   // Deep link: ?persona=owner&scenario=overflow (handy for investor demos)
   useEffect(() => {
     try {

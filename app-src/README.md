@@ -36,6 +36,20 @@ npm run promote      # builds into ../app   (getvaylo.io/app)
 
 On a computer the app is shown inside a phone at real size, scaled to fit the window. Pick the phone model at the top (iPhone Pro, Pro Max, iPhone, SE, Pixel, Galaxy S), or link straight to one with `&device=iphone-se`. On a real phone the app fills the screen.
 
+## Live mode and the hardware emulator
+
+Test the app without real sensors: open **https://getvaylo.io/emulator**, create a test home (it gets a code such as `test-4k2p`), choose how many Combo Sensors, Extension Boxes and Control Units it has, and click any device to set its state. Every change goes to the cloud (Supabase project `vaylo-web`, tables `homes`, `devices`, `device_events`) and the app updates within a second.
+
+| What | Link |
+|---|---|
+| Emulator | https://getvaylo.io/emulator |
+| Emulator beta (work in progress) | https://getvaylo.io/emulator-beta |
+| Homeowner app, live | https://getvaylo.io/app/?persona=owner&live=CODE |
+| Tenant app, live | https://getvaylo.io/app/?persona=tenant&live=CODE |
+| Property dashboard, live | https://getvaylo.io/app/?persona=manager&live=CODE |
+
+It works both ways: closing the water or switching away mode in the app reaches the emulated Control Unit. The emulator can run the Control Unit's shutoff rules itself (standing water, water in a technical zone, any water while away, freeze risk). New emulator features are built in `emulator-beta.html` first and copied to `emulator.html` when they are ready. Both use the same test homes. Only homes marked `simulated` can be read and written with the public key.
+
 ## Develop
 
 ```bash

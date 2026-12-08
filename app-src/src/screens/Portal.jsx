@@ -14,13 +14,22 @@ const NAV = [
 const ago = m => m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`;
 const sevDot = s => s === "alarm" ? "red" : "amber";
 
+// Live test home from the emulator shows up first, as its own unit.
+function liveIncidents(state) {
+  const d = state.liveDerived;
+  if (!state.live || !d) return [];
+  return d.conds.filter(c => c.tone === "alarm" || c.tone === "ask").map(c => ({ id: "L" + c.key, live: true, unit: state.live.code, building: "Test home", what: c.title + (c.where ? ` · ${c.where}` : ""), sev: c.tone === "alarm" ? "alarm" : "ask", age: 0, status: d.valve === "closed" ? "Valve closed" : c.tone === "alarm" ? "Alarm at the home" : "Resident asked to check", who: "Unassigned" }));
+}
+
 export default function Portal() {
-  const { dispatch } = useApp();
+  const { state, dispatch } = useApp();
   const [tab, setTab] = useState("overview");
   const [inc, setInc] = useState(null);
-  const [list, setList] = useState(INCIDENTS);
+  const [demo, setList] = useState(INCIDENTS);
+  const [liveDone, setLiveDone] = useState({});
+  const list = [...liveIncidents(state).map(i => ({ ...i, ...liveDone[i.id] })), ...demo];
   const open = list.filter(i => i.status !== "Resolved");
-  const update = (id, patch) => setList(l => l.map(i => i.id === id ? { ...i, ...patch } : i));
+  const update = (id, patch) => id.startsWith("L") ? setLiveDone(m => ({ ...m, [id]: { ...m[id], ...patch } })) : setList(l => l.map(i => i.id === id ? { ...i, ...patch } : i));
   const title = { overview: "Today", incidents: "Incidents", units: "Units", tech: "Machines", access: "Access" }[tab];
   return (
     <div className="portal">
@@ -48,6 +57,19 @@ export default function Portal() {
 
 function Overview({ open, onInc, go }) {
   const leaks = open.filter(i => i.sev === "alarm").length;
+  const lv = open.find(i => i.live);
+  if (lv) return (
+    <div>
+      <StatusRing tone={lv.sev} word={lv.sev === "alarm" ? "Live alarm" : "Check?"} small="live" />
+      <div className="msg"><h1>{lv.what}</h1><p>Test home {lv.unit} · {lv.status}. This comes straight from the emulator.</p></div>
+      <div className="acts"><button className="pill pri" onClick={() => onInc(lv.id)}>Open {lv.unit}</button><button className="pill ghost" onClick={() => go("incidents")}>All incidents</button></div>
+      <div className="cols">
+        <Sec title="Needs attention" action={<button className="linkbtn" onClick={() => go("incidents")}>All</button>}>
+          <div className="list">{open.slice(0, 5).map(i => <Row key={i.id} dot={sevDot(i.sev)} title={`${i.building} · ${i.unit}`} sub={i.what} end={<>{i.live ? "now" : ago(i.age)}<Icon name="chev" /></>} onClick={() => onInc(i.id)} />)}</div>
+        </Sec>
+      </div>
+    </div>
+  );
   return (
     <div>
       <StatusRing tone={leaks ? "alarm" : open.length ? "ask" : "ok"} word={leaks ? `${leaks} need you` : open.length ? "Check?" : "All good"} small={leaks ? "now" : undefined} />

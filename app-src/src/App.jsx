@@ -46,6 +46,7 @@ function MenuSheet({ onClose }) {
         <div className="list">
           {state.persona.role !== "guest" && <Row title="Simple mode" end={<Switch on={state.settings.simple} onChange={v => { dispatch({ type: "settings", patch: { simple: v } }); onClose(); }} label="Simple mode" />} />}
           <Row title="Switch person" sub={`Now: ${state.persona.full}`} onClick={() => dispatch({ type: "logout" })} />
+          {state.live && <Row dot={state.live.status === "live" ? "blue" : "amber"} title={`Live test home: ${state.live.code}`} sub={{ live: "Connected. Change sensors in the emulator.", connecting: "Connecting…", missing: "Not found. Create it in the emulator.", error: "Can't reach the cloud right now." }[state.live.status]} onClick={() => window.open(`/emulator?home=${encodeURIComponent(state.live.code)}`, "_blank")} />}
         </div>
       </Sec>
     </Sheet>
