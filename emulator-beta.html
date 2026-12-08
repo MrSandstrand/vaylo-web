@@ -124,6 +124,11 @@ label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:14
 .empty{border:1px dashed var(--line);border-radius:22px;padding:40px 24px;text-align:center;color:var(--ink2)}
 .pulse{animation:pl 1.2s ease-in-out infinite}
 @keyframes pl{50%{opacity:.35}}
+.lt-blink{animation:bk 1s steps(1,end) infinite}@keyframes bk{50%{opacity:.12}}
+.lt-pulse{animation:pl 1.8s ease-in-out infinite}
+.lt-sweep{stroke-dasharray:24 190;animation:sw 1.4s linear infinite}@keyframes sw{to{stroke-dashoffset:-214}}
+.light{font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:6px}
+.light i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(17,32,43,.06)}
 .log{margin-top:34px}
 .log ol{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;border-top:1px solid var(--hair)}
 .log li{display:grid;grid-template-columns:62px 10px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--hair);font-size:14px}
@@ -294,11 +299,12 @@ const patchState = (d, statePatch, note) => patch(d, { state: { ...d.state, ...s
 
 function newDevice(kind, n) {
   const base = { home_id: S.home.id, kind, sort: n, simulated: true, online: true, signal: 4 };
+  const setupUntil = Date.now() + 8000;
   if (kind === "combo") {
     const [name, room, zone] = COMBO_SLOTS[n % COMBO_SLOTS.length];
     const extra = n >= COMBO_SLOTS.length ? " " + (Math.floor(n / COMBO_SLOTS.length) + 1) : "";
     return { ...base, name: name + extra, room, zone, battery: 96 - (n * 3) % 20,
-      state: { water: 0, temp: +(21.5 + (n % 5) * .6).toFixed(1), rh: 48 + (n * 4) % 14, motion: false, tamper: false } };
+      state: { water: 0, temp: +(21.5 + (n % 5) * .6).toFixed(1), rh: 48 + (n * 4) % 14, motion: false, tamper: false, setupUntil } };
   }
   if (kind === "extension") return { ...base, name: "Extension Box" + (n ? " " + (n + 1) : ""), room: "Garage", zone: "Technical", battery: null,
     state: { ports: [{ type: "cable", label: "Water heater", water: 0 }, { type: "cable", label: "Dishwasher", water: 0 }, { type: "probe", label: "Main pipe", temp: 14.5 }, { type: "empty", label: "" }] } };
@@ -314,6 +320,7 @@ async function setCount(kind, n, quiet) {
     const { data, error } = await db.from("devices").insert(rows).select();
     if (error) return fail(error);
     for (const r of data) if (!S.devices.some(x => x.id === r.id)) S.devices.push(r);
+    setTimeout(() => { renderDevices(); renderInspector(); }, 8500);
     if (!quiet) await log(null, "paired", "ok", `${rows.length} ${rows.length > 1 ? KINDS[kind].plural : KINDS[kind].label} paired.`);
   } else if (n < list.length) {
     const gone = list.slice(n);
@@ -401,16 +408,53 @@ function status(d) {
 const ledColor = c => ({ on: "#2369BA", warn: "#E2A11B", err: "#D24A33" }[c] || "#C9D1DA");
 
 /* ---------- Drawings ---------- */
+/* Light codes shared by all Vaylo products (locked Oct 2026):
+   green = dry/OK · blue blink = wet, drying time is counting · yellow pulse = asking
+   red + sound = alarm · white sweep = setup/pairing. The sensor only sounds when its own alarm closed the valve. */
+const LIGHT = { green: "#2F9A6A", blue: "#2369BA", yellow: "#E2A11B", red: "#D24A33", white: "#C9D1DA", off: "#D5DBE2" };
+const valveClosed = () => byKind("control_unit").some(c => c.state.valves.some(v => v.state === "closed"));
+function light(d) {
+  if (!d.online) return { c: "off", anim: "", label: "Off · not checking in" };
+  if ((d.state.setupUntil || 0) > Date.now()) return { c: "white", anim: "lt-sweep", label: "White sweep · pairing" };
+  const away = S.home?.away;
+  if (d.kind === "combo") {
+    const s = d.state, w = s.water || 0;
+    const alarm = w >= 3 || (w >= 1 && (d.zone === "Technical" || away)) || s.temp <= 2;
+    if (alarm) { const snd = valveClosed(); return { c: "red", anim: "lt-pulse", sound: snd, label: "Red" + (snd ? " + sound · closed the water" : " · alarm") }; }
+    if (w >= 1 && d.zone === "Shower zone") return { c: "blue", anim: "lt-blink", label: "Blue blink · wet, drying time counting" };
+    if (w >= 1 || s.temp <= 4 || s.rh >= 65 || s.tamper || (d.battery != null && d.battery < 15)) return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · asking" };
+    return { c: "green", anim: "", label: "Green · dry" };
+  }
+  if (d.kind === "extension") {
+    const ports = d.state.ports || [];
+    if (ports.some(p => p.type === "cable" && p.water >= 1)) { const snd = valveClosed(); return { c: "red", anim: "lt-pulse", sound: snd, label: "Red" + (snd ? " + sound · closed the water" : " · alarm") }; }
+    if (ports.some(p => p.type === "probe" && p.temp <= 4)) return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · asking" };
+    return { c: "green", anim: "", label: "Green · dry" };
+  }
+  if (d.kind === "control_unit") {
+    const s = d.state;
+    if (s.valves.some(v => v.state === "closed" || v.state === "fault")) return { c: "red", anim: s.siren ? "lt-pulse" : "", sound: s.siren, label: s.siren ? "Red + sound · water off" : "Red · water off" };
+    if (s.valves.some(v => v.state === "moving")) return { c: "yellow", anim: "lt-blink", label: "Yellow blink · valve moving" };
+    if (S.devices.some(x => x.kind !== "control_unit" && light(x).c === "yellow") || !s.wifi || s.power !== "mains") return { c: "yellow", anim: "lt-pulse", label: "Yellow pulse · something to check" };
+    return { c: "green", anim: "", label: "Green · water on" };
+  }
+  return { c: "green", anim: "", label: "Green" };
+}
+const lightRow = d => { const l = light(d); return `<span class="light"><i class="${l.anim}" style="background:${LIGHT[l.c]}"></i>${esc(l.label)}</span>`; };
+const sound = (x, y) => `<path d="M${x} ${y - 8} q8 8 0 16 M${x + 6} ${y - 14} q14 14 0 28" fill="none" stroke="#D24A33" stroke-width="2.5" stroke-linecap="round" class="lt-pulse"/>`;
+
 function drawCombo(d) {
-  const [c] = status(d), w = d.online ? d.state.water || 0 : 0, col = ledColor(c);
+  const l = light(d), w = d.online ? d.state.water || 0 : 0, col = LIGHT[l.c];
   const pool = w ? `<ellipse cx="80" cy="96" rx="${22 + w * 14}" ry="${4 + w * 2}" fill="#2369BA" opacity="${.14 + w * .08}"/>` : "";
   return `<svg viewBox="0 0 160 110" aria-hidden="true">${pool}
     <ellipse cx="80" cy="92" rx="44" ry="7" fill="#11202B" opacity=".08"/>
     <path d="M38 62 v14 a42 14 0 0 0 84 0 v-14" fill="#E9EDF2"/>
     <ellipse cx="80" cy="62" rx="42" ry="14" fill="#fff" stroke="#D5DBE2"/>
-    <ellipse cx="80" cy="62" rx="33" ry="10.5" fill="none" stroke="${col}" stroke-width="3" opacity="${d.online ? 1 : .3}" ${c === "err" ? 'class="pulse"' : ""}/>
-    <path d="M80 52 c-4 6 -6 8.5 -6 11 a6 6 0 0 0 12 0 c0 -2.5 -2 -5 -6 -11z" fill="${c === "err" ? "#D24A33" : "#11202B"}" opacity=".85"/>
-    ${d.state.motion ? '<path d="M124 40 q8 8 0 16 M130 34 q14 14 0 28" fill="none" stroke="#2369BA" stroke-width="2.5" stroke-linecap="round"/>' : ""}</svg>`;
+    ${l.c !== "off" ? `<ellipse cx="80" cy="62" rx="36" ry="12" fill="none" stroke="${col}" stroke-width="9" opacity=".16" class="${l.anim}"/>` : ""}
+    <ellipse cx="80" cy="62" rx="33" ry="10.5" fill="none" stroke="${col}" stroke-width="3" class="${l.anim}"/>
+    <path d="M80 52 c-4 6 -6 8.5 -6 11 a6 6 0 0 0 12 0 c0 -2.5 -2 -5 -6 -11z" fill="#11202B" opacity=".85"/>
+    ${l.sound ? sound(126, 48) : ""}
+    ${d.state.motion ? '<path d="M28 40 q-8 8 0 16 M22 34 q-14 14 0 28" fill="none" stroke="#2369BA" stroke-width="2.5" stroke-linecap="round"/>' : ""}</svg>`;
 }
 function drawExt(d) {
   const ports = d.state.ports || [];
@@ -418,7 +462,7 @@ function drawExt(d) {
     return `<circle cx="${x}" cy="72" r="7" fill="${col}" stroke="#AEB8C3"/>${p.type !== "empty" ? `<path d="M${x} 79 q0 18 ${i % 2 ? 10 : -10} 24" fill="none" stroke="#687480" stroke-width="2.5"/>` : ""}`; };
   return `<svg viewBox="0 0 160 110" aria-hidden="true"><rect x="26" y="40" width="108" height="46" rx="12" fill="#E9EDF2" transform="translate(0 5)" opacity=".7"/>
     <rect x="26" y="36" width="108" height="46" rx="12" fill="#fff" stroke="#D5DBE2"/>
-    <circle cx="122" cy="48" r="3" fill="${d.online ? "#2369BA" : "#C9D1DA"}"/>${ports.map(jack).join("")}</svg>`;
+    <circle cx="122" cy="48" r="4" fill="${LIGHT[light(d).c]}" class="${light(d).anim}"/>${light(d).sound ? sound(140, 58) : ""}${ports.map(jack).join("")}</svg>`;
 }
 function drawCU(d) {
   const s = d.state, vcol = v => ({ open: "#2369BA", closed: "#D24A33", moving: "#E2A11B", fault: "#D24A33" }[v.state]);
@@ -427,7 +471,7 @@ function drawCU(d) {
     <line x1="${x - 9}" y1="93" x2="${x + 9}" y2="93" stroke="${vcol(v)}" stroke-width="3.5" stroke-linecap="round" ${v.state === "closed" || v.state === "fault" ? "" : `transform="rotate(${v.state === "moving" ? 45 : 90} ${x} 93)"`} ${v.state === "moving" ? 'class="pulse"' : ""}/>`; };
   return `<svg viewBox="0 0 160 110" aria-hidden="true">${s.valves.map(valve).join("")}
     <rect x="24" y="12" width="112" height="56" rx="14" fill="#fff" stroke="#D5DBE2"/>
-    <circle cx="80" cy="40" r="13" fill="none" stroke="${s.siren ? "#D24A33" : d.online ? "#2369BA" : "#C9D1DA"}" stroke-width="3" ${s.siren ? 'class="pulse"' : ""}/>
+    <circle cx="80" cy="40" r="13" fill="none" stroke="${LIGHT[light(d).c]}" stroke-width="3" class="${light(d).anim}"/>${light(d).sound ? sound(142, 40) : ""}
     <text x="36" y="30" font-size="9" font-family="Inter" fill="${s.wifi && d.online ? "#2369BA" : "#AEB8C3"}">Wi-Fi</text>
     <text x="104" y="30" font-size="9" font-family="Inter" fill="${s.power === "mains" ? "#2F9A6A" : "#E2A11B"}">${s.power === "mains" ? "24 V" : "BATT"}</text></svg>`;
 }
@@ -446,7 +490,7 @@ function renderDevices() {
   const draw = { combo: drawCombo, extension: drawExt, control_unit: drawCU };
   $("#devs").innerHTML = ["control_unit", "combo", "extension"].filter(k => byKind(k).length).map(k => `<div class="kindh">${KINDS[k].plural} · ${byKind(k).length}</div><div class="grid">` +
     byKind(k).map(d => { const [c, t] = status(d); return `<button class="dev ${d.online ? "" : "off"}" data-id="${d.id}" aria-pressed="${S.sel === d.id}">${draw[k](d)}
-      <span class="n">${esc(d.name)}</span><span class="r">${esc(d.room)} · ${esc(d.zone)}</span><span class="st"><span class="dot ${c}"></span>${esc(t)}</span></button>`; }).join("") + `</div>`).join("");
+      <span class="n">${esc(d.name)}</span><span class="r">${esc(d.room)} · ${esc(d.zone)}</span><span class="st"><span class="dot ${c}"></span>${esc(t)}</span>${lightRow(d)}</button>`; }).join("") + `</div>`).join("");
   $("#devs").querySelectorAll(".dev").forEach(b => b.onclick = () => { S.sel = b.dataset.id; $("#insp").classList.add("show"); renderDevices(); renderInspector(); });
 }
 
@@ -460,7 +504,7 @@ function renderInspector() {
   if (!d) { el.innerHTML = `<p class="insp-empty">Pick a device to change its state.</p>`; el.classList.remove("show"); return; }
   if (el.contains(document.activeElement) && document.activeElement.type === "text") return; // don't interrupt typing
   const head = `<div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="tiny">${KINDS[d.kind].label}</span><button class="pill ghost sm closex" id="cx">Close</button></div>
-    <h2 style="font-size:22px">${esc(d.name)}</h2><p class="tiny" style="margin:2px 0 0">${esc(d.room)} · ${esc(d.zone)}</p>`;
+    <h2 style="font-size:22px">${esc(d.name)}</h2><p class="tiny" style="margin:2px 0 8px">${esc(d.room)} · ${esc(d.zone)}</p>${lightRow(d)}`;
   const common = `<section><div class="sh">Device</div>${sw("online", "Online (checking in)", d.online)}
     <label class="f">Signal</label>${seg([[0, "None"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]], d.signal)}
     ${d.battery != null ? `<label class="f">Battery</label>${rng("batt", 0, 100, 1, d.battery, d.battery + " %")}` : ""}
